@@ -1,0 +1,64 @@
+---
+import "../styles/design-system.css";
+import "../styles/site.css";
+import { common } from "../content/common";
+import { contact as contactText } from "../content/form";
+import { dirOf, href, type Lang, type Page } from "../lib/lang";
+import { site } from "../site.config";
+interface Props { lang: Lang; page: Page | "404"; title: string; description?: string }
+const { lang, page, title, description } = Astro.props;
+const t = common[lang], other: Lang = lang === "en" ? "ar" : "en", c = site.contact, here: Page = page === "404" ? "" : page;
+const full = page === "" ? `${t.name} | ${title}` : `${title} | ${t.name}`, about = description ?? t.description;
+const abs = (l: Lang) => new URL(href(l, here), Astro.site).href;
+const nav = Object.entries(t.nav) as [Page, string][];
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang={lang} dir={dirOf(lang)} data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={about} />
+    {(!site.launched || page === "404") && <meta name="robots" content="noindex" />}
+    {page !== "404" && <><link rel="canonical" href={abs(lang)} /><link rel="alternate" hreflang="en" href={abs("en")} /><link rel="alternate" hreflang="ar" href={abs("ar")} /><link rel="alternate" hreflang="x-default" href={abs("en")} /></>}
+    <meta property="og:type" content="website" /><meta property="og:site_name" content={t.name} /><meta property="og:title" content={full} /><meta property="og:description" content={about} /><meta property="og:url" content={abs(lang)} /><meta property="og:locale" content={lang === "ar" ? "ar_SA" : "en_GB"} />
+    <meta property="og:image" content={new URL(`/share-${lang}.png`, Astro.site).href} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" /><meta name="theme-color" content="#00463c" />
+  </head>
+  <body class="sc-root">
+    <a class="skip" href="#main">{t.skip}</a>
+    <header class="top">
+      <div class="wrap">
+        <a class="home" href={href(lang, "")} aria-label={t.name}><span class="sc-logo sc-on-dark"></span></a>
+        <details class="menu" open>
+          <summary><span class="sc-ic sc-ic-list" aria-hidden="true"></span>{t.menu}</summary>
+          <div class="menu-in">
+            <nav aria-label={t.menu}>{nav.map(([p, name]) => <a href={href(lang, p)} aria-current={p === page ? "page" : undefined}>{name}</a>)}</nav>
+            <a class="lang" href={href(other, here)} lang={other} hreflang={other} aria-label={t.otherLangLabel}>{t.otherLang}</a>
+            <a class="sc-btn on-dark" href={href(lang, "ship", "#quote")}>{t.quote}</a>
+          </div>
+        </details>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="foot">
+      <div class="wrap foot-in">
+        <div><span class="sc-logo sc-on-dark"></span><p>{t.footLine}</p></div>
+        <nav aria-label={t.name}>{nav.map(([p, name]) => <a href={href(lang, p)}>{name}</a>)}</nav>
+        <div class="foot-end">
+          <a href={href(lang, "contact")}>{t.contact}</a><a href={href(lang, "privacy")}>{t.privacy}</a><a href={href(other, here)} lang={other} hreflang={other}>{t.otherLang}</a>
+          {c.phone && <a href={`tel:${c.phone.replace(/[^+\d]/g, "")}`}>{contactText[lang].phone} <bdi class="sc-ltr">{c.phone}</bdi></a>}
+          {c.email && <a href={`mailto:${c.email}`}><bdi class="sc-ltr">{c.email}</bdi></a>}
+        </div>
+      </div>
+      <p class="wrap legal">© {year} {site.company.legalName ?? t.name}. {t.rights}{site.company.address && ` ${site.company.address}`}{site.company.registration && ` ${site.company.registration}`}</p>
+    </footer>
+    <script>
+      // The menu is open without a script. On a small screen it starts closed and closes with Escape.
+      const menu = document.querySelector<HTMLDetailsElement>(".menu")!, small = matchMedia("(max-width: 1019px)");
+      const fit = () => { menu.open = !small.matches; }; fit(); small.addEventListener("change", fit);
+      addEventListener("keydown", e => { if (e.key === "Escape" && small.matches && menu.open) { menu.open = false; menu.querySelector("summary")!.focus(); } });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+---
+/** A real picture of the platform, in the language of the page. New ones: see docs/guide.md. */
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import { common } from "../content/common";
+import type { Lang } from "../lib/lang";
+interface Props { lang: Lang; name: string; alt: string; sizes?: string; eager?: boolean; phone?: boolean; /** The language in the picture, when it is not the one of the page. */ inside?: Lang }
+const { lang, name, alt, sizes = "(max-width: 900px) 94vw, 760px", eager, phone, inside = lang } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>("../assets/screens/*.webp", { eager: true });
+const file = files[`../assets/screens/${name}-${inside}.webp`]; if (!file) throw new Error(`There is no picture ${name}-${inside}.webp`);
+---
+<figure class:list={["shot", { phone }]}>
+  <Image src={file.default} alt={alt} format="webp" widths={phone ? [390, 780] : [640, 960, 1400, 2360]} sizes={phone ? "300px" : sizes} loading={eager ? "eager" : "lazy"} quality={82} />
+  <figcaption>{common[lang].sample}</figcaption>
+</figure>

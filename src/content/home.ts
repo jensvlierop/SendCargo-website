@@ -1,0 +1,33 @@
+import { both } from "../lib/lang";
+export const home = both(
+  {
+    title: "Freight between Europe and Saudi Arabia",
+    h1: "Freight between Europe and Saudi Arabia, in one open network",
+    lead: "SendCargo is a freight forwarder with its own platform. We plan your goods from collection to delivery by sea, road and air, and any carrier that we have approved can price the work.",
+    routes: "Example routes",
+    plan: { h: "One plan that everyone works from", p: "Every shipment follows the same six steps. Each company sees what it has to do and by when, so the goods don’t wait for a message that somebody forgot to send." },
+    ship: { h: "You have goods to send", p: "Tell us what it is, where it is and where it has to be. You get one price and one plan.", list: ["Sea, road and air, from door to door", "A full container or truck, or space in a shared container", "Papers checked before the goods leave"], more: "How shipping works" },
+    join: { h: "You carry goods", p: "See the routes and requests that fit your company, and answer with your own price.", list: ["Other carriers never see your rates", "Do the whole route, or only one part of it", "Bookings, papers and bills in one place"], more: "What carriers get" },
+    others: "Do you run a warehouse, or work as an agent or customs broker?",
+    othersLink: "There is a place for you too",
+    platform: { h: "See where your goods are and who acts next", p: "Every shipment has one page. It shows the places on the way, the step that is open now, and the company that has to act. Customers, carriers and customs brokers read the same plan, each with only what they may see.", more: "Look inside the platform", alt: "The page of a shipment from Eindhoven to Riyadh. Step 3 of 6, main transport, is open. The carrier acts next." },
+    saudi: { h: "Saudi Arabia is building a hub between three continents", p: "Vision 2030 asks for more trade, stronger small companies and better use of the ports and roads that now exist. An open freight network serves all three.", figure: "€66.3 billion", figureText: "of goods moved between the European Union and Saudi Arabia in 2025", more: "What this means for Saudi companies" },
+    about: { h: "A working forwarder first", p: "SendCargo already moves freight internationally in Europe. Our platform is part of that work, and it is open to the carriers and customers that we work with.", more: "About SendCargo" },
+    end: { h: "Which route do you need?", p: "Ask for a price, or tell us what you can carry." },
+  },
+  {
+    title: "الشحن بين أوروبا والسعودية",
+    h1: "الشحن بين أوروبا والسعودية في شبكة واحدة مفتوحة",
+    lead: "سند كارجو شركة شحن دولي لها منصتها الخاصة. نخطط لبضاعتكم من الاستلام إلى التسليم بحرًا وبرًا وجوًا، ويمكن لأي ناقل معتمد لدينا أن يقدّم سعره.",
+    routes: "أمثلة على المسارات",
+    plan: { h: "خطة واحدة يعمل بها الجميع", p: "تمر كل شحنة بالخطوات الست نفسها. ترى كل شركة ما عليها وموعده، فلا تنتظر البضاعة رسالة نسي أحد إرسالها." },
+    ship: { h: "لديكم بضاعة للشحن", p: "أخبرونا ما هي البضاعة وأين هي وإلى أين تتجه، لتحصلوا على سعر واحد وخطة واحدة.", list: ["بحرًا وبرًا وجوًا، من الباب إلى الباب", "حاوية أو شاحنة كاملة، أو مساحة في حاوية مشتركة", "مراجعة المستندات قبل مغادرة البضاعة"], more: "كيف يتم الشحن" },
+    join: { h: "تعملون في نقل البضائع", p: "اطلعوا على المسارات والطلبات المناسبة لشركتكم، وقدّموا سعركم.", list: ["لا يرى الناقلون الآخرون أسعاركم", "تنفيذ المسار كاملًا أو جزء واحد منه", "الحجوزات والمستندات والفواتير في مكان واحد"], more: "ما يحصل عليه الناقل" },
+    others: "هل تديرون مستودعًا، أو تعملون وكلاء أو مخلّصين جمركيين؟",
+    othersLink: "لكم مكان في الشبكة أيضًا",
+    platform: { h: "أين بضاعتكم الآن، وعلى من الخطوة التالية", p: "لكل شحنة صفحة واحدة تعرض محطات الطريق والخطوة الحالية والشركة التي عليها أن تتصرف. يقرأ العملاء والناقلون والمخلّصون الجمركيون الخطة نفسها، ويرى كل منهم ما يخصه فقط.", more: "نظرة داخل المنصة", alt: "صفحة شحنة من أيندهوفن إلى الرياض. الخطوة 3 من 6، النقل الرئيسي، مفتوحة. الخطوة التالية على الناقل." },
+    saudi: { h: "السعودية تبني مركزًا يربط ثلاث قارات", p: "تدعو رؤية 2030 إلى تجارة أكبر، ومنشآت صغيرة ومتوسطة أقوى، واستفادة أفضل من الموانئ والطرق القائمة. وشبكة الشحن المفتوحة تخدم هذه الأهداف الثلاثة.", figure: "66.3 مليار يورو", figureText: "قيمة تجارة السلع بين الاتحاد الأوروبي والسعودية في 2025", more: "ماذا يعني ذلك للشركات السعودية" },
+    about: { h: "شركة شحن تعمل على أرض الواقع", p: "تنقل سند كارجو البضائع دوليًا في أوروبا اليوم. ومنصتنا جزء من هذا العمل، وهي مفتوحة للناقلين والعملاء الذين نعمل معهم.", more: "عن سند كارجو" },
+    end: { h: "ما المسار الذي تحتاجون إليه؟", p: "اطلبوا سعرًا، أو أخبرونا بما يمكنكم نقله." },
+  },
+);

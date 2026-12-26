@@ -1,0 +1,29 @@
+---
+import Base from "../../layouts/Base.astro";
+import End from "../../components/End.astro";
+import Plan from "../../components/Plan.astro";
+import RouteMap from "../../components/RouteMap.astro";
+import Shot from "../../components/Shot.astro";
+import { common } from "../../content/common";
+import { home } from "../../content/home";
+import { href, langPaths, type Lang } from "../../lib/lang";
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang }, t = home[lang], c = common[lang];
+---
+<Base lang={lang} page="" title={t.title}>
+  <section class="hero">
+    <div class="wrap hero-in"><div class="hero-text"><h1>{t.h1}</h1><p>{t.lead}</p><div class="acts"><a class="sc-btn on-dark" href={href(lang, "ship", "#quote")}>{c.quote}</a><a class="sc-btn ghost" href={href(lang, "network", "#join")}>{c.join}</a></div></div></div>
+    <RouteMap lang={lang} label={t.routes} />
+  </section>
+  <section class="band"><div class="wrap"><div class="head"><h2>{t.plan.h}</h2><p>{t.plan.p}</p></div><Plan lang={lang} /></div></section>
+  <section class="doors">
+    {([["ship", "#quote", t.ship, c.quote], ["network", "#join", t.join, c.join]] as const).map(([page, hash, d, button]) => (
+      <div class={`door ${page}`}><div><h2>{d.h}</h2><p>{d.p}</p><ul class="ticks">{d.list.map(x => <li>{x}</li>)}</ul><div class="acts"><a class={`sc-btn ${page === "ship" ? "" : "on-dark"}`} href={href(lang, page, hash)}>{button}</a><a class="more" href={href(lang, page)}>{d.more}</a></div></div></div>
+    ))}
+  </section>
+  <p class="aside"><span class="wrap">{t.others} <a href={href(lang, "network", "#others")}>{t.othersLink}</a></span></p>
+  <section class="band ground"><div class="wrap split wide-end"><div><h2>{t.platform.h}</h2><p>{t.platform.p}</p><a class="more" href={href(lang, "platform")}>{t.platform.more}</a></div><Shot lang={lang} name="shipment" alt={t.platform.alt} /></div></section>
+  <section class="band tint"><div class="wrap split"><div><h2>{t.saudi.h}</h2><p>{t.saudi.p}</p><a class="more" href={href(lang, "saudi-arabia")}>{t.saudi.more}</a></div><p class="big"><strong>{t.saudi.figure}</strong><span>{t.saudi.figureText}</span></p></div></section>
+  <section class="band"><div class="wrap narrow"><h2>{t.about.h}</h2><p>{t.about.p}</p><a class="more" href={href(lang, "about")}>{t.about.more}</a></div></section>
+  <End lang={lang} />
+</Base>

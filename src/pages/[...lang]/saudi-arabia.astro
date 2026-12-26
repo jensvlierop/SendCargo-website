@@ -1,0 +1,21 @@
+---
+import Base from "../../layouts/Base.astro";
+import { common } from "../../content/common";
+import { EXPORTS, saudi, SOURCES } from "../../content/saudi";
+import { href, langPaths, type Lang } from "../../lib/lang";
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang }, t = saudi[lang], most = EXPORTS[0][1];
+const sources: [string, string][] = [["European Commission, 2026", SOURCES.eu], ["Arab News", SOURCES.gdp], ["Asharq Al-Awsat", SOURCES.centres], ["Vision 2030, annual report 2024", SOURCES.vision], ["AGBI", SOURCES.expo], ["Olympics.com", SOURCES.cup]];
+---
+<Base lang={lang} page="saudi-arabia" title={t.title} description={t.lead}>
+  <section class="intro"><div class="wrap"><h1>{t.h1}</h1><p>{t.lead}</p></div></section>
+  <section class="band"><div class="wrap"><h2>{t.trade.h}</h2><div class="trade">
+    <div class="sums"><p class="big"><strong>{t.trade.total}</strong><span>{t.trade.totalText}</span></p><p class="mid"><strong>{t.trade.out}</strong><span>{t.trade.outText}</span></p><p class="mid"><strong>{t.trade.back}</strong><span>{t.trade.backText}</span></p></div>
+    <figure class="bars"><figcaption>{t.trade.chart}</figcaption><ul>{EXPORTS.map(([k, n]) => <li><span>{t.trade.names[k]}</span><span class="bar"><i style={`width:${(n / most) * 100}%`}></i><b>{n}</b></span></li>)}</ul></figure>
+  </div></div></section>
+  <section class="band tint"><div class="wrap"><h2>{t.goals.h}</h2><div class="goals">{t.goals.list.map(([a, b, c]) => <article><h3><span class="lab">{t.goals.goal}</span>{a}</h3><div class="now"><span class="lab">{t.goals.now}</span><p>{b}</p></div><div class="part"><span class="lab">{t.goals.part}</span><p>{c}</p></div></article>)}</div><p class="small">{t.goals.note}</p></div></section>
+  <section class="band"><div class="wrap split"><div><h2>{t.dates.h}</h2><p>{t.dates.p}</p></div><dl class="dates">{t.dates.list.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl></div></section>
+  <section class="band ground"><div class="wrap"><h2>{t.local.h}</h2><div class="four">{t.local.list.map(([a, b]) => <div><h3>{a}</h3><p>{b}</p></div>)}</div></div></section>
+  <section class="end"><div class="wrap"><div><h2>{t.partner.h}</h2><p>{t.partner.p}</p></div><div class="acts"><a class="sc-btn on-dark" href={href(lang, "contact") + "?subject=partnership"}>{t.partner.button}</a></div></div></section>
+  <aside class="sources"><div class="wrap"><h2>{common[lang].sources}</h2><ul dir="ltr">{sources.map(([n, u]) => <li><a href={u} rel="noopener">{n}</a></li>)}</ul></div></aside>
+</Base>
