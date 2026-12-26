@@ -1,0 +1,17 @@
+---
+/** The delivery terms: who arranges which part. */
+import { TERMS, terms } from "../content/interactive";
+import type { Lang } from "../lib/lang";
+const { lang } = Astro.props as { lang: Lang }, t = terms[lang], first = "DAP", icons = ["truck", "file-text", "container", "ship", "receipt", "warehouse"];
+---
+<section class="terms" data-terms><div class="wrap">
+  <div class="duo"><h2>{t.h}</h2><p>{t.p}</p></div>
+  <div class="term-pick" role="group" aria-label={t.label}>{TERMS.map(([k]) => <button type="button" data-term={k} aria-pressed={k === first ? "true" : "false"}>{k}</button>)}</div>
+  {TERMS.map(([k, who]) => <div class="term" data-shows={k} hidden={k !== first}>
+    <ol>{t.parts.map((p, i) => <li class={who[i] ? "seller" : "buyer"}><i class={`sc-ic sc-ic-${icons[i]}`} aria-hidden="true"></i><strong>{p}</strong><span>{who[i] ? t.seller : t.buyer}</span></li>)}</ol>
+    <p>{t.says[k]}</p>
+  </div>)}
+</div></section>
+<script>
+  for (const r of document.querySelectorAll("[data-terms]")) r.addEventListener("click", e => { const b = (e.target as Element).closest<HTMLElement>("[data-term]"); if (!b) return; for (const x of r.querySelectorAll<HTMLElement>("[data-term]")) x.setAttribute("aria-pressed", String(x === b)); for (const x of r.querySelectorAll<HTMLElement>("[data-shows]")) x.hidden = x.dataset.shows !== b.dataset.term; });
+</script>

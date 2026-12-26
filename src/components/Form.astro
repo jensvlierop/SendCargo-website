@@ -1,28 +1,25 @@
 ---
-/** The three forms. Where the answers go is set in src/site.config.ts. */
-import { form } from "../content/form";
+/** The forms. Which questions a form has is in src/content/form.ts, and where the answers go in src/site.config.ts.
+    With a script the parts come one after the other. Without one they all show. */
+import { form, FORMS, type FormKind } from "../content/form";
 import { href, type Lang } from "../lib/lang";
 import { site } from "../site.config";
-interface Props { lang: Lang; kind: "quote" | "join" | "contact" }
-const { lang, kind } = Astro.props, t = form[lang], c = site.contact;
+interface Props { lang: Lang; kind: FormKind }
+const { lang, kind } = Astro.props, t = form[lang], c = site.contact, steps = FORMS[kind];
 const id = (n: string) => `${kind}-${n}`;
 const text = { missing: t.missing, missingKind: t.missingKind, badReach: t.badReach, sending: t.sending, failed: t.failed, preview: t.preview, compose: t.compose, title: t.send[kind] };
-const field = (name: "from" | "to" | "company" | "country" | "name", hint?: string, auto?: string) => ({ name, hint, auto });
-const top = kind === "quote" ? [field("from", t.fromHint), field("to", t.fromHint)] : kind === "join" ? [field("company", undefined, "organization"), field("country", undefined, "country-name")] : [];
 ---
 <form class="form" id={kind} novalidate data-form={kind} data-url={c.formUrl} data-email={c.email} data-whatsapp={c.whatsapp?.replace(/\D/g, "")} data-text={JSON.stringify(text)}>
-  {kind === "contact" && <fieldset class="sc-field full"><legend class="sc-lab">{t.subject}</legend><div class="choices">{Object.entries(t.subjects).map(([k, v], i) => <label><input type="radio" name="subject" value={k} id={id(`subject-${k}`)} checked={i === 0} />{v}</label>)}</div></fieldset>}
-  {top.map(f => <div class="sc-field"><label for={id(f.name)}>{t[f.name]}</label><input class="sc-input" id={id(f.name)} name={f.name} required autocomplete={(f.auto ?? "off") as "off"} maxlength="120" aria-describedby={f.hint && id(`${f.name}-hint`)} />{f.hint && <span class="sc-hint" id={id(`${f.name}-hint`)}>{f.hint}</span>}</div>)}
-  {kind === "quote" && <div class="sc-field full"><label for={id("goods")}>{t.goods}</label><textarea class="sc-input" id={id("goods")} name="goods" rows="3" required maxlength="1500" aria-describedby={id("goods-hint")}></textarea><span class="sc-hint" id={id("goods-hint")}>{t.goodsHint}</span></div>}
-  {kind === "join" && <><fieldset class="sc-field full" data-some><legend class="sc-lab">{t.kind}</legend><div class="choices">{Object.entries(t.kinds).map(([k, v]) => <label><input type="checkbox" name="kind" value={k} id={id(`kind-${k}`)} />{v}</label>)}</div></fieldset>
-    <div class="sc-field full"><label for={id("routes")}>{t.routes}</label><input class="sc-input" id={id("routes")} name="routes" required maxlength="500" aria-describedby={id("routes-hint")} /><span class="sc-hint" id={id("routes-hint")}>{t.routesHint}</span></div></>}
-  {kind === "contact" && <div class="sc-field full"><label for={id("message")}>{t.message}</label><textarea class="sc-input" id={id("message")} name="message" rows="5" required maxlength="3000"></textarea></div>}
-  {kind === "quote" && <div class="sc-field full half"><label for={id("date")}>{t.date} <span class="opt">({t.optional})</span></label><input class="sc-input" type="date" id={id("date")} name="date" /></div>}
-  <div class="sc-field"><label for={id("name")}>{t.name}</label><input class="sc-input" id={id("name")} name="name" required autocomplete="name" maxlength="120" /></div>
-  <div class="sc-field"><label for={id("reach")}>{t.reach}</label><input class="sc-input sc-code" id={id("reach")} name="reach" required autocomplete="email" maxlength="160" aria-describedby={id("reach-hint")} /><span class="sc-hint" id={id("reach-hint")}>{t.reachHint}</span></div>
+  {steps.length > 1 && <ol class="form-steps" aria-label={t.progress} data-steps hidden>{steps.map((s, i) => <li aria-current={i === 0 ? "step" : undefined}><span class="nr">{i + 1}</span>{t.steps[s.step]}</li>)}</ol>}
+  {steps.map(s => <div class="form-part" role="group" aria-label={t.steps[s.step]} data-part>{s.fields.map(f => {
+    const a = t.fields[f.name], key = id(f.name), hint = a.hint && `${key}-hint`, more = f.optional && <span class="opt">({t.optional})</span>, base = { id: key, name: f.name, required: !f.optional, "aria-describedby": hint };
+    if (f.type === "one" || f.type === "some") return <fieldset class="sc-field full" data-some={f.type === "some" ? "" : undefined}><legend class="sc-lab">{a.label}</legend><div class="choices">{Object.entries(a.options!).map(([k, v], i) => <label><input type={f.type === "one" ? "radio" : "checkbox"} name={f.name} value={k} id={`${key}-${k}`} checked={f.type === "one" && i === 0} />{v}</label>)}</div></fieldset>;
+    return <div class:list={["sc-field", { full: f.full || f.type === "area" }]}><label for={key}>{a.label} {more}</label>{f.type === "area" ? <textarea class="sc-input" rows="4" maxlength="3000" {...base}></textarea> : <input class:list={["sc-input", { "sc-code": f.name === "reach" }]} type={f.type === "date" ? "date" : "text"} maxlength="300" autocomplete={(f.auto ?? "off") as "off"} {...base} />}{hint && <span class="sc-hint" id={hint}>{a.hint}</span>}</div>;
+  })}</div>)}
   <div class="trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
   <div class="full send">
-    <button class="sc-btn" type="submit">{t.send[kind]}</button>
+    {steps.length > 1 && <><button class="sc-btn sc-quiet" type="button" data-back hidden>{t.back}</button><button class="sc-btn hot" type="button" data-next hidden>{t.next}</button></>}
+    <button class="sc-btn hot" type="submit">{t.send[kind]}</button>
     <p>{t.privacy} <a href={href(lang, "privacy")}>{t.privacyLink}</a></p>
   </div>
   <div class="full result" role="status" tabindex="-1" data-result></div>
@@ -33,7 +30,8 @@ const top = kind === "quote" ? [field("from", t.fromHint), field("to", t.fromHin
   import { reachable, summary } from "../lib/form";
   for (const f of document.querySelectorAll<HTMLFormElement>("[data-form]")) {
     const text = JSON.parse(f.dataset.text!), result = f.querySelector<HTMLElement>("[data-result]")!, button = f.querySelector<HTMLButtonElement>("[type=submit]")!, opened = Date.now();
-    const pick = new URLSearchParams(location.search).get("subject"); if (pick) { const r = f.querySelector<HTMLInputElement>(`[name=subject][value="${CSS.escape(pick)}"]`); if (r) r.checked = true; }
+    // A link can fill in a part of the form, such as ?from=Rotterdam&to=Riyadh or ?subject=partnership.
+    for (const [k, v] of new URLSearchParams(location.search)) { if (!["from", "to", "goods", "mode", "subject"].includes(k)) continue; const r = f.querySelector<HTMLInputElement>(`[type=radio][name=${k}][value="${CSS.escape(v)}"]`), i = f.querySelector<HTMLInputElement>(`[name=${k}]:not([type=radio])`); if (r) r.checked = true; else if (i) i.value = v.slice(0, 300); }
     const mark = (box: Element, message: string) => {
       box.querySelector(".sc-err")?.remove(); const inputs = [...box.querySelectorAll<HTMLElement>("input,textarea")];
       for (const el of inputs) { const hint = `${el.id}-hint`; el.toggleAttribute("aria-invalid", false); const ids = document.getElementById(hint) ? [hint] : []; if (message) { el.setAttribute("aria-invalid", "true"); ids.push(`${inputs[0].id}-err`); } if (ids.length) el.setAttribute("aria-describedby", ids.join(" ")); else el.removeAttribute("aria-describedby"); }
@@ -42,23 +40,30 @@ const top = kind === "quote" ? [field("from", t.fromHint), field("to", t.fromHin
     const check = (box: Element) => {
       const el = box.querySelector<HTMLInputElement>("input,textarea")!; let message = "";
       if (box.hasAttribute("data-some")) message = box.querySelector(":checked") ? "" : text.missingKind;
-      else if (el.required && !el.value.trim()) message = text.missing; else if (el.name === "reach" && !reachable(el.value)) message = text.badReach;
+      else if (el.required && el.type !== "radio" && !el.value.trim()) message = text.missing; else if (el.name === "reach" && !reachable(el.value)) message = text.badReach;
       mark(box, message); return !message;
     };
     f.addEventListener("input", e => { const box = (e.target as Element).closest(".sc-field"); if (box?.querySelector(".sc-err")) check(box); });
     const say = (kind: string, message: string) => { const p = document.createElement("p"); p.className = `note ${kind}`; p.textContent = message; result.replaceChildren(p); };
     const from = (name: string) => result.replaceChildren(f.querySelector<HTMLTemplateElement>(`template[${name}]`)!.content.cloneNode(true));
+    const parts = [...f.querySelectorAll<HTMLElement>("[data-part]")], bar = f.querySelector<HTMLElement>("[data-steps]"), next = f.querySelector<HTMLButtonElement>("[data-next]"), back = f.querySelector<HTMLButtonElement>("[data-back]"); let at = 0;
+    const open = (i: number, focus = true) => {
+      if (!bar || !next || !back) return; at = i; const last = i === parts.length - 1; parts.forEach((p, n) => { p.hidden = n !== i; }); bar.hidden = false; back.hidden = i === 0; next.hidden = last; button.hidden = !last;
+      [...bar.children].forEach((s, n) => { s.classList.toggle("past", n < i); if (n === i) s.setAttribute("aria-current", "step"); else s.removeAttribute("aria-current"); }); if (focus) parts[i].querySelector<HTMLElement>("input,textarea")!.focus();
+    };
+    /** Marks the mistakes in the parts up to this one and goes to the first. */
+    const good = (upTo: number) => { for (let i = 0; i <= upTo; i++) { const bad = [...parts[i].querySelectorAll(".sc-field")].filter(b => !check(b)); if (bad.length) { if (i !== at) open(i, false); bad[0].querySelector<HTMLElement>("input,textarea")!.focus(); return false; } } return true; };
+    open(0, false); next?.addEventListener("click", () => { if (good(at)) open(at + 1); }); back?.addEventListener("click", () => open(at - 1));
     f.addEventListener("submit", async e => {
-      e.preventDefault(); result.replaceChildren();
-      const bad = [...f.querySelectorAll(".sc-field")].filter(b => !check(b)); if (bad.length) { bad[0].querySelector<HTMLElement>("input,textarea")!.focus(); return; }
+      e.preventDefault(); result.replaceChildren(); if (at < parts.length - 1) { next!.click(); return; } if (!good(at)) return;
       const data = new FormData(f); if (data.get("website") || Date.now() - opened < 2000) { say("bad", text.failed); return; } data.delete("website");
       const lines = summary(f, data), { url, email, whatsapp } = f.dataset;
       if (url) {
         button.disabled = true; const label = button.textContent; button.textContent = text.sending;
         try {
-          const kinds = data.getAll("kind"), body = { form: f.dataset.form, language: document.documentElement.lang, ...Object.fromEntries(data), ...(kinds.length ? { kind: kinds } : {}) };
+          const body: Record<string, unknown> = { form: f.dataset.form, language: document.documentElement.lang, page: location.pathname }; for (const k of new Set(data.keys())) body[k] = f.querySelector(`[type=checkbox][name=${k}]`) ? data.getAll(k) : data.get(k);
           const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(String(r.status));
-          from("data-done"); f.reset();
+          from("data-done"); f.reset(); open(0, false);
         } catch { say("bad", text.failed); } finally { button.disabled = false; button.textContent = label; }
       } else if (email || whatsapp) {
         from("data-ways"); const message = `${text.title}\n\n${lines}`;

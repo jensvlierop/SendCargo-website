@@ -2,14 +2,37 @@
 
 ## The pages
 
-| Page | What it is for |
-|---|---|
-| Home | Sends a visitor to the right place: ask for a price, or join as a carrier |
-| Ship with us | Explains the service to customers and holds the quote form |
-| Join the network | Explains the work to carriers, warehouses, agents and customs brokers, and holds the form to join |
-| The platform | Shows real screens |
-| Saudi Arabia | The trade between Europe and Saudi Arabia, the goals of Vision 2030, and what SendCargo adds |
-| About, Contact, Privacy notice | Who we are, one form for all other questions, and what happens with personal details |
+Each page is for one kind of visitor and ends in one way to reach SendCargo.
+
+| Page | For | Form |
+|---|---|---|
+| Home | Everybody. The visitor chooses a side, follows a container and tries a route | A short price form that goes on in the quote form |
+| Ship with us | Customers in general | Quote |
+| European exporters, Saudi importers, Saudi exporters | One kind of customer each | Quote |
+| Projects and events | Contractors, stand builders and suppliers with a fixed date | Plan back from a date |
+| Sea, Road, Air, Customs clearance, Storage, Shared containers | Visitors who look for one service | Quote |
+| Industries | Six sectors, each with a button to a quote with the goods filled in | Quote |
+| Join the network | Companies in logistics in general | Leads to the four pages below |
+| Carriers, Warehouses, Agents, Customs brokers | One kind of member each | One of their own |
+| Partners | Ports, trade organisations, banks, technology companies and others | Start a conversation |
+| The platform, Saudi Arabia, About | Everybody who wants to know more | Links to the forms |
+| Contact, Privacy notice | All other questions, and what happens with personal details | Message |
+
+The pages for customers, services, members and partners are built from blocks:
+
+- The texts are in `src/content/topics`. A page is a list of blocks, and `types.ts` says which blocks exist: points, steps, a picture with text, papers to tick, who sees what, a table, questions, and the parts to play with.
+- `src/content/topics/index.ts` gives each page its picture, its form and where to read on.
+- To add a page: add its name to the right list in `src/lib/lang.ts`, write the text in both languages and add a line in `index.ts`. The menu, the bottom of the page and the tests follow by themselves.
+
+## The parts to play with
+
+| Part | Where | What it needs |
+|---|---|---|
+| Follow one container | Home | `src/lib/journey.ts` says where the truck, the crane and the ship are at each moment. Without a script, or for somebody who asked for less motion, it is a picture with six texts |
+| Route explorer | Home, Carriers | `src/content/map.json`. For carriers, each part has a button that fills in the form |
+| Load planner | Ship, sea, road, shared containers, exporters | `src/lib/load.ts` holds the sizes and the most pallets for each container. It is a first guide, and says so |
+| Delivery terms | European exporters | Incoterms 2020, in `src/content/interactive.ts` |
+| Papers to tick | Importers, exporters, customs, brokers | A list in the text of the page. Nothing is kept or sent |
 
 ## Texts
 
@@ -22,11 +45,25 @@
 
 ## Look
 
-- The design system decides colours, type and controls. `design-system.css` and `fonts` are copies: replace them as a whole.
-- Orange marks one thing: where the goods are now, or the page you are on.
-- The thin vertical ribs are the wall of a container. They belong on blocks that stand for cargo or a container.
-- Use start and end in the styles, never left and right. Only the map keeps its direction.
-- Look at each change at 1440 and 390 pixels, in both languages.
+- The website goes further than the platform. It uses the same colours, type and controls, and adds pictures over the whole width, very large titles, sand (`--sand`) and sea (`--gulf`). `design-system.css` and `fonts` are copies: replace them as a whole, and put changes for the website in `site.css`.
+- Orange is the cargo, and the one button that matters most on a page. Don’t use it for anything else.
+- The thin vertical ribs are the wall of a container. They belong on blocks that are stacked like containers.
+- Movement shows something: the journey, a route, a load. Text does not fly in. Everything stands still for somebody who asked their computer for less motion.
+- Use start and end in the styles, never left and right. Only the map and the journey keep their direction. Pictures behind a title are mirrored in Arabic, so that the title stays on the calm side.
+- Look at each change at 1440 and 390 pixels, in both languages: `node scripts/look.mjs`.
+
+## The drawn pictures
+
+All ships, trucks, places and goods are drawn with [Blender](https://www.blender.org) by the scripts in `art`. We own them, and the bottom of each page says that they are illustrations. They show no real place, company or brand.
+
+| Script | Makes |
+|---|---|
+| `kit.py` | The building blocks: container, truck, ship, crane, aircraft, pallet, palm |
+| `scenes.py`, `models.py` | The large pictures, and the small models without a background |
+| `journey.py` | The long scene of the journey, and the truck, the container and the ship that move over it |
+| `pictures.py` | Turns the results into the files in `src/assets` |
+
+To change one: make a Python environment with `pip install bpy pillow`, and run for example `python art/scenes.py 0.3 port` for a quick look or `python art/scenes.py 1 port` for the real one (two to four minutes). The result is in `art/out`. Then run `python art/pictures.py`. If you move something in `journey.py`, move it in `src/lib/journey.ts` too.
 
 ## The route map
 
@@ -40,11 +77,13 @@ They are in `src/assets/screens`, one for each language, and show the demo of th
 
 ## Forms
 
+Which questions each form asks is in `src/content/form.ts`. Ask only what somebody needs to call back with an answer. A link can fill in a form: `/ship/?from=Rotterdam&to=Riyadh&goods=Machinery#form`.
+
 `src/site.config.ts` decides where the answers go.
 
 | Filled in | What happens |
 |---|---|
-| `formUrl` | The answers go there as JSON. This is the best way: the visitor stays on the page. The receiver must allow requests from the website and should limit how many it accepts |
+| `formUrl` | The answers go there as JSON, with the name of the form and the page. This is the best way: the visitor stays on the page. The receiver must allow requests from the website and should limit how many it accepts |
 | Only `email` or `whatsapp` | The visitor’s own email program or WhatsApp opens with the answers filled in |
 | Nothing | The form says that nothing was sent |
 
@@ -55,6 +94,7 @@ A hidden field and a wait of two seconds stop simple robots.
 - [ ] `npm run check:launch` finds nothing
 - [ ] Each form was sent once and arrived
 - [ ] A native speaker who works in freight read the Arabic
+- [ ] Somebody who works in customs read the pages about papers and delivery terms
 - [ ] A lawyer read the privacy notice, for Europe and Saudi Arabia
 - [ ] The figures about Saudi Arabia are still true
 - [ ] The host shows `404.html` for an address that does not exist
@@ -65,4 +105,5 @@ A hidden field and a wait of two seconds stop simple robots.
 |---|---|
 | Astro and plain files | The website is mostly text. It loads fast, costs little to host, and stays apart from the platform and its data |
 | English at `/`, Arabic at `/ar/` | Each page has its own address in each language, so search engines and shared links find the right one |
+| Drawn pictures instead of photos | We have no photos of our own yet, and a bought photo of another company’s ship says nothing about us. Real photos of SendCargo can replace them |
 | Forms on the website instead of signing up in the platform | The platform can’t send emails to new companies yet. When it can, the buttons can lead there |

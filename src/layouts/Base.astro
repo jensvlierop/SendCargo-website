@@ -3,7 +3,8 @@ import "../styles/design-system.css";
 import "../styles/site.css";
 import { common } from "../content/common";
 import { contact as contactText } from "../content/form";
-import { dirOf, href, type Lang, type Page } from "../lib/lang";
+import { topics } from "../content/topics";
+import { CUSTOMERS, dirOf, href, MEMBERS, SERVICES, type Lang, type Page, type Topic } from "../lib/lang";
 import { site } from "../site.config";
 interface Props { lang: Lang; page: Page | "404"; title: string; description?: string }
 const { lang, page, title, description } = Astro.props;
@@ -11,6 +12,12 @@ const t = common[lang], other: Lang = lang === "en" ? "ar" : "en", c = site.cont
 const full = page === "" ? `${t.name} | ${title}` : `${title} | ${t.name}`, about = description ?? t.description;
 const abs = (l: Lang) => new URL(href(l, here), Astro.site).href;
 const nav = Object.entries(t.nav) as [Page, string][];
+/** The two parts of the menu that open, with their own lists. */
+const drops: Partial<Record<Page, { h: string; pages: readonly Topic[]; more?: [Page, string][] }[]>> = {
+  ship: [{ h: t.groups.customers, pages: CUSTOMERS, more: [["ship", t.allCustomers], ["industries", t.industries]] }, { h: t.groups.services, pages: SERVICES }],
+  network: [{ h: t.groups.members, pages: MEMBERS, more: [["network", t.allMembers], ["partners", topics.partners.text[lang].nav]] }],
+};
+const inside = (p: Page) => p === page || !!drops[p]?.some(d => (d.pages as readonly string[]).includes(page) || d.more?.some(m => m[0] === page));
 const year = new Date().getFullYear();
 ---
 <!doctype html>
@@ -34,9 +41,13 @@ const year = new Date().getFullYear();
         <details class="menu" open>
           <summary><span class="sc-ic sc-ic-list" aria-hidden="true"></span>{t.menu}</summary>
           <div class="menu-in">
-            <nav aria-label={t.menu}>{nav.map(([p, name]) => <a href={href(lang, p)} aria-current={p === page ? "page" : undefined}>{name}</a>)}</nav>
+            <nav aria-label={t.menu}>{nav.map(([p, name]) => drops[p] ? (
+              <details class="drop" name="drop"><summary class:list={{ here: inside(p) }}>{name}<i class="sc-ic sc-ic-chevron-down" aria-hidden="true"></i></summary>
+                <div class="drop-in">{drops[p]!.map(d => <div class:list={{ many: d.pages.length > 4 }}><p>{d.h}</p><ul>{d.pages.map(x => <li><a href={href(lang, x)} aria-current={x === page ? "page" : undefined}><strong>{topics[x].text[lang].nav}</strong><span>{topics[x].text[lang].short}</span></a></li>)}</ul>{d.more && <ul class="drop-more">{d.more.map(([x, n]) => <li><a href={href(lang, x)} aria-current={x === page ? "page" : undefined}>{n}</a></li>)}</ul>}</div>)}</div>
+              </details>
+            ) : <a href={href(lang, p)} aria-current={p === page ? "page" : undefined}>{name}</a>)}</nav>
             <a class="lang" href={href(other, here)} lang={other} hreflang={other} aria-label={t.otherLangLabel}>{t.otherLang}</a>
-            <a class="sc-btn on-dark" href={href(lang, "ship", "#quote")}>{t.quote}</a>
+            <a class="sc-btn hot" href={href(lang, "ship", "#form")}>{t.quote}</a>
           </div>
         </details>
       </div>
@@ -44,21 +55,31 @@ const year = new Date().getFullYear();
     <main id="main"><slot /></main>
     <footer class="foot">
       <div class="wrap foot-in">
-        <div><span class="sc-logo sc-on-dark"></span><p>{t.footLine}</p></div>
-        <nav aria-label={t.name}>{nav.map(([p, name]) => <a href={href(lang, p)}>{name}</a>)}</nav>
-        <div class="foot-end">
-          <a href={href(lang, "contact")}>{t.contact}</a><a href={href(lang, "privacy")}>{t.privacy}</a><a href={href(other, here)} lang={other} hreflang={other}>{t.otherLang}</a>
+        <div class="foot-first"><span class="sc-logo sc-on-dark"></span><p>{t.footLine}</p>
           {c.phone && <a href={`tel:${c.phone.replace(/[^+\d]/g, "")}`}>{contactText[lang].phone} <bdi class="sc-ltr">{c.phone}</bdi></a>}
-          {c.email && <a href={`mailto:${c.email}`}><bdi class="sc-ltr">{c.email}</bdi></a>}
-        </div>
+          {c.email && <a href={`mailto:${c.email}`}><bdi class="sc-ltr">{c.email}</bdi></a>}</div>
+        <nav aria-label={t.groups.customers}><h2>{t.groups.customers}</h2>{CUSTOMERS.map(x => <a href={href(lang, x)}>{topics[x].text[lang].nav}</a>)}<a href={href(lang, "industries")}>{t.industries}</a></nav>
+        <nav aria-label={t.groups.services}><h2>{t.groups.services}</h2>{SERVICES.map(x => <a href={href(lang, x)}>{topics[x].text[lang].nav}</a>)}</nav>
+        <nav aria-label={t.groups.members}><h2>{t.groups.members}</h2>{MEMBERS.map(x => <a href={href(lang, x)}>{topics[x].text[lang].nav}</a>)}<a href={href(lang, "partners")}>{topics.partners.text[lang].nav}</a></nav>
+        <nav aria-label={t.name}><h2>{t.name}</h2><a href={href(lang, "platform")}>{t.nav.platform}</a><a href={href(lang, "saudi-arabia")}>{t.nav["saudi-arabia"]}</a><a href={href(lang, "about")}>{t.nav.about}</a><a href={href(lang, "contact")}>{t.contact}</a><a href={href(lang, "privacy")}>{t.privacy}</a><a href={href(other, here)} lang={other} hreflang={other}>{t.otherLang}</a></nav>
       </div>
-      <p class="wrap legal">© {year} {site.company.legalName ?? t.name}. {t.rights}{site.company.address && ` ${site.company.address}`}{site.company.registration && ` ${site.company.registration}`}</p>
+      <p class="wrap legal">© {year} {site.company.legalName ?? t.name}. {t.rights} {t.picture}{site.company.address && ` ${site.company.address}`}{site.company.registration && ` ${site.company.registration}`}</p>
     </footer>
     <script>
       // The menu is open without a script. On a small screen it starts closed and closes with Escape.
-      const menu = document.querySelector<HTMLDetailsElement>(".menu")!, small = matchMedia("(max-width: 1019px)");
+      const menu = document.querySelector<HTMLDetailsElement>(".menu")!, small = matchMedia("(max-width: 1119px)");
       const fit = () => { menu.open = !small.matches; }; fit(); small.addEventListener("change", fit);
-      addEventListener("keydown", e => { if (e.key === "Escape" && small.matches && menu.open) { menu.open = false; menu.querySelector("summary")!.focus(); } });
+const drops = [...document.querySelectorAll<HTMLDetailsElement>(".drop")], top = document.querySelector<HTMLElement>(".top")!;
+      addEventListener("keydown", e => { if (e.key !== "Escape") return; const d = drops.find(x => x.open); if (d) { d.open = false; d.querySelector("summary")!.focus(); } else if (small.matches && menu.open) { menu.open = false; menu.querySelector("summary")!.focus(); } });
+      addEventListener("click", e => { for (const d of drops) if (d.open && !d.contains(e.target as Node)) d.open = false; });
+      // The menu goes away while you read on and comes back when you scroll up.
+      let last = scrollY; addEventListener("scroll", () => { const y = scrollY; top.classList.toggle("solid", y > 80); if (Math.abs(y - last) > 6) { top.classList.toggle("away", y > last && y > 300 && !top.contains(document.activeElement) && !drops.some(d => d.open) && !(small.matches && menu.open)); last = y; } }, { passive: true });
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        // A picture over the whole width moves a little slower than the page.
+        const slow = [...document.querySelectorAll<HTMLElement>("[data-slow]")]; let busy = false;
+        const move = () => { busy = false; for (const s of slow) { const r = s.parentElement!.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) (s.firstElementChild as HTMLElement).style.translate = `0 ${(r.top * -0.14).toFixed(1)}px`; } };
+        if (slow.length) { addEventListener("scroll", () => { if (!busy) { busy = true; requestAnimationFrame(move); } }, { passive: true }); }
+      }
     </script>
   </body>
 </html>

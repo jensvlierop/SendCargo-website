@@ -1,0 +1,18 @@
+---
+/** Real pictures of the platform behind tabs, one for each kind of user. */
+import { platform } from "../content/platform";
+import type { Lang } from "../lib/lang";
+import Shot from "./Shot.astro";
+const { lang } = Astro.props as { lang: Lang }, t = platform[lang];
+---
+<div class="tour" data-tour>
+  <div class="tour-tabs" role="tablist">{t.views.map((v, i) => <button type="button" role="tab" id={`tab-${i}`} aria-controls={`view-${i}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i ? -1 : 0}><strong>{v.h}</strong><span>{v.p}</span></button>)}</div>
+  <div class="tour-views">{t.views.map((v, i) => <div role="tabpanel" id={`view-${i}`} aria-labelledby={`tab-${i}`} hidden={i > 0}><Shot lang={lang} name={v.shot} alt={v.alt} sizes="(max-width: 999px) 94vw, 860px" /></div>)}</div>
+</div>
+<script>
+  for (const r of document.querySelectorAll("[data-tour]")) {
+    const tabs = [...r.querySelectorAll<HTMLElement>("[role=tab]")], views = [...r.querySelectorAll<HTMLElement>("[role=tabpanel]")];
+    const open = (i: number, focus = false) => { tabs.forEach((t, n) => { t.setAttribute("aria-selected", String(n === i)); t.tabIndex = n === i ? 0 : -1; views[n].hidden = n !== i; }); if (focus) tabs[i].focus(); };
+    tabs.forEach((t, i) => { t.addEventListener("click", () => open(i)); t.addEventListener("keydown", e => { const step = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (step) { e.preventDefault(); open((i + step + tabs.length) % tabs.length, true); } }); });
+  }
+</script>
