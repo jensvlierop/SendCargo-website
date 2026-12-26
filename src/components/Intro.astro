@@ -1,11 +1,11 @@
 ---
 /** The opening of a page: a picture over the whole width that moves a little slower than the page. */
-import type { ImageName } from "../lib/images";
-import Scene from "./Scene.astro";
-interface Props { h1: string; lead: string; img: ImageName; at?: string; tall?: boolean }
+import type { PhotoName } from "../lib/images";
+import Photo from "./Photo.astro";
+interface Props { h1: string; lead: string; img: PhotoName; at?: string; tall?: boolean }
 const { h1, lead, img, at, tall } = Astro.props;
 ---
 <section class:list={["intro", { tall }]}>
-  <div class="intro-pic" data-slow><Scene name={img} at={at} eager /></div>
+  <div class="intro-pic" data-slow><Photo name={img} at={at} eager /></div>
   <div class="wrap intro-in"><div class="intro-text"><h1>{h1}</h1><p>{lead}</p><slot /></div></div>
 </section>

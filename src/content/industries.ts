@@ -1,6 +1,7 @@
 /** The sectors. The names of the models are the files in src/assets/models. */
 import { both } from "../lib/lang";
 export const SECTORS = ["machinery", "construction", "chemicals", "food", "health", "retail"] as const;
+export const SECTOR_PHOTOS = { machinery: "machinery", construction: "site", chemicals: "plant", food: "fruit", health: "pharmacy", retail: "parcels" } as const;
 type Sector = { h: string; p: string; goods: string[]; care: [string, string][]; how: string; ask: string };
 export const industries = both<{ title: string; h1: string; lead: string; careH: string; howH: string; button: string; other: { h: string; p: string; button: string }; list: Record<(typeof SECTORS)[number], Sector> }>(
   {

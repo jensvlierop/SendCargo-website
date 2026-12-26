@@ -2,7 +2,7 @@
 import { common } from "../content/common";
 import { home } from "../content/home";
 import { href, type Lang } from "../lib/lang";
-import Scene from "./Scene.astro";
+import Photo from "./Photo.astro";
 const { lang } = Astro.props as { lang: Lang }, t = home[lang].end, c = common[lang];
 ---
-<section class="end"><div class="end-pic"><Scene name="yard" /></div><div class="wrap"><h2>{t.h}</h2><p>{t.p}</p><div class="acts"><a class="sc-btn hot" href={href(lang, "ship", "#form")}>{c.quote}</a><a class="sc-btn ghost" href={href(lang, "network", "#who")}>{c.nav.network}</a></div></div></section>
+<section class="end"><div class="end-pic"><Photo name="yard" /></div><div class="wrap"><h2>{t.h}</h2><p>{t.p}</p><div class="acts"><a class="sc-btn hot" href={href(lang, "ship", "#form")}>{c.quote}</a><a class="sc-btn ghost" href={href(lang, "network", "#who")}>{c.nav.network}</a></div></div></section>

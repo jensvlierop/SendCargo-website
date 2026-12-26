@@ -1,0 +1,8 @@
+---
+/** A photo in the sizes that a screen needs. */
+import { Image } from "astro:assets";
+import { photo, PHOTOS, type PhotoName } from "../lib/images";
+interface Props { name: PhotoName; alt?: string; sizes?: string; eager?: boolean; at?: string }
+const { name, alt = "", sizes = "100vw", eager, at = "50%" } = Astro.props, { turns } = PHOTOS[name] as { turns?: boolean };
+---
+<Image src={photo(name)} alt={alt} format="webp" widths={[480, 800, 1200, 2000]} sizes={sizes} loading={eager ? "eager" : "lazy"} fetchpriority={eager ? "high" : undefined} quality={76} class:list={{ turns }} style={`object-position:${at} 50%`} />
