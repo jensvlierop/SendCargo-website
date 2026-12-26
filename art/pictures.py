@@ -7,6 +7,6 @@ for f in sorted(os.listdir(FROM)):
     n = f[:-4]; i = Image.open(os.path.join(FROM, f)); piece = n in ('rig', 'load', 'feeder')
     if n == 'journey': i, folder, n = i.convert('RGB'), 'journey', 'scene'
     elif piece: folder = 'journey'
-    elif n.startswith('m-'): folder, n = 'models', n[2:]
+    elif n.startswith('m-'): folder, n = 'models', n[2:]; i.putalpha(i.getchannel('A').point(lambda a: max(0, (a-26)*255//229)))  # without the last trace of shadow, which would show as a box
     else: i, folder = grade(i), 'scenes'
     os.makedirs(os.path.join(TO, folder), exist_ok=True); i.save(os.path.join(TO, folder, n + '.webp'), quality=88, method=6); print(folder, n, i.size)

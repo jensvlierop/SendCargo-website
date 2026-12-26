@@ -35,12 +35,12 @@ def m_construction():
             [box(x, 0, .12+k*.52+z, .5, 3.6, .06, '#b7573d', .5, bev=0) for z in (0, .4)]; box(x, 0, .18+k*.52, .06, 3.6, .36, '#b7573d', .5, bev=0)
     [box(0, y, 0, 3, .16, .12, '#b98a55', bev=0) for y in (-1.3, 0, 1.3)]
     for i in range(7): cyl(2.2+(i % 4)*.3+(.15 if i > 3 else 0), 0, .16+(.27 if i > 3 else 0), .14, 3.4, '#c9cfcd', (math.pi/2, 0, 0), .3, metal=.8)
-    return 6.4, .75
+    return 7.3, .75
 def m_health():
     pallet(0, .2, 0, 'none'); [box(x, .2, .13+z, .58, .78, .5, WHITE, .5) for x in (-.3, .3) for z in (0, .52)]
     for x in (-.3, .3):
         for z in (.38, .9): box(x, -.2, z-.1, .22, .03, .07, GREEN, bev=0); box(x, -.205, z-.175, .07, .03, .22, GREEN, bev=0)
-    box(1.25, -.1, 0, .7, .55, .55, BLUE, .4); box(1.25, -.1, .55, .74, .59, .09, WHITE, .4); [cyl(-.95+i*.17, -.75, 0, .06, .2, ['#8fdcc4', '#f1efe8', '#f45c1a', '#8fdcc4'][i]) for i in range(4)]; return 3, .5
+    box(1.25, -.1, 0, .7, .55, .55, BLUE, .4); box(1.25, -.1, .55, .74, .59, .09, WHITE, .4); [cyl(-.95+i*.17, -.75, 0, .06, .2, ['#8fdcc4', '#f1efe8', '#f45c1a', '#8fdcc4'][i]) for i in range(4)]; return 3.2, .5
 def m_retail():
     for x, y, z, w, d, h, c in ((-.5, .2, 0, .9, .7, .6, '#c99a66'), (.45, .25, 0, .8, .7, .5, '#d8ae7c'), (-.35, .2, .6, .7, .6, .45, GREEN), (.5, .2, .5, .6, .5, .4, WHITE), (0, -.6, 0, .6, .5, .38, ORANGE), (.8, -.5, 0, .5, .45, .3, '#c99a66'), (-.85, -.55, 0, .55, .5, .34, MINT), (.05, .2, 1.05, .45, .4, .3, '#c99a66')): box(x, y, z, w, d, h, c, .8, bev=.012); box(x, y, z, .07, d+.006, h+.004, '#efe0c4', .5, bev=0)
     return 2.9, .55
