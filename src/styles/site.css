@@ -67,6 +67,7 @@ body:has(.hero,.intro) .top{background:none}body:has(.intro) .intro{margin-top:-
 .pick-way,.pick-modes,.pick-modes>span{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}.pick-way{font:var(--sc-strong)}.pick-way .sc-ic{width:16px;height:16px}
 .pick-modes{column-gap:14px;color:var(--pale)}.pick-modes>span{gap:5px}.pick-modes .sc-ic{width:16px;height:16px}[aria-pressed=true] .pick-modes{color:var(--ink-muted)}
 .picks button:focus-visible{outline-offset:-5px}.picks button[aria-pressed=true]:focus-visible{outline-color:var(--focus)}
+@media(min-width:1200px) and (max-width:1399px){.hero{--s:1}}
 @media(min-width:1700px){.hero{--s:1.4}.hero-in{min-height:760px}.hero-text{max-width:560px}}
 @media(max-width:1199px){
   .hero{--s:1}.hero-in{min-height:0}.hero-text{max-width:640px;padding-block:32px 24px}.hero-text h1{font-size:clamp(34px,5.4vw,52px)}
