@@ -4,17 +4,20 @@
 import { Image } from "astro:assets";
 import { journey } from "../content/interactive";
 import type { Lang } from "../lib/lang";
-import { journeyAt, onScreen, PIECES, SCENE } from "../lib/journey";
+import { journeyAt, onScreen, OVER, PIECES, SCENE } from "../lib/journey";
+import over1 from "../assets/journey/over1.webp"; import over2 from "../assets/journey/over2.webp"; import wake from "../assets/journey/wake.webp";
 import feeder from "../assets/journey/feeder.webp"; import load from "../assets/journey/load.webp"; import rig from "../assets/journey/rig.webp"; import strip from "../assets/journey/scene.webp";
 const { lang } = Astro.props as { lang: Lang }, t = journey[lang], start = journeyAt(0);
-const pieces = [["first", rig, "rig"], ["ship", feeder, "feeder"], ["second", rig, "rig"], ["load", load, "load"]] as const;
-const place = (key: "first" | "ship" | "second" | "load", kind: keyof typeof PIECES) => { const s = PIECES[kind], p = onScreen(start[key]); return `--x:${p.x - s.x};--y:${p.y - s.y};--w:${s.w}`; };
+const pieces = [["wake", wake, "wake"], ["first", rig, "rig"], ["ship", feeder, "feeder"], ["second", rig, "rig"], ["load", load, "load"]] as const;
+const at = (key: (typeof pieces)[number][0]) => start[key === "wake" ? "ship" : key];
+const place = (key: "wake" | "first" | "ship" | "second" | "load", kind: keyof typeof PIECES) => { const s = PIECES[kind], p = onScreen(at(key)); return `--x:${p.x - s.x};--y:${p.y - s.y};--w:${s.w}`; };
 ---
 <section class="journey" data-journey aria-labelledby="journey-h">
   <div class="journey-stage">
     <div class="journey-view" dir="ltr"><div class="journey-scene" data-scene style={`--long:${SCENE.long};--high:${SCENE.high}`}>
       <Image src={strip} alt={t.alt} widths={[5300, 8037]} sizes="750vh" loading="lazy" quality={74} class="journey-strip" />
       {pieces.map(([key, src, kind]) => <img src={src.src} alt="" width={src.width} height={src.height} loading="lazy" class="piece" data-piece={key} style={place(key, kind)} />)}
+      {[over1, over2].map((src, i) => <img src={src.src} alt="" width={src.width} height={src.height} loading="lazy" class="over" style={`--x:${OVER[i].x};--w:${OVER[i].w}`} />)}
     </div></div>
     <div class="wrap journey-over">
       <div class="journey-head"><h2 id="journey-h">{t.h}</h2><p>{t.p}</p></div>
@@ -36,6 +39,7 @@ const place = (key: "first" | "ship" | "second" | "load", kind: keyof typeof PIE
     const show = (p: number) => {
       const at = journeyAt(p), m = view.clientHeight / SCENE.high, wide = view.clientWidth, focus = wide < 900 ? 0.5 : rtl ? 0.36 : 0.64;
       for (const key of ["first", "ship", "second", "load"] as const) { const s = PIECES[kind[key]], q = onScreen(at[key]); piece[key].style.setProperty("--x", String(q.x - s.x)); piece[key].style.setProperty("--y", String(q.y - s.y)); }
+      const q = onScreen(at.ship); piece.wake.style.setProperty("--x", String(q.x - PIECES.wake.x)); piece.wake.style.setProperty("--y", String(q.y - PIECES.wake.y)); piece.wake.style.opacity = String(at.speed);
       scene.style.transform = `translate3d(${-Math.min(SCENE.long * m - wide, Math.max(0, at.load[0] * m - wide * focus)).toFixed(1)}px,0,0)`;
       if (at.chapter !== shown) { shown = at.chapter; list.forEach((l, i) => { l.classList.toggle("now", i === shown); l.classList.toggle("past", i < shown); }); }
       marks.forEach((k, i) => { const a = CHAPTERS[i], b = CHAPTERS[i + 1] ?? 1; k.style.setProperty("--done", String(Math.min(1, Math.max(0, (p - a) / (b - a))))); });

@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Choose from "../../components/Choose.astro"; import End from "../../components/End.astro"; import Explorer from "../../components/Explorer.astro"; import Journey from "../../components/Journey.astro"; import Scene from "../../components/Scene.astro"; import Tour from "../../components/Tour.astro";
+import Choose from "../../components/Choose.astro"; import End from "../../components/End.astro"; import Explorer from "../../components/Explorer.astro"; import Journey from "../../components/Journey.astro"; import Photo from "../../components/Photo.astro"; import Tour from "../../components/Tour.astro";
 import { common } from "../../content/common";
 import { home } from "../../content/home";
 import { CUSTOMERS, href, langPaths, MEMBERS, type Lang } from "../../lib/lang";
@@ -9,7 +9,7 @@ const { lang } = Astro.props as { lang: Lang }, t = home[lang], c = common[lang]
 ---
 <Base lang={lang} page="" title={t.title}>
   <section class="hero">
-    <div class="hero-pic" data-slow><Scene name="port" eager /></div>
+    <div class="hero-pic" data-slow><Photo name="port" at="82%" eager /></div>
     <div class="wrap hero-in">
       <div class="hero-text"><h1>{t.h1}</h1><p>{t.lead}</p></div>
       <form class="quick" action={href(lang, "ship", "#form")} method="get">
@@ -27,7 +27,7 @@ const { lang } = Astro.props as { lang: Lang }, t = home[lang], c = common[lang]
   <Journey lang={lang} />
   <Explorer lang={lang} />
   <section class="band"><div class="wrap"><div class="duo"><h2>{t.platform.h}</h2><p>{t.platform.p} <a class="more" href={href(lang, "platform")}>{t.platform.more}</a></p></div><Tour lang={lang} /></div></section>
-  <section class="vista"><div class="vista-pic" data-slow><Scene name="city" at="70%" /></div><div class="wrap vista-in"><div><h2>{t.saudi.h}</h2><p>{t.saudi.p}</p><a class="sc-btn on-dark" href={href(lang, "saudi-arabia")}>{t.saudi.more}</a></div><p class="vista-sum"><strong>{t.saudi.figure}</strong><span>{t.saudi.figureText}</span></p></div></section>
+  <section class="vista"><div class="vista-pic" data-slow><Photo name="city" at="48%" /></div><div class="wrap vista-in"><div><h2>{t.saudi.h}</h2><p>{t.saudi.p}</p><a class="sc-btn on-dark" href={href(lang, "saudi-arabia")}>{t.saudi.more}</a></div><p class="vista-sum"><strong>{t.saudi.figure}</strong><span>{t.saudi.figureText}</span></p></div></section>
   <section class="band"><div class="wrap duo last"><h2>{t.about.h}</h2><p>{t.about.p} <a class="more" href={href(lang, "about")}>{t.about.more}</a></p></div></section>
   <End lang={lang} />
 </Base>

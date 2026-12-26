@@ -26,7 +26,8 @@ You need Node.js 22.23.4 or newer.
 | `src/pages/[...lang]` | One file for each page, used for both languages. `[topic].astro` makes all pages in `src/content/topics` |
 | `src/components` | The parts of the pages: the journey, the route explorer, the load planner, the forms and others |
 | `src/lib` | The languages and pages, and the rules behind the journey and the load planner |
-| `art` | The scripts that draw the pictures, see the guide |
+| `src/assets/photos` | The photos. `src/lib/images.ts` says who made them |
+| `art` | The scripts that make the 3D scene of the journey and the route map, see the guide |
 | `src/styles/design-system.css` | An unchanged copy of the SendCargo design system. Styles of the website are in `site.css` |
 
 Read [docs/guide.md](docs/guide.md) before you change a text, a figure or a picture, and before the launch.

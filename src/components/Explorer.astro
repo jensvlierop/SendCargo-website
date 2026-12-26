@@ -5,6 +5,8 @@ import map from "../content/map.json";
 import { modes, places } from "../content/common";
 import { explorer } from "../content/interactive";
 import { href, type Lang } from "../lib/lang";
+import { Image } from "astro:assets";
+import relief from "../assets/relief.webp";
 interface Props { lang: Lang; /** What the button of a part does. */ goal?: "offer" | "ship" }
 const { lang, goal = "ship" } = Astro.props, t = explorer[lang], name = places[lang] as Record<string, string>, mode = modes[lang] as Record<string, string>;
 const at = map.places as unknown as Record<string, [number, number]>, [w, h] = map.box;
@@ -20,7 +22,7 @@ const say = (n: number) => t.part.replace("{n}", String(n)), arrow = "sc-ic sc-i
   </div>
   <div class="routes-in">
     <div class="map" data-map><div class="map-box" dir="ltr">
-      <img src="/land.svg" alt="" width={w} height={h} loading="lazy" />
+      <Image src={relief} alt="" widths={[1000, 1600, 2400]} sizes="(max-width: 999px) 120vw, 1100px" loading="lazy" quality={74} class="relief" />
       {map.routes.map((r, i) => (
         <div class="map-route" data-route={r.id} hidden={i > 0}>
           <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true">

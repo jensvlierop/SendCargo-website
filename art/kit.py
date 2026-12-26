@@ -6,10 +6,11 @@ def out(name): d = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out
 def rgb(h, a=1):
     h = h.lstrip('#'); c = [int(h[i:i+2], 16)/255 for i in (0, 2, 4)]
     return tuple((x/12.92 if x <= .04045 else ((x+.055)/1.055)**2.4) for x in c) + (a,)
-GREEN, DEEP, MINT, ORANGE, SAND, WHITE, STEEL, BLUE, OCHRE, RED = '#0b6b57', '#00463c', '#8fdcc4', '#f45c1a', '#e3c28f', '#f1efe8', '#8d9896', '#2c6f8f', '#d9a441', '#a83f22'
-BOXES = [GREEN, DEEP, MINT, SAND, WHITE, BLUE, OCHRE, GREEN, DEEP]
+GREEN, DEEP, MINT, ORANGE, SAND, WHITE, STEEL, BLUE, OCHRE, RED = '#1d5a49', '#0f4238', '#9fc4b6', '#dd4710', '#cdb083', '#dcd9d0', '#84898a', '#2f6690', '#b98a35', '#7e2f20'
+BOXES = ['#1d5a49', '#0f4238', '#8a3a29', '#6e2f24', '#234466', '#2f6690', '#a9adab', '#cfccc3', '#b5873c', '#17564a', '#5b6266', '#7d3527']
 _m = {}
 def mat(color, rough=.55, metal=0, emit=0, bump=None, glass=False):
+    if not emit: import real; return real.plain(color, rough, metal)
     k = (color, rough, metal, emit, bump, glass)
     if k in _m: return _m[k]
     m = bpy.data.materials.new(str(k)); m.use_nodes = True; n = m.node_tree.nodes; b = n['Principled BSDF']
@@ -21,7 +22,7 @@ def mat(color, rough=.55, metal=0, emit=0, bump=None, glass=False):
         l = m.node_tree.links; l.new(c.outputs['Object'], t.inputs['Vector']); l.new(t.outputs['Fac'] if 'Fac' in t.outputs else t.outputs[0], u.inputs['Height']); l.new(u.outputs[0], b.inputs['Normal'])
     _m[k] = m; return m
 def reset():
-    bpy.ops.wm.read_factory_settings(use_empty=True); _m.clear(); _mesh.clear()
+    bpy.ops.wm.read_factory_settings(use_empty=True); _m.clear(); _mesh.clear(); __import__('real').forget()
 _mesh = {}
 def link(o): bpy.context.scene.collection.objects.link(o); return o
 def obj(mesh, loc=(0,0,0), rot=0, m=None, scale=(1,1,1)):
@@ -49,14 +50,14 @@ def cyl(x, y, z, r, h, color, rot=(0,0,0), rough=.5, seg=24, **k):
     if key not in _mesh:
         me = bpy.data.meshes.new('y'); b = bmesh.new(); bmesh.ops.create_cone(b, cap_ends=True, segments=seg, radius1=1, radius2=1, depth=1); b.to_mesh(me); _mesh[key] = me
         for p in me.polygons: p.use_smooth = len(p.vertices) == 4
-    return obj(_mesh[key], (x, y, z+(h/2 if rot == (0,0,0) else 0)), rot, mat(color, rough, **k), (r, r, h))
+    return obj(_mesh[key], (x, y, z+(h/2 if rot == (0,0,0) else 0)), rot, mat(color, rough, **k) if isinstance(color, str) else color, (r, r, h))
 def prism(pts, h, color, loc=(0,0,0), rot=0, rough=.6, **k):
     """An outline in x and y, pulled up by h."""
     me = bpy.data.meshes.new('p'); b = bmesh.new(); f = b.faces.new([b.verts.new((x, y, 0)) for x, y in pts]); r = bmesh.ops.extrude_face_region(b, geom=[f])
     bmesh.ops.translate(b, vec=(0,0,h), verts=[v for v in r['geom'] if isinstance(v, bmesh.types.BMVert)]); bmesh.ops.recalc_face_normals(b, faces=b.faces); b.to_mesh(me)
     return obj(me, loc, rot, color if not isinstance(color, str) else mat(color, rough, **k))
 def beam(a, b, t, color, **k):
-    a, b = Vector(a), Vector(b); d = b-a; o = obj(cube_mesh(), (a+b)/2, 0, mat(color, .5, **k), (t, t, d.length)); o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = d.to_track_quat('Z', 'Y'); return o
+    a, b = Vector(a), Vector(b); d = b-a; o = obj(cube_mesh(), (a+b)/2, 0, mat(color, .5, **k) if isinstance(color, str) else color, (t, t, d.length)); o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = d.to_track_quat('Z', 'Y'); return o
 L40, L20, CW, CH = 12.19, 6.06, 2.44, 2.59
 def cont_mesh(L, open_side=False):
     k = ('cont', L, open_side)
@@ -85,10 +86,13 @@ def cont_mesh(L, open_side=False):
     # doors with bars at the other end
     cb(-L/2+.05, 0, CH/2, .05, CW-.2, CH-.2)
     for y in (-.8, -.35, .35, .8): cb(-L/2, y, CH/2, .06, .06, CH-.25)
-    cb(0, 0, CH-.05, L-.1, CW-.1, .05); cb(0, 0, .08, L-.1, CW-.1, .08)
+    cb(0, 0, .08, L-.1, CW-.1, .08); n = int(L*2.4)*2+1; x0 = -L/2+.35; step = (L-.7)/n; pts = [(x0+i*step, CH-.03-(.035 if i % 4 in (2, 3) else 0)) for i in range(n+1)]
+    for i in range(n): (x, z), (x2, z2) = pts[i], pts[i+1]; b.faces.new([b.verts.new(c) for c in ((x, -CW/2+.15, z), (x2, -CW/2+.15, z2), (x2, CW/2-.15, z2), (x, CW/2-.15, z))])
+    for sx in (-1, 1):
+        for sy in (-1, 1): cb(sx*(L/2-.09), sy*(CW/2-.08), CH-.02, .2, .18, .1)
     b.normal_update(); b.to_mesh(me); _mesh[k] = me; return me
 def container(x, y, z, color=None, rot=0, L=L40, open_side=False):
-    return obj(cont_mesh(L, open_side), (x, y, z), rot, mat(color or R.choice(BOXES), .48, bump=(1.2, .06)))
+    return obj(cont_mesh(L, open_side), (x, y, z), rot, __import__('real').steel(color or R.choice(BOXES), color == ORANGE))
 def stack(x, y, z, nx, ny, nz, rot=0, colors=None, gap=.35, thin=.25):
     c, s = math.cos(rot), math.sin(rot)
     for i in range(nx):
@@ -108,12 +112,17 @@ def wheels(xs, half, r=.5):
             cyl(x, s*half, r, r, .34, '#17201f', (math.pi/2, 0, 0), .8); cyl(x, s*(half+.12), r, r*.5, .16, '#c9cfcd', (math.pi/2, 0, 0), .35, metal=.8)
 def truck(color=ORANGE, cab=WHITE, load=True):
     """Drives towards +x. The cab is in front."""
-    box(-1.2, 0, 1.0, 12.6, 1.0, .28, '#26302f'); wheels((-6.4, -5.1, -3.8), 1.05); wheels((4.2, 7.9), 1.05); box(5.9, 0, .75, 5.4, 1.1, .35, '#26302f')
+    from real import soft, glass, paint, plain
+    dark, p, g = plain('#1c1e1f', .7), paint(cab), glass()
+    for y in (-.45, .45): box(-1.2, y, 1.0, 12.4, .16, .3, dark, bev=0)
+    for x in (-7.1, -5.1, -3, 0, 2.4, 4.6): box(x, 0, 1.05, .22, 2.3, .2, dark, bev=0)
+    wheels((-6.4, -5.1, -3.8), 1.05); wheels((4.2, 7.9), 1.05); box(5.9, 0, .75, 5.4, 1.1, .35, dark); [soft(6.1, s*1.0, .55, 1.5, .5, .6, plain('#a9adad', .3, .8), .12) for s in (-1, 1)]
+    for x in (-6.4, -5.1, -3.8, 4.2): [box(x, s*1.05, 1.03, 1.1, .4, .05, dark, bev=0) for s in (-1, 1)]
     if load: container(-1.2, 0, 1.3, color)
-    prism([(0, -1.2), (2.35, -1.2), (2.55, -1.0), (2.55, 1.0), (2.35, 1.2), (0, 1.2)], 2.9, cab, (6.3, 0, .75), rough=.3)
-    box(8.86, 0, 2.15, .06, 2.05, 1.0, '#10262a', .08); box(7.9, 0, 2.2, .9, 2.44, .85, '#10262a', .08, bev=0)
-    box(8.9, 0, .85, .1, 2.2, .75, '#26302f'); prism([(0, -1.05), (1.9, -.95), (1.9, .95), (0, 1.05)], .5, cab, (6.4, 0, 3.65), rough=.3)
-    for s in (-1, 1): box(8.95, s*.88, .98, .07, .36, .2, '#fff3d0', emit=3, bev=0)
+    soft(7.75, 0, .7, 2.3, 2.46, 2.95, p, .22, taper=(.28, 0, .1)); soft(7.35, 0, 3.55, 1.75, 2.15, .62, p, .2, taper=(.95, 0, .16)); soft(8.80, 0, 2.05, .2, 2.12, 1.02, g, .08, taper=(.12, -.1, .06))
+    for s in (-1, 1):
+        soft(7.95, s*1.2, 2.1, 1.05, .1, .85, g, .04, taper=(.2, 0, .05)); box(9.02, s*1.42, 2.2, .14, .26, .75, dark, bev=.03); soft(6.45, s*1.12, .9, .5, .2, 2.5, p, .06); soft(8.95, s*.86, .92, .1, .42, .22, plain('#e9ebe8', .1), .04)
+    soft(8.9, 0, .45, .24, 2.4, .8, plain('#2a2d2e', .6), .1); box(8.93, 0, 1.35, .06, 1.6, .5, dark, bev=0); [cyl(6.35, s*.75, 1.5, .07, 2.3, plain('#c5c8c8', .25, .9), seg=10) for s in (1,)]; box(5.6, 0, 1.15, 1.6, .9, .08, plain('#8a8d8c', .4, .8), bev=0)
 def crane(h=30, reach=34, back=14, color=GREEN, span=16, trolley=.35, drop=12, load=ORANGE, wide=15):
     """Ship-to-shore crane. The sea is towards -y, the quay towards +y."""
     t = 1.05
@@ -124,27 +133,42 @@ def crane(h=30, reach=34, back=14, color=GREEN, span=16, trolley=.35, drop=12, l
     for y in (0, span): beam((-wide/2, y, h), (wide/2, y, h), t, color); beam((-wide/2, y, 5), (wide/2, y, 5), t*.7, color)
     for y in range(-int(reach), int(back+span), 7): beam((-wide*.225, y, h), (wide*.225, y, h), .5, color)
     for y in (-reach*.55, -reach*.95, back+span-2): beam((0, 4, h+13), (0, y, h+.6), .28, '#cfd8d5')
-    box(0, back+span-6, h+.6, 6, 8, 3.6, WHITE); y = -reach*trolley; box(0, y, h-1.5, 5.4, 3.4, 1.4, '#23302e'); box(2.6, y+3.4, h-4.2, 2, 2.3, 2.4, WHITE, .3)
+    box(0, back+span-6, h+.6, 5, 7.4, 3.2, __import__('real').sheet('#b7bab6', 1.4), bev=0); box(1.2, back+span-7, h+3.8, 1.8, 2.4, .9, '#8e918e'); [box(s*wide*.3, (back+span-reach)/2, h+.55, .8, back+span+reach, .1, '#8b8e8a', bev=0) for s in (-1, 1)]; y = -reach*trolley; box(0, y, h-1.5, 5.4, 3.4, 1.4, '#23302e'); box(2.6, y+3.4, h-4.2, 2, 2.3, 2.4, WHITE, .3)
     if load:
         z = h-drop
         for sx in (-3.4, 3.4):
             for sy in (-.8, .8): beam((sx*.5, y+sy, h-1.5), (sx, y+sy, z+CH+.4), .07, '#141c1b')
         box(0, y, z+CH, 12, 2.2, .45, OCHRE); container(0, y, z, load)
-def ship(L=150, B=24, tiers=5, bays=9, color=DEEP, mark=ORANGE):
+def hull(L, B, bow=.2, n=14):
+    """The outline of a ship, bow towards +x: a straight side and a round, pointed bow."""
+    side = [(-L/2, B*.40), (-L/2+B*.12, B*.47), (-L/2+B*.4, B/2)]+[(L/2-L*bow*(1-math.sin(a)), B/2*math.cos(a)**.62) for a in [i/n*math.pi/2 for i in range(n)]]
+    return side+[(L/2, 0)]+[(x, -y) for x, y in reversed(side)]
+def rail(pts, z, k=.97):
+    for h in (.55, 1.05): [beam((a[0]*k, a[1]*k, z+h), (b[0]*k, b[1]*k, z+h), .07, '#d8d5cc') for a, b in zip(pts, pts[1:]+pts[:1])]
+def bridge(x, z, w, depth, floors, color, funnel, face=1):
+    """The white house where the crew lives, with the bridge on top and the chimney behind it."""
+    from real import windows, plain, soft, glass
+    white = plain('#dcd9d0', .45); h = floors*2.8; box(x, 0, z, depth, w*.8, h, windows('#dad7ce', w=1.7, h=2.8), bev=0)
+    for i in range(1, floors): box(x+face*.5, 0, z+i*2.8-.1, depth+1.4, w*(.84 if i < floors-1 else .9), .16, white, bev=0)
+    t = z+h; box(x+face*.4, 0, t, depth*.8, w*1.04, .25, white, bev=0); soft(x+face*.6, 0, t+.2, depth*.62, w*.74, 2.7, white, .2); soft(x+face*.75, 0, t+1.05, depth*.62, w*.75, 1.1, glass(), .1); box(x+face*.6, 0, t+2.9, depth*.72, w*.8, .2, white, bev=0)
+    cyl(x, 0, t+3.1, .2, 6, white); box(x, 0, t+6, .35, 3.6, .3, white, bev=0); box(x, 0, t+7.6, .3, 2.2, .25, plain('#2a2c2c'), bev=0); [cyl(x-face*1.2, s*w*.26, t+3.1, .7, 1.2, white) for s in (-1, 1)]; [box(x+face*.2, s*w*.36, t+3.1, 1.2, .8, .7, plain('#a9aca9', .4), bev=0) for s in (-1, 1)]
+    [soft(x-face*depth*.1, s*(w*.8/2+1), z+h*.45, depth*.7, 1.7, 1.7, plain(ORANGE), .6) for s in (-1, 1)]
+    f = x-face*(depth/2+3.6); fw = min(w*.3, 6.5); soft(f, 0, z, 4.6, fw, h*1.12, paintof(funnel), .5); soft(f, 0, z+h*.92, 4.66, fw+.06, h*.09, plain('#dcd9d0'), .1); box(f, 0, z+h*.55, 5.4, fw+1, .15, white, bev=0); [cyl(f+a, b*fw*.24, z+h*1.1, .36, 1.7, plain('#191a1a')) for a in (-.9, .9) for b in (-1, 1)]; box(f, 0, z, 7, w*.55, 3.2, white, bev=0)
+def paintof(c): from_real = __import__('real'); return from_real.paint(c)
+def ship(L=150, B=24, tiers=5, bays=9, color='#16324a', mark=ORANGE):
     """Bow towards +x, water at z=0."""
-    h = 9; n = [(-L/2, -B*.42), (-L/2, B*.42), (-L/2+5, B/2), (L*.3, B/2), (L*.4, B*.42), (L*.46, B*.26), (L/2, 0), (L*.46, -B*.26), (L*.4, -B*.42), (L*.3, -B/2), (-L/2+5, -B/2)]
-    prism(n, h, color, (0, 0, 0), rough=.35); prism([(x*1.002, y*1.006) for x, y in n], 1.7, RED, (0, 0, -.4), rough=.5); prism([(x*.985, y*.95) for x, y in n], .3, '#3f5a54', (0, 0, h))
-    prism([(L*.36, -B*.46), (L*.42, -B*.4), (L*.475, -B*.22), (L*.51, 0), (L*.475, B*.22), (L*.42, B*.4), (L*.36, B*.46), (L*.4, 0)], 3, color, (0, 0, h), rough=.35)
-    prism([(x*1.0035, y*1.008) for x, y in n], .35, WHITE, (0, 0, h-1.5))
-    bx = -L*.36; box(bx, 0, h, 10, B*.86, 19, WHITE, .4)
-    for i in range(6): box(bx+5.02, 0, h+3+i*2.7, .1, B*.7, 1.1, '#12292c', .1, bev=0)
-    box(bx+1, 0, h+19, 7, B*1.02, 2.6, WHITE, .4); box(bx+4.6, 0, h+19.6, .1, B*.95, 1.3, '#0d2326', .06, bev=0); box(bx-7.5, 0, h, 5.5, 7, 21, color); box(bx-7.5, 0, h+17, 5.6, 7.1, 2, ORANGE); cyl(bx+1, 0, h+21, .2, 7, WHITE)
-    rows = int((B-1.5)/(CW+.12)); x0 = bx+13; free = L*.375-x0; bays = min(bays, int(free/(L40+.9)))
-    hit = (bays//2, 1)
+    from real import plain, paint
+    h = 9; n = hull(L, B); side = paint(color); prism(n, h, side, (0, 0, 0)); prism([(x*1.001, y*1.004) for x, y in n], 1.7, plain('#712a1e', .7), (0, 0, -.6)); prism([(x*.985, y*.96) for x, y in n], .12, plain('#6b4035', .85, 0, .9), (0, 0, h))
+    b0 = [(x, y) for x, y in n if x > L*.34]; prism(b0, 2.6, side, (0, 0, h)); prism([(x*.985, y*.93) for x, y in b0], .1, plain('#6b4035', .85, 0, .9), (0, 0, h+2.6)); prism([(x*1.0015, y*1.004) for x, y in n], .3, plain('#d8d5cc'), (0, 0, h-1.4)); rail(n, h+.1); rail(b0, h+2.6)
+    for s in (-1, 1):
+        cyl(L*.42, s*B*.13, h+2.7, .8, 1.6, plain('#3b4a46'), (math.pi/2, 0, 0)); [cyl(L*.44+k, s*B*.09, h+2.7, .22, .8, plain('#24282a')) for k in (0, 1.2)]; [cyl(-L/2+3+k*2.4, s*B*.3, h, .26, .9, plain('#24282a')) for k in (0, .5)]
+    cyl(L*.40, 0, h+2.6, .25, 9, plain('#d8d5cc')); box(-L/2+4.5, 0, h, 2.2, 3.4, 1.4, plain('#3b4a46'))
+    bx = -L*.36; bridge(bx, h, B*.98, 9, 6, color, color); rows = int((B-1.2)/(CW+.1)); x0 = bx+9; bays = min(bays, int((L*.35-x0)/(L40+1.5)))
     for b in range(bays):
-        t = tiers - (1 if b in (0, bays-1) else 0) - (1 if b == bays-1 else 0); r2 = rows-(2 if b >= bays-1 else 0)
+        x = x0+6+b*(L40+1.5); t = tiers-(1 if b == bays-1 else 0); r2 = rows-(2 if b == bays-1 else 0); box(x, 0, h, L40+.4, B*.94, .9, plain('#5e4138', .8), bev=0)
+        [box(x-L40/2-.75, (r-(r2)/2)*(CW+.1), h, .3, .3, 2+t*1.5, plain('#8a8d89', .5), bev=0) for r in range(r2+1)]; box(x-L40/2-.75, 0, h+2+t*1.5, .8, r2*(CW+.1), .16, plain('#8a8d89', .5), bev=0)
         for r in range(r2):
-            for k in range(t-(1 if R.random() < .22 else 0)): container(x0+6+b*(L40+.9), (r-(r2-1)/2)*(CW+.12), h+.4+k*CH, mark if (b, r) == hit and k == t-2 else None)
+            for k in range(t-(R.choice((1, 1, 2)) if R.random() < .3 else 0)): container(x, (r-(r2-1)/2)*(CW+.1), h+1+k*(CH+.02), mark if (b, r) == (bays//2, 1) and k == t-2 else None)
 def plane(color=WHITE):
     """Nose towards +x. The body is round and tapers at both ends."""
     me = bpy.data.meshes.new('fus'); b = bmesh.new(); N = 28; rings = []

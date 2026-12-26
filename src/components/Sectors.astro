@@ -1,9 +1,8 @@
 ---
 /** The six sectors as links to their place on the page Industries. */
-import { Image } from "astro:assets";
-import { industries, SECTORS } from "../content/industries";
-import { model } from "../lib/images";
+import { industries, SECTOR_PHOTOS, SECTORS } from "../content/industries";
 import { href, type Lang } from "../lib/lang";
+import Photo from "./Photo.astro";
 const { lang } = Astro.props as { lang: Lang }, t = industries[lang];
 ---
-<ul class="sectors">{SECTORS.map(s => <li><a href={href(lang, "industries", `#${s}`)}><Image src={model(s)} alt="" width={420} format="webp" loading="lazy" /><strong>{t.list[s].h}</strong></a></li>)}</ul>
+<ul class="sectors">{SECTORS.map(s => <li><a href={href(lang, "industries", `#${s}`)}><Photo name={SECTOR_PHOTOS[s]} sizes="(max-width: 999px) 48vw, 260px" /><strong>{t.list[s].h}</strong></a></li>)}</ul>

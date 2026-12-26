@@ -45,29 +45,45 @@ The pages for customers, services, members and partners are built from blocks:
 
 ## Look
 
-- The website goes further than the platform. It uses the same colours, type and controls, and adds pictures over the whole width, very large titles, sand (`--sand`) and sea (`--gulf`). `design-system.css` and `fonts` are copies: replace them as a whole, and put changes for the website in `site.css`.
-- Orange is the cargo, and the one button that matters most on a page. Don’t use it for anything else.
-- The thin vertical ribs are the wall of a container. They belong on blocks that are stacked like containers.
+- The website goes further than the platform. It uses the same colours, type and controls, and adds pictures over the whole width, very large titles and calm greys and greens around them. `design-system.css` and `fonts` are copies: replace them as a whole, and put changes for the website in `site.css`.
+- Orange is the container that we follow, and the one button that matters most on a page. Don’t use it for anything else.
+- The photos bring the colour. Keep what stands around them quiet: white, grey-green and dark green, text on lines, no coloured tiles, drawings or patterns.
 - Movement shows something: the journey, a route, a load. Text does not fly in. Everything stands still for somebody who asked their computer for less motion.
-- Use start and end in the styles, never left and right. Only the map and the journey keep their direction. Pictures behind a title are mirrored in Arabic, so that the title stays on the calm side.
+- Use start and end in the styles, never left and right. Only the map and the journey keep their direction. Some photos behind a title are mirrored in Arabic, so that the title stays on the calm side.
 - Look at each change at 1440 and 390 pixels, in both languages: `node scripts/look.mjs`.
 
-## The drawn pictures
+## Photos
 
-All ships, trucks, places and goods are drawn with [Blender](https://www.blender.org) by the scripts in `art`. We own them, and the bottom of each page says that they are illustrations. They show no real place, company or brand.
+The photos in `src/assets/photos` come from [Unsplash](https://unsplash.com/license), whose licence allows use on a business website without asking. `src/lib/images.ts` holds the name of each maker. The page About shows them, and the bottom of each page says that the photos show the work in general and not our own ships, trucks or buildings.
+
+To add or replace one:
+
+1. Choose a real photo with one clear subject, in calm colours. No drawings, no pictures made by a computer, and nothing from Unsplash+, which has another licence.
+2. Leave out people who can be recognised, unless they gave SendCargo permission, and photos in which the name of another company is the first thing you see. Leave out religious places, the royal family and emblems.
+3. Save it as WebP, 2000 pixels wide, in `src/assets/photos`, and add a line with the maker to `src/lib/images.ts`. `turns` allows it to be mirrored behind an Arabic title. Don’t use that for a place or for words.
+4. When it stands next to a text instead of behind a title, describe in `alt` what it shows, in both languages.
+
+Photos of our own work are better than any of these. Replace them as soon as there are some.
+
+`rotterdam` and `jeddah` are photos from space, made by the European satellite Sentinel-2. They are free, but the line “Contains modified Copernicus Sentinel data” on the page About has to stay.
+
+## The journey
+
+The scene of the journey is a 3D model, seen from a drone. It is made with [Blender](https://www.blender.org) by the scripts in `art`. It shows no real place or company.
 
 | Script | Makes |
 |---|---|
-| `kit.py` | The building blocks: container, truck, ship, crane, aircraft, pallet, palm |
-| `scenes.py`, `models.py` | The large pictures, and the small models without a background |
-| `journey.py` | The long scene of the journey, and the truck, the container and the ship that move over it |
-| `pictures.py` | Turns the results into the files in `src/assets` |
+| `real.py` | The materials: water, asphalt, concrete, fields, sand, glass, weathered paint |
+| `kit.py` | The building blocks: container, truck, ship, crane, pallet, palm |
+| `journey.py` | The long scene, the pieces that move over it (truck, container, ship, wake) and the cranes and roof that hang above them |
+| `scenes.py` | Large pictures of a port, a ship, a yard, a factory and a plant. The website doesn’t use them now |
+| `pictures.py` | Turns the results into the files in `src/assets/journey` |
 
-To change one: make a Python environment with `pip install bpy pillow`, and run for example `python art/scenes.py 0.3 port` for a quick look or `python art/scenes.py 1 port` for the real one (two to four minutes). The result is in `art/out`. Then run `python art/pictures.py`. If you move something in `journey.py`, move it in `src/lib/journey.ts` too.
+To change something: make a Python environment with `pip install bpy pillow numpy`. Run `python art/journey.py 0.3 look 225` for a quick look at one place, and `python art/journey.py 1` for the real pictures, which takes about half an hour without a graphics card. The result is in `art/out`. Then run `python art/pictures.py`. If you move something in `journey.py`, move it in `src/lib/journey.ts` too.
 
 ## The route map
 
-`src/content/map.json` holds the places and the example routes, as points on `public/land.svg`. Both come from the map of the platform (Natural Earth, public domain). To add a route, take the points from `wayOf` in `src/core/geo.ts` of the platform, subtract 1400 from x and 560 from y, and add the names of the places to `src/content/common.ts`.
+`src/content/map.json` holds the places and the example routes. `src/assets/relief.webp` is the land below it, made by `art/relief.py` from Natural Earth (public domain). To add a route, take the points from `wayOf` in `src/core/geo.ts` of the platform, subtract 1400 from x and 560 from y, and add the names of the places to `src/content/common.ts`.
 
 ## Pictures of the platform
 
@@ -105,5 +121,5 @@ A hidden field and a wait of two seconds stop simple robots.
 |---|---|
 | Astro and plain files | The website is mostly text. It loads fast, costs little to host, and stays apart from the platform and its data |
 | English at `/`, Arabic at `/ar/` | Each page has its own address in each language, so search engines and shared links find the right one |
-| Drawn pictures instead of photos | We have no photos of our own yet, and a bought photo of another company’s ship says nothing about us. Real photos of SendCargo can replace them |
+| Real photos, and one 3D scene that looks real | The first drawn pictures looked like a cartoon, which doesn’t fit a company that carries expensive goods. The journey stays a 3D model, because a photo can’t show one container from door to door |
 | Forms on the website instead of signing up in the platform | The platform can’t send emails to new companies yet. When it can, the buttons can lead there |

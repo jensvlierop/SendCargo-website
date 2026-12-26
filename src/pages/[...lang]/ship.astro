@@ -9,7 +9,7 @@ export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang }, t = ship[lang];
 ---
 <Base lang={lang} page="ship" title={t.title} description={t.lead}>
-  <Intro h1={t.h1} lead={t.lead} img="europe" at="40%"><a class="sc-btn hot" href="#form">{common[lang].quote}</a></Intro>
+  <Intro h1={t.h1} lead={t.lead} img="gate" at="60%"><a class="sc-btn hot" href="#form">{common[lang].quote}</a></Intro>
   <section class="band who"><div class="wrap"><div class="duo"><h2>{t.who.h}</h2><p>{t.who.p}</p></div><Choose lang={lang} pages={CUSTOMERS} go={home[lang].who.go} /></div></section>
   <section class="band sand"><div class="wrap"><div class="duo"><h2>{t.servicesH}</h2><p>{t.servicesP}</p></div><Next lang={lang} pages={SERVICES} title={t.servicesH} wide /></div></section>
   <section class="band side screen"><div class="wrap side-in"><div class="side-text"><h2>{t.price.h}</h2><p>{t.price.p}</p></div><div class="side-pic"><Shot lang={lang} name="price" alt={t.price.alt} /></div></div></section>

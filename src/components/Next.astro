@@ -1,13 +1,14 @@
 ---
-/** Where to read on: three neighbours of a page, each with its small model. */
-import { Image } from "astro:assets";
+/** Where to read on: three neighbours of a page, each with a photo. */
 import { common } from "../content/common";
 import { topics } from "../content/topics";
-import { model, type ModelName } from "../lib/images";
+import type { PhotoName } from "../lib/images";
 import { href, TOPICS, type Lang, type Page, type Topic } from "../lib/lang";
+import Photo from "./Photo.astro";
 interface Props { lang: Lang; pages: readonly Page[]; title?: string; wide?: boolean }
 const { lang, pages, title, wide } = Astro.props, c = common[lang];
-const pic: Partial<Record<Page, ModelName>> = { "sea-freight": "sea", "road-freight": "road", "air-freight": "air", "customs-clearance": "customs", storage: "storage", "shared-containers": "shared", projects: "construction", industries: "machinery", carriers: "road", warehouses: "storage", agents: "sea", "customs-brokers": "customs", platform: "shared", network: "sea", partners: "storage", about: "road", "saudi-arabia": "construction", exporters: "machinery", importers: "retail", "saudi-exporters": "chemicals" };
+/** The photos of the topic pages come from their own line in topics/index.ts. */
+const own: Partial<Record<Page, PhotoName>> = { industries: "machinery", platform: "port", network: "quay", about: "sea", "saudi-arabia": "city" }, pic = (p: Page) => own[p] ?? topics[p as Topic]?.img;
 const name = (p: Page) => (TOPICS as readonly string[]).includes(p) ? topics[p as Topic].text[lang].nav : p === "industries" ? c.industries : c.nav[p as keyof typeof c.nav], line = (p: Page) => (TOPICS as readonly string[]).includes(p) ? topics[p as Topic].text[lang].short : "";
 ---
-<nav class:list={["next", { wide }]} aria-label={title ?? c.next}>{!title && <h2>{c.next}</h2>}<ul>{pages.map(p => <li><a href={href(lang, p)}>{pic[p] && <Image src={model(pic[p]!)} alt="" width={420} format="webp" loading="lazy" />}<span><strong>{name(p)}</strong>{line(p) && <span>{line(p)}</span>}</span></a></li>)}</ul></nav>
+<nav class:list={["next", { wide }]} aria-label={title ?? c.next}>{!title && <h2>{c.next}</h2>}<ul>{pages.map(p => <li><a href={href(lang, p)}>{pic(p) && <Photo name={pic(p)} sizes="(max-width: 700px) 94vw, 480px" />}<span><strong>{name(p)}</strong>{line(p) && <span>{line(p)}</span>}</span></a></li>)}</ul></nav>

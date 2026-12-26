@@ -1,10 +1,10 @@
-import type { ImageName } from "../../lib/images";
+import type { PhotoName } from "../../lib/images";
 type Pair = [string, string];
 /** The parts of a topic page, in the order in which they stand on the page. */
 export type Block =
   | { is: "points"; h: string; p?: string; list: Pair[] }
-  | { is: "steps"; h: string; p?: string; list: Pair[]; img: ImageName }
-  | { is: "split"; h: string; p: string; list?: string[]; img?: ImageName; shot?: "price" | "carrier" | "map" | "shipment"; alt?: string }
+  | { is: "steps"; h: string; p?: string; list: Pair[]; img: PhotoName }
+  | { is: "split"; h: string; p: string; list?: string[]; img?: PhotoName; shot?: "price" | "carrier" | "map" | "shipment"; alt?: string }
   | { is: "papers"; h: string; p: string; list: [name: string, what: string, who: string][] }
   | { is: "sees"; h: string; p?: string; see: string; hide: string; seeList: string[]; hideList: string[] }
   | { is: "table"; h: string; p?: string; head: string[]; rows: string[][] }

@@ -30,7 +30,7 @@ const year = new Date().getFullYear();
     {(!site.launched || page === "404") && <meta name="robots" content="noindex" />}
     {page !== "404" && <><link rel="canonical" href={abs(lang)} /><link rel="alternate" hreflang="en" href={abs("en")} /><link rel="alternate" hreflang="ar" href={abs("ar")} /><link rel="alternate" hreflang="x-default" href={abs("en")} /></>}
     <meta property="og:type" content="website" /><meta property="og:site_name" content={t.name} /><meta property="og:title" content={full} /><meta property="og:description" content={about} /><meta property="og:url" content={abs(lang)} /><meta property="og:locale" content={lang === "ar" ? "ar_SA" : "en_GB"} />
-    <meta property="og:image" content={new URL(`/share-${lang}.png`, Astro.site).href} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:image" content={new URL(`/share-${lang}.jpg`, Astro.site).href} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" /><meta name="theme-color" content="#00463c" />
   </head>
   <body class="sc-root">
@@ -63,7 +63,7 @@ const year = new Date().getFullYear();
         <nav aria-label={t.groups.members}><h2>{t.groups.members}</h2>{MEMBERS.map(x => <a href={href(lang, x)}>{topics[x].text[lang].nav}</a>)}<a href={href(lang, "partners")}>{topics.partners.text[lang].nav}</a></nav>
         <nav aria-label={t.name}><h2>{t.name}</h2><a href={href(lang, "platform")}>{t.nav.platform}</a><a href={href(lang, "saudi-arabia")}>{t.nav["saudi-arabia"]}</a><a href={href(lang, "about")}>{t.nav.about}</a><a href={href(lang, "contact")}>{t.contact}</a><a href={href(lang, "privacy")}>{t.privacy}</a><a href={href(other, here)} lang={other} hreflang={other}>{t.otherLang}</a></nav>
       </div>
-      <p class="wrap legal">© {year} {site.company.legalName ?? t.name}. {t.rights} {t.picture}{site.company.address && ` ${site.company.address}`}{site.company.registration && ` ${site.company.registration}`}</p>
+      <p class="wrap legal">© {year} {site.company.legalName ?? t.name}. {t.rights} {t.picture} <a href={href(lang, "about", "#photos")}>{t.photos}</a>{site.company.address && ` ${site.company.address}`}{site.company.registration && ` ${site.company.registration}`}</p>
     </footer>
     <script>
       // The menu is open without a script. On a small screen it starts closed and closes with Escape.

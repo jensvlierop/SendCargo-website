@@ -3,6 +3,7 @@ import Base from "../../layouts/Base.astro";
 import Intro from "../../components/Intro.astro"; import Next from "../../components/Next.astro";
 import End from "../../components/End.astro";
 import { about } from "../../content/about";
+import { makers } from "../../lib/images";
 import { langPaths, type Lang } from "../../lib/lang";
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang }, t = about[lang];
@@ -13,4 +14,5 @@ const { lang } = Astro.props as { lang: Lang }, t = about[lang];
   <section class="band points deep"><div class="wrap"><div class="duo"><h2>{t.values.h}</h2></div><ul class="stack of3">{t.values.list.map(([a, b]) => <li><h3>{a}</h3><p>{b}</p></li>)}</ul></div></section>
   <div class="wrap"><Next lang={lang} pages={["platform", "network", "partners"]} /></div>
   <End lang={lang} />
+  <aside class="sources" id="photos"><div class="wrap"><h2>{t.photos.h}</h2><p>{t.photos.p} <bdi>{makers.join(", ")}</bdi>.</p><p dir="ltr">Contains modified Copernicus Sentinel data 2026. Map: Natural Earth.</p></div></aside>
 </Base>
