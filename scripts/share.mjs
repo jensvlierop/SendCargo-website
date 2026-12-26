@@ -1,0 +1,10 @@
+/** Draws the pictures that show when somebody shares a link (public/share-en.png and share-ar.png) from the opening of the home page.
+    Start `npm run preview` first. Set CHROME when Playwright finds no browser. */
+import { chromium } from "@playwright/test";
+const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined }), page = await browser.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: "reduce" });
+for (const [lang, path] of [["en", "/"], ["ar", "/ar/"]]) {
+  await page.goto((process.env.BASE ?? "http://localhost:4321") + path);
+  await page.addStyleTag({ content: ".picks,.menu,.hero .acts{display:none!important}.hero-in{min-height:554px!important}" }); await page.waitForLoadState("networkidle");
+  await page.screenshot({ path: `public/share-${lang}.png` });
+}
+await browser.close();

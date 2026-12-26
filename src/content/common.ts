@@ -1,0 +1,46 @@
+import { both } from "../lib/lang";
+
+export const common = both(
+  {
+    name: "SendCargo",
+    skip: "Go to the content",
+    menu: "Menu",
+    nav: { ship: "Ship with us", network: "Join the network", platform: "The platform", "saudi-arabia": "Saudi Arabia", about: "About" },
+    quote: "Request a quote",
+    join: "Join as a carrier",
+    contact: "Contact",
+    privacy: "Privacy notice",
+    otherLang: "العربية",
+    otherLangLabel: "عرض هذه الصفحة بالعربية",
+    footLine: "Freight between Europe and Saudi Arabia, in one open network.",
+    rights: "All rights reserved.",
+    sample: "This picture shows sample data. The companies, prices and dates are invented.",
+    sources: "Sources",
+    notFound: { title: "This page does not exist", text: "The address may be old or have a typing mistake.", home: "Go to the home page" },
+    description: "SendCargo is a freight forwarder with its own platform. It joins sea, road, air, storage and customs between Europe and Saudi Arabia in one plan.",
+  },
+  {
+    name: "سند كارجو",
+    skip: "الانتقال إلى المحتوى",
+    menu: "القائمة",
+    nav: { ship: "الشحن معنا", network: "الانضمام إلى الشبكة", platform: "المنصة", "saudi-arabia": "السعودية", about: "من نحن" },
+    quote: "طلب عرض سعر",
+    join: "الانضمام كناقل",
+    contact: "التواصل",
+    privacy: "إشعار الخصوصية",
+    otherLang: "English",
+    otherLangLabel: "Show this page in English",
+    footLine: "الشحن بين أوروبا والسعودية في شبكة واحدة مفتوحة.",
+    rights: "جميع الحقوق محفوظة.",
+    sample: "تعرض هذه الصورة بيانات تجريبية. الشركات والأسعار والتواريخ غير حقيقية.",
+    sources: "المصادر",
+    notFound: { title: "هذه الصفحة غير موجودة", text: "قد يكون العنوان قديمًا أو فيه خطأ في الكتابة.", home: "الانتقال إلى الصفحة الرئيسية" },
+    description: "سند كارجو شركة شحن دولي لها منصتها الخاصة، تجمع النقل البحري والبري والجوي والتخزين والتخليص الجمركي بين أوروبا والسعودية في خطة واحدة.",
+  },
+);
+
+export const places = both(
+  { rotterdam: "Rotterdam", jeddah: "Jeddah", riyadh: "Riyadh", milan: "Milan", genoa: "Genoa", dammam: "Dammam", frankfurt: "Frankfurt", antwerp: "Antwerp", jubail: "Jubail", munich: "Munich" },
+  { rotterdam: "روتردام", jeddah: "جدة", riyadh: "الرياض", milan: "ميلانو", genoa: "جنوة", dammam: "الدمام", frankfurt: "فرانكفورت", antwerp: "أنتويرب", jubail: "الجبيل", munich: "ميونخ" },
+);
+export const modes = both({ sea: "Sea", road: "Road", air: "Air" }, { sea: "بحري", road: "بري", air: "جوي" });

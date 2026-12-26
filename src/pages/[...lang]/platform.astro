@@ -1,0 +1,17 @@
+---
+import Base from "../../layouts/Base.astro";
+import End from "../../components/End.astro";
+import Shot from "../../components/Shot.astro";
+import { platform } from "../../content/platform";
+import { langPaths, type Lang } from "../../lib/lang";
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang }, t = platform[lang];
+---
+<Base lang={lang} page="platform" title={t.title} description={t.lead}>
+  <section class="intro"><div class="wrap"><h1>{t.h1}</h1><p>{t.lead}</p></div></section>
+  {t.views.map((v, i) => <section class:list={["band", { ground: i % 2 === 1 }]}><div class={`wrap split ${i % 2 ? "wide-start" : "wide-end"}`}><div><h2>{v.h}</h2><p>{v.p}</p></div><Shot lang={lang} name={v.shot} alt={v.alt} eager={i === 0} /></div></section>)}
+  <section class="band tint"><div class="wrap split phone-split"><div><h2>{t.phone.h}</h2><p>{t.phone.p}</p></div><Shot lang={lang} inside="ar" name="phone" alt={t.phone.alt} phone /></div></section>
+  <section class="band"><div class="wrap"><h2>{t.factsH}</h2><dl class="facts">{t.facts.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl></div></section>
+  <section class="band ground"><div class="wrap split"><h2>{t.trust.h}</h2><dl class="rows">{t.trust.list.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl></div></section>
+  <End lang={lang} />
+</Base>

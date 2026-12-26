@@ -1,0 +1,17 @@
+---
+/** The loading plan: six steps across, companies stacked below, a block where a company acts. On a phone each step is a short list. */
+import { PARTIES, plan } from "../content/plan";
+import type { Lang } from "../lib/lang";
+const { lang } = Astro.props as { lang: Lang }, t = plan[lang];
+---
+<div class="plan">
+  <ul class="plan-who" aria-hidden="true">{PARTIES.map(p => <li>{t.parties[p]}</li>)}</ul>
+  <ol class="plan-steps" aria-label={t.label}>
+    {t.steps.map((s, i) => (
+      <li>
+        <h3><span class="nr">{i + 1}</span>{s.name}</h3>
+        <ul>{PARTIES.map((p, row) => s.does[p] && <li class={p} style={`--row:${row + 1}`}><span class="who">{t.parties[p]}</span>{s.does[p]}</li>)}</ul>
+      </li>
+    ))}
+  </ol>
+</div>

@@ -1,1 +1,30 @@
-# SendCargo-website
+# SendCargo website
+
+The public website of SendCargo, in English (`/`) and Arabic (`/ar/`). It is built with [Astro](https://astro.build) into plain files, so any web host can serve it. It has no database, no cookies and no trackers.
+
+This repository is public. Keep internal plans, research and contact lists out of it.
+
+## Run it
+
+You need Node.js 22.23.4 or newer.
+
+| Command | Use |
+|---|---|
+| `npm install` | Once |
+| `npm run dev` | The website on http://localhost:4321, which follows your changes |
+| `npm run build` | Checks the types and writes the website to `dist` |
+| `npm test` | Builds the website and tests it in a browser. If Playwright finds no browser, set `CHROME` to one that is installed |
+| `npm run check:launch` | Says what is missing before the website can go live |
+| `node scripts/look.mjs /ship/ /ar/ --width 390` | Pictures of pages, in `test-results/look` |
+
+## Where things are
+
+| Place | What |
+|---|---|
+| `src/site.config.ts` | The web address, where the forms go, the company details, and whether search engines may show the website |
+| `src/content` | All texts, English and Arabic next to each other |
+| `src/pages/[...lang]` | One file for each page, used for both languages |
+| `src/components` | The route map, the loading plan, the forms and the pictures of the platform |
+| `src/styles/design-system.css` | An unchanged copy of the SendCargo design system. Styles of the website are in `site.css` |
+
+Read [docs/guide.md](docs/guide.md) before you change a text, a figure or a picture, and before the launch.

@@ -1,0 +1,19 @@
+---
+import Base from "../../layouts/Base.astro";
+import Form from "../../components/Form.astro";
+import Shot from "../../components/Shot.astro";
+import { common } from "../../content/common";
+import { ship } from "../../content/ship";
+import { langPaths, type Lang } from "../../lib/lang";
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang }, t = ship[lang];
+const icon = { sea: "ship", road: "truck", air: "plane" } as const;
+---
+<Base lang={lang} page="ship" title={t.title} description={t.lead}>
+  <section class="intro"><div class="wrap"><h1>{t.h1}</h1><p>{t.lead}</p><a class="sc-btn on-dark" href="#quote">{common[lang].quote}</a></div></section>
+  <section class="band"><div class="wrap"><h2>{t.modesH}</h2><div class="ways">{(["sea", "road", "air"] as const).map(m => <div class={m}><i class="line" aria-hidden="true"><span class={`sc-ic sc-ic-${icon[m]}`}></span></i><h3>{t.modes[m].h}</h3><p>{t.modes[m].p}</p><ul class="ticks">{t.modes[m].list.map(x => <li>{x}</li>)}</ul></div>)}</div></div></section>
+  <section class="band ground"><div class="wrap split wide-end"><div><h2>{t.price.h}</h2><p>{t.price.p}</p></div><Shot lang={lang} name="price" alt={t.price.alt} /></div></section>
+  <section class="band"><div class="wrap split"><div><h2>{t.papers.h}</h2><p>{t.papers.p}</p></div><dl class="rows">{t.papers.list.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl></div></section>
+  <section class="band tint"><div class="wrap"><h2>{t.sectors.h}</h2><div class="four">{t.sectors.list.map(([a, b]) => <div><h3>{a}</h3><p>{b}</p></div>)}</div><div class="backway"><h3>{t.back.h}</h3><p>{t.back.p}</p></div></div></section>
+  <section class="band"><div class="wrap split form-split"><div><h2>{t.formH}</h2><p>{t.formP}</p></div><Form lang={lang} kind="quote" /></div></section>
+</Base>

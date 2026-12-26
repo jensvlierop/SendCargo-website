@@ -1,0 +1,13 @@
+---
+import Base from "../../layouts/Base.astro";
+import Form from "../../components/Form.astro";
+import { contact } from "../../content/form";
+import { href, langPaths, type Lang } from "../../lib/lang";
+import { site } from "../../site.config";
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang }, t = contact[lang], c = site.contact;
+---
+<Base lang={lang} page="contact" title={t.title} description={t.lead}>
+  <section class="band first"><div class="wrap split form-split"><div><h1>{t.h1}</h1><p>{t.lead}</p><div class="acts"><a class="sc-btn sc-quiet" href={href(lang, "ship", "#quote")}>{t.quote}</a><a class="sc-btn sc-quiet" href={href(lang, "network", "#join")}>{t.join}</a></div>
+    {(c.phone || c.email || c.whatsapp) && <div class="direct"><h2>{t.direct}</h2><dl class="rows">{c.phone && <div><dt>{t.phone}</dt><dd><a class="sc-ltr" href={`tel:${c.phone.replace(/[^+\d]/g, "")}`}>{c.phone}</a></dd></div>}{c.whatsapp && <div><dt>WhatsApp</dt><dd><a class="sc-ltr" href={`https://wa.me/${c.whatsapp.replace(/\D/g, "")}`}>{c.whatsapp}</a></dd></div>}{c.email && <div><dt>{t.email}</dt><dd><a class="sc-ltr" href={`mailto:${c.email}`}>{c.email}</a></dd></div>}</dl></div>}</div><Form lang={lang} kind="contact" /></div></section>
+</Base>
