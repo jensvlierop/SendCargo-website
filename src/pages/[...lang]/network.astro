@@ -1,18 +1,17 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Form from "../../components/Form.astro";
-import Shot from "../../components/Shot.astro";
-import { common } from "../../content/common";
+import Choose from "../../components/Choose.astro"; import Intro from "../../components/Intro.astro"; import Plan from "../../components/Plan.astro"; import Scene from "../../components/Scene.astro"; import Shot from "../../components/Shot.astro"; import Next from "../../components/Next.astro";
+import { home } from "../../content/home";
 import { network } from "../../content/network";
-import { langPaths, type Lang } from "../../lib/lang";
+import { langPaths, MEMBERS, type Lang } from "../../lib/lang";
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang }, t = network[lang];
 ---
 <Base lang={lang} page="network" title={t.title} description={t.lead}>
-  <section class="intro"><div class="wrap"><h1>{t.h1}</h1><p>{t.lead}</p><a class="sc-btn on-dark" href="#join">{common[lang].join}</a></div></section>
-  <section class="band"><div class="wrap"><h2>{t.stepsH}</h2><ol class="steps">{t.steps.map(([a, b]) => <li><h3>{a}</h3><p>{b}</p></li>)}</ol><Shot lang={lang} name="carrier" alt={t.alt} sizes="(max-width: 1240px) 94vw, 1180px" /></div></section>
-  <section class="band dark"><div class="wrap"><h2>{t.privacy.h}</h2><div class="two"><div><h3>{t.privacy.see}</h3><ul class="ticks">{t.privacy.seeList.map(x => <li>{x}</li>)}</ul></div><div><h3>{t.privacy.hide}</h3><ul class="ticks closed">{t.privacy.hideList.map(x => <li>{x}</li>)}</ul></div></div></div></section>
-  <section class="band"><div class="wrap split phone-end"><div><h2>{t.check.h}</h2><p>{t.check.p}</p><ol class="down">{t.check.list.map(([a, b]) => <li><h3>{a}</h3><p>{b}</p></li>)}</ol></div><div class="phone-note"><Shot lang={lang} name="phonecarrier" alt={t.phone.alt} phone /><div><h3>{t.phone.h}</h3><p>{t.phone.p}</p></div></div></div></section>
-  <section class="band tint" id="others"><div class="wrap"><h2>{t.others.h}</h2><div class="four three">{t.others.list.map(([a, b]) => <div><h3>{a}</h3><p>{b}</p></div>)}</div></div></section>
-  <section class="band"><div class="wrap split form-split"><div><h2>{t.formH}</h2><p>{t.formP}</p></div><Form lang={lang} kind="join" /></div></section>
+  <Intro h1={t.h1} lead={t.lead} img="yard"><a class="sc-btn hot" href="#who">{t.who.h}</a></Intro>
+  <section class="band who" id="who"><div class="wrap"><div class="duo"><h2>{t.who.h}</h2><p>{t.who.p}</p></div><Choose lang={lang} pages={MEMBERS} go={home[lang].who.go} /></div></section>
+  <section class="band sand"><div class="wrap"><div class="duo"><h2>{t.plan.h}</h2><p>{t.plan.p}</p></div><Plan lang={lang} /></div></section>
+  <section class="band walk"><div class="wrap walk-in"><div class="walk-pic"><Scene name="port" at="40%" sizes="(max-width: 999px) 94vw, 620px" /></div><div><h2>{t.check.h}</h2><p>{t.check.p}</p><ol class="down">{t.check.list.map(([h, p]) => <li><h3>{h}</h3><p>{p}</p></li>)}</ol></div></div></section>
+  <section class="band sand"><div class="wrap phone-split"><div><h2>{t.phone.h}</h2><p>{t.phone.p}</p></div><Shot lang={lang} name="phonecarrier" alt={t.phone.alt} phone /></div></section>
+  <div class="wrap"><Next lang={lang} pages={MEMBERS} /></div>
 </Base>

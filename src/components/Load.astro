@@ -1,0 +1,47 @@
+---
+/** The load planner: how much of a container or a trailer some pallets fill. The answer goes into the form on the same page. */
+import { load as texts } from "../content/interactive";
+import type { Lang } from "../lib/lang";
+import { draw, fits, view, type Box, type Load } from "../lib/load";
+const { lang } = Astro.props as { lang: Lang }, t = texts[lang], start: Load = { count: 10, kind: "euro", height: 150, weight: 500, stack: false };
+const boxes = Object.entries(t.boxes) as [Box, string][];
+---
+<section class="load" id="load"><div class="wrap">
+  <div class="load-head"><h2>{t.h}</h2><p>{t.p}</p></div>
+  <form class="load-in" data-load={JSON.stringify(t)} data-first={JSON.stringify(start)}>
+    <div class="load-ask">
+      <fieldset><legend>{t.kind}</legend><div class="choices">{Object.entries(t.kinds).map(([k, v]) => <label><input type="radio" name="kind" value={k} checked={k === start.kind} />{v}</label>)}</div></fieldset>
+      <label class="slide"><span>{t.count}<output name="o-count">{start.count}</output></span><input type="range" name="count" min="1" max="66" value={start.count} /></label>
+      <label class="slide"><span>{t.height}<output name="o-height">{start.height} {t.cm}</output></span><input type="range" name="height" min="40" max="240" step="10" value={start.height} /></label>
+      <label class="slide"><span>{t.weight}<output name="o-weight">{start.weight} {t.kilos}</output></span><input type="range" name="weight" min="50" max="1500" step="50" value={start.weight} /></label>
+      <label class="tick"><input type="checkbox" name="stack" />{t.stack}</label>
+    </div>
+    <div class="load-out">
+      <div class="load-pick">{boxes.map(([k, v], i) => { const f = fits(k, start); return <label><input type="radio" name="box" value={k} checked={i === 0} /><strong>{v}</strong><span class="gauge" style={`--s:${f.share}`} data-gauge={k}></span><span data-says={k}><b>{Math.round(f.share * 100)}%</b> {t.used}</span></label>; })}</div>
+      <svg viewBox={view("c20")} role="img" aria-labelledby="load-says" data-draw set:html={draw("c20", start)} />
+      <p class="load-says" id="load-says" role="status" data-answer>{t.fits}</p>
+      <div class="acts"><button class="sc-btn hot" type="button" data-ask>{t.ask}</button><p>{t.note}</p></div>
+    </div>
+  </form>
+</div></section>
+<script>
+  import { draw, fits, view, type Box, type Kind, type Load } from "../lib/load";
+  import { digits } from "../lib/form";
+  for (const f of document.querySelectorAll<HTMLFormElement>("[data-load]")) {
+    const t = JSON.parse(f.dataset.load!), svg = f.querySelector("[data-draw]")!, answer = f.querySelector("[data-answer]")!; let last = "";
+    const read = () => { const d = new FormData(f); return { box: d.get("box") as Box, load: { count: Number(d.get("count")), height: Number(d.get("height")), weight: Number(d.get("weight")), kind: d.get("kind") as Kind, stack: d.has("stack") } as Load }; };
+    const show = () => {
+      const { box, load } = read(), out = (n: string, v: string) => { (f.elements.namedItem(n) as HTMLOutputElement).value = v; };
+      out("o-count", String(load.count)); out("o-height", `${load.height} ${t.cm}`); out("o-weight", `${digits(load.weight)} ${t.kilos}`);
+      for (const b of Object.keys(t.boxes) as Box[]) { const x = fits(b, load); f.querySelector<HTMLElement>(`[data-gauge=${b}]`)!.style.setProperty("--s", String(x.share)); f.querySelector(`[data-says=${b}]`)!.innerHTML = x.tall ? t.tall : `<b>${x.units > 1 ? `${x.units} × ` : ""}${Math.round(x.share * 100)}%</b> ${t.used}`; }
+      const x = fits(box, load); answer.textContent = [x.tall ? t.tall : x.units > 1 ? t.more.replace("{n}", x.units) : t.fits, !x.tall && x.heavy && t.heavy, !x.tall && x.units === 1 && x.share < 0.5 && t.small].filter(Boolean).join(" ");
+      const key = JSON.stringify([box, load]); if (key !== last) { last = key; svg.innerHTML = draw(box, load); svg.setAttribute("viewBox", view(box)); }
+    };
+    f.addEventListener("input", show); show();
+    f.querySelector("[data-ask]")!.addEventListener("click", () => {
+      const { box, load } = read(), goods = document.querySelector<HTMLTextAreaElement>("[data-form] [name=goods]"), line = t.text.replace("{n}", load.count).replace("{kind}", t.kinds[load.kind]).replace("{h}", load.height).replace("{w}", load.weight).replace("{t}", String((load.count * load.weight) / 1000)).replace("{box}", t.boxes[box]) + (load.stack ? ` ${t.stackText}` : "");
+      if (goods) { goods.value = line; goods.dispatchEvent(new Event("input", { bubbles: true })); }
+      const form = document.getElementById("form")!; form.scrollIntoView(); form.querySelector<HTMLElement>("input:not([type=hidden])")?.focus({ preventScroll: true });
+    });
+  }
+</script>

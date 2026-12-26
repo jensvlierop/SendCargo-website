@@ -1,0 +1,47 @@
+---
+/** One container from a factory in Europe to a warehouse in Riyadh. The scene moves sideways while the page scrolls.
+    Without a script, or for somebody who asked for less motion, the chapters stand below the picture. */
+import { Image } from "astro:assets";
+import { journey } from "../content/interactive";
+import type { Lang } from "../lib/lang";
+import { journeyAt, onScreen, PIECES, SCENE } from "../lib/journey";
+import feeder from "../assets/journey/feeder.webp"; import load from "../assets/journey/load.webp"; import rig from "../assets/journey/rig.webp"; import strip from "../assets/journey/scene.webp";
+const { lang } = Astro.props as { lang: Lang }, t = journey[lang], start = journeyAt(0);
+const pieces = [["first", rig, "rig"], ["ship", feeder, "feeder"], ["second", rig, "rig"], ["load", load, "load"]] as const;
+const place = (key: "first" | "ship" | "second" | "load", kind: keyof typeof PIECES) => { const s = PIECES[kind], p = onScreen(start[key]); return `--x:${p.x - s.x};--y:${p.y - s.y};--w:${s.w}`; };
+---
+<section class="journey" data-journey aria-labelledby="journey-h">
+  <div class="journey-stage">
+    <div class="journey-view" dir="ltr"><div class="journey-scene" data-scene style={`--long:${SCENE.long};--high:${SCENE.high}`}>
+      <Image src={strip} alt={t.alt} widths={[5300, 8037]} sizes="750vh" loading="lazy" quality={74} class="journey-strip" />
+      {pieces.map(([key, src, kind]) => <img src={src.src} alt="" width={src.width} height={src.height} loading="lazy" class="piece" data-piece={key} style={place(key, kind)} />)}
+    </div></div>
+    <div class="wrap journey-over">
+      <div class="journey-head"><h2 id="journey-h">{t.h}</h2><p>{t.p}</p></div>
+      <ol class="journey-list">{t.list.map(([h, p, who], i) => <li class:list={{ now: i === 0 }} data-chapter><h3>{h}</h3><p>{p}</p><p class="by"><span>{t.who}</span>{who}</p></li>)}</ol>
+      <div class="journey-bar" aria-hidden="true">{t.list.map(([h]) => <span data-mark>{h}</span>)}</div>
+    </div>
+    <a class="journey-skip" href="#after-journey">{t.skip}</a>
+  </div>
+</section>
+<div id="after-journey" tabindex="-1"></div>
+<script>
+  import { CHAPTERS, journeyAt, onScreen, PIECES, SCENE } from "../lib/journey";
+  const root = document.querySelector<HTMLElement>("[data-journey]"), calm = matchMedia("(prefers-reduced-motion: reduce)");
+  if (root && !calm.matches) {
+    root.classList.add("moves");
+    const scene = root.querySelector<HTMLElement>("[data-scene]")!, view = scene.parentElement!, list = [...root.querySelectorAll<HTMLElement>("[data-chapter]")], marks = [...root.querySelectorAll<HTMLElement>("[data-mark]")];
+    const piece = Object.fromEntries([...root.querySelectorAll<HTMLElement>("[data-piece]")].map(e => [e.dataset.piece!, e])), kind = { first: "rig", ship: "feeder", second: "rig", load: "load" } as const, rtl = document.documentElement.dir === "rtl";
+    let now = -1, shown = -1;
+    const show = (p: number) => {
+      const at = journeyAt(p), m = view.clientHeight / SCENE.high, wide = view.clientWidth, focus = wide < 900 ? 0.5 : rtl ? 0.36 : 0.64;
+      for (const key of ["first", "ship", "second", "load"] as const) { const s = PIECES[kind[key]], q = onScreen(at[key]); piece[key].style.setProperty("--x", String(q.x - s.x)); piece[key].style.setProperty("--y", String(q.y - s.y)); }
+      scene.style.transform = `translate3d(${-Math.min(SCENE.long * m - wide, Math.max(0, at.load[0] * m - wide * focus)).toFixed(1)}px,0,0)`;
+      if (at.chapter !== shown) { shown = at.chapter; list.forEach((l, i) => { l.classList.toggle("now", i === shown); l.classList.toggle("past", i < shown); }); }
+      marks.forEach((k, i) => { const a = CHAPTERS[i], b = CHAPTERS[i + 1] ?? 1; k.style.setProperty("--done", String(Math.min(1, Math.max(0, (p - a) / (b - a))))); });
+    };
+    const goal = () => { const r = root.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))); };
+    let running = false; const step = () => { const g = goal(); now = now < 0 ? g : now + (g - now) * 0.14; if (Math.abs(g - now) < 0.0004) now = g; show(now); if (now !== g) requestAnimationFrame(step); else running = false; };
+    const wake = () => { if (!running) { running = true; requestAnimationFrame(step); } }; addEventListener("scroll", wake, { passive: true }); addEventListener("resize", () => { show(goal()); }); show(goal());
+  }
+</script>

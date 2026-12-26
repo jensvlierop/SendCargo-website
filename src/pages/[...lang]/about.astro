@@ -1,5 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
+import Intro from "../../components/Intro.astro"; import Next from "../../components/Next.astro";
 import End from "../../components/End.astro";
 import { about } from "../../content/about";
 import { langPaths, type Lang } from "../../lib/lang";
@@ -7,8 +8,9 @@ export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang }, t = about[lang];
 ---
 <Base lang={lang} page="about" title={t.title} description={t.lead}>
-  <section class="intro"><div class="wrap"><h1>{t.h1}</h1><p>{t.lead}</p></div></section>
-  <section class="band"><div class="wrap split"><h2>{t.why.h}</h2><div class="prose">{t.why.p.map(x => <p>{x}</p>)}</div></div></section>
-  <section class="band ground"><div class="wrap"><h2>{t.values.h}</h2><div class="four three">{t.values.list.map(([a, b]) => <div><h3>{a}</h3><p>{b}</p></div>)}</div></div></section>
+  <Intro h1={t.h1} lead={t.lead} img="sea" at="45%" />
+  <section class="band"><div class="wrap duo rows-in"><h2>{t.why.h}</h2><div class="prose">{t.why.p.map(x => <p>{x}</p>)}</div></div></section>
+  <section class="band points deep"><div class="wrap"><div class="duo"><h2>{t.values.h}</h2></div><ul class="stack of3">{t.values.list.map(([a, b]) => <li><h3>{a}</h3><p>{b}</p></li>)}</ul></div></section>
+  <div class="wrap"><Next lang={lang} pages={["platform", "network", "partners"]} /></div>
   <End lang={lang} />
 </Base>

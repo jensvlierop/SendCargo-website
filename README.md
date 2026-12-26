@@ -22,9 +22,11 @@ You need Node.js 22.23.4 or newer.
 | Place | What |
 |---|---|
 | `src/site.config.ts` | The web address, where the forms go, the company details, and whether search engines may show the website |
-| `src/content` | All texts, English and Arabic next to each other |
-| `src/pages/[...lang]` | One file for each page, used for both languages |
-| `src/components` | The route map, the loading plan, the forms and the pictures of the platform |
+| `src/content` | All texts, English and Arabic next to each other. The pages for customers, services and members are in `src/content/topics` |
+| `src/pages/[...lang]` | One file for each page, used for both languages. `[topic].astro` makes all pages in `src/content/topics` |
+| `src/components` | The parts of the pages: the journey, the route explorer, the load planner, the forms and others |
+| `src/lib` | The languages and pages, and the rules behind the journey and the load planner |
+| `art` | The scripts that draw the pictures, see the guide |
 | `src/styles/design-system.css` | An unchanged copy of the SendCargo design system. Styles of the website are in `site.css` |
 
 Read [docs/guide.md](docs/guide.md) before you change a text, a figure or a picture, and before the launch.

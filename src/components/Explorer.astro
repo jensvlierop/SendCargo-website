@@ -1,0 +1,80 @@
+---
+/** The route explorer: a map of Europe and Saudi Arabia, a few example routes and the parts of each.
+    The lines come from src/content/map.json. The map itself never turns round. */
+import map from "../content/map.json";
+import { modes, places } from "../content/common";
+import { explorer } from "../content/interactive";
+import { href, type Lang } from "../lib/lang";
+interface Props { lang: Lang; /** What the button of a part does. */ goal?: "offer" | "ship" }
+const { lang, goal = "ship" } = Astro.props, t = explorer[lang], name = places[lang] as Record<string, string>, mode = modes[lang] as Record<string, string>;
+const at = map.places as unknown as Record<string, [number, number]>, [w, h] = map.box;
+const icon: Record<string, string> = { sea: "ship", road: "truck", air: "plane" };
+/** Which side of its square a name stands on, so that names never lie over the line. */
+const side: Record<string, string> = { rotterdam: "up", antwerp: "up", jeddah: "west", riyadh: "east", dammam: "east", jubail: "east", milan: "up", genoa: "west", frankfurt: "west", munich: "east" };
+const say = (n: number) => t.part.replace("{n}", String(n)), arrow = "sc-ic sc-ic-arrow-right";
+---
+<section class="routes" data-routes><div class="wrap">
+  <div class="routes-head"><h2>{t.h}</h2><p>{t.p}</p></div>
+  <div class="picks" role="group" aria-label={t.h}>
+    {map.routes.map((r, i) => <button type="button" data-pick={r.id} aria-pressed={i === 0 ? "true" : "false"}><span>{name[r.stops[0]]}<i class={arrow} aria-hidden="true"></i>{name[r.stops.at(-1)!]}</span><span class="pick-modes">{r.legs.map(l => <i class={`sc-ic sc-ic-${icon[l.mode]}`} title={mode[l.mode]}></i>)}</span></button>)}
+  </div>
+  <div class="routes-in">
+    <div class="map" data-map><div class="map-box" dir="ltr">
+      <img src="/land.svg" alt="" width={w} height={h} loading="lazy" />
+      {map.routes.map((r, i) => (
+        <div class="map-route" data-route={r.id} hidden={i > 0}>
+          <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+            <defs><mask id={`m-${r.id}`} maskUnits="userSpaceOnUse" x="0" y="0" width={w} height={h}>{r.legs.map(l => <path d={l.d} class="veil" data-veil />)}</mask></defs>
+            {r.legs.map(l => <path d={l.d} class={`way under ${l.mode}`} />)}<g mask={`url(#m-${r.id})`}>{r.legs.map((l, n) => <path d={l.d} class={`way ${l.mode}`} data-line={n} />)}</g>
+          </svg>
+          {r.stops.map((s, n) => <span class={`stop ${side[s]}`} data-stop={n} style={`left:${(at[s][0] / w) * 100}%;top:${(at[s][1] / h) * 100}%`}><b lang={lang}>{name[s]}</b></span>)}
+          <span class="cargo" data-cargo style={`left:${(at[r.stops.at(-1)!][0] / w) * 100}%;top:${(at[r.stops.at(-1)!][1] / h) * 100}%`} aria-hidden="true">{r.legs.map((l, n) => <i class={`sc-ic sc-ic-${icon[l.mode]}`} data-leg={n} hidden={n !== r.legs.length - 1}></i>)}</span>
+        </div>
+      ))}
+    </div></div>
+    {map.routes.map((r, i) => (
+      <div class="legs" data-legs={r.id} hidden={i > 0}>
+        <ol>{r.legs.map((l, n) => (
+          <li data-part={n}>
+            <i class={`sc-ic sc-ic-${icon[l.mode]}`} aria-hidden="true"></i>
+            <div><h3>{name[r.stops[n]]}<i class={arrow} aria-hidden="true"></i>{name[r.stops[n + 1]]}</h3><p>{mode[l.mode]}. {t.does[l.mode as "sea"]}.</p>
+            {goal === "offer" && <button type="button" class="more" data-offer={`${name[r.stops[n]]} – ${name[r.stops[n + 1]]}`}>{t.offer}<span class="vh"> {say(n + 1)}</span></button>}</div>
+          </li>
+        ))}</ol>
+        <p class="legs-note">{t.port}</p>
+        {goal === "ship" && <a class="sc-btn hot" href={`${href(lang, "ship")}?from=${encodeURIComponent(name[r.stops[0]])}&to=${encodeURIComponent(name[r.stops.at(-1)!])}#form`}>{t.ship}</a>}
+      </div>
+    ))}
+  </div>
+</div></section>
+<script>
+  // Draws a route from start to end while the cargo travels along it. Someone who asked for less motion sees the finished route at once.
+  const root = document.querySelector<HTMLElement>("[data-routes]")!, box = root.querySelector<HTMLElement>("[data-map]")!, picks = [...root.querySelectorAll<HTMLButtonElement>("[data-pick]")];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)"); let run = 0;
+  function play(id: string, only?: number) {
+    const mine = ++run; let route!: HTMLElement;
+    for (const r of box.querySelectorAll<HTMLElement>("[data-route]")) { r.hidden = r.dataset.route !== id; if (!r.hidden) route = r; }
+    for (const l of root.querySelectorAll<HTMLElement>("[data-legs]")) l.hidden = l.dataset.legs !== id;
+    for (const p of picks) p.setAttribute("aria-pressed", String(p.dataset.pick === id));
+    const parts = [...root.querySelectorAll<HTMLElement>(`[data-legs="${id}"] [data-part]`)], legs = [...route.querySelectorAll<SVGPathElement>("[data-veil]")], stops = [...route.querySelectorAll<HTMLElement>("[data-stop]")], cargo = route.querySelector<HTMLElement>("[data-cargo]")!, icons = [...cargo.querySelectorAll<HTMLElement>("[data-leg]")];
+    const long = legs.map(l => l.getTotalLength()), all = long.reduce((a, b) => a + b, 0), { width, height } = legs[0].ownerSVGElement!.viewBox.baseVal;
+    const before = long.slice(0, only ?? 0).reduce((a, b) => a + b, 0) / all, end = only === undefined ? 1 : before + long[only] / all;
+    const show = (share: number) => {
+      let left = all * share, reached = 0, busy = 0;
+      legs.forEach((l, i) => {
+        const done = Math.min(Math.max(left, 0), long[i]); l.style.strokeDasharray = `${done} ${long[i] + 50}`;
+        if (left > 0 || i === 0) { busy = i; const p = l.getPointAtLength(done); cargo.style.left = `${(p.x / width) * 100}%`; cargo.style.top = `${(p.y / height) * 100}%`; icons.forEach((x, n) => { x.hidden = n !== i; }); }
+        left -= long[i]; if (left >= -0.5) reached = i + 1;
+      });
+      stops.forEach((s, i) => s.classList.toggle("ahead", i > reached)); parts.forEach((x, i) => x.classList.toggle("now", i === (only ?? busy)));
+    };
+    if (calm.matches) return show(end);
+    let start = 0; const step = (now: number) => { if (mine !== run) return; start ||= now; const x = Math.min((now - start) / (only === undefined ? 3600 : 1600), 1), e = x < 0.5 ? 2 * x * x : 1 - (2 - 2 * x) ** 2 / 2; show(before + (end - before) * e); if (x < 1) requestAnimationFrame(step); };
+    show(before); requestAnimationFrame(step);
+  }
+  for (const p of picks) p.addEventListener("click", () => play(p.dataset.pick!));
+  for (const l of root.querySelectorAll<HTMLElement>("[data-legs]")) l.querySelectorAll("[data-part]").forEach((x, i) => x.addEventListener("pointerenter", e => { if ((e as PointerEvent).pointerType === "mouse") play(l.dataset.legs!, i); }));
+  for (const b of root.querySelectorAll<HTMLButtonElement>("[data-offer]")) b.addEventListener("click", () => { const f = document.querySelector<HTMLInputElement>("[data-form] [name=routes]")!; f.value = b.dataset.offer!; f.dispatchEvent(new Event("input", { bubbles: true })); document.getElementById("form")!.scrollIntoView(); f.focus({ preventScroll: true }); });
+  // The route starts when somebody sees it.
+  new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); if (!run) play(picks[0].dataset.pick!); } }, { threshold: 0.35 }).observe(box);
+</script>

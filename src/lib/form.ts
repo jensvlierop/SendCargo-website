@@ -12,3 +12,5 @@ export function summary(form: HTMLFormElement, data: FormData): string {
     return value && `${ask}${/[?؟]$/.test(ask) ? "" : ":"} ${value}`;
   }).filter(Boolean).join("\n");
 }
+/** 1500 as 1,500, with the digits 0 to 9 in both languages. */
+export const digits = (n: number) => n.toLocaleString("en-US");

@@ -1,0 +1,88 @@
+/** The texts of the parts that you can play with: the journey, the load planner, the route explorer and the delivery terms. */
+import { both } from "../lib/lang";
+
+/** The journey. `at` in src/lib/journey.ts says where in the scene each chapter plays. */
+export const journey = both(
+  {
+    h: "Follow one container", p: "From a factory in Europe to a warehouse in Riyadh. Scroll, and see who does what.", hint: "Scroll to travel", who: "Who acts", skip: "Skip the journey", alt: "A long drawing of a journey: a factory in Europe, a port, the sea with an island, a Saudi port, a customs gate, a road and a city in the desert.",
+    list: [
+      ["Collection", "The factory has packed the goods. A truck brings them to the port, with one plan that everybody already read.", "Carrier in Europe"],
+      ["The port of departure", "The papers are checked and customs has cleared the export. The crane lifts the container on board.", "Customs broker and SendCargo"],
+      ["At sea", "The shipping line reports the departure. From that moment you see where the ship probably is, and whether it will be on time.", "Shipping line"],
+      ["Arrival in Saudi Arabia", "The next truck already knows the day. When the ship is late, its date moves too.", "Agent and carrier"],
+      ["Customs", "The customs broker has had the file since the ship left. The invoice, the packing list and the Saber certificate say the same thing.", "Customs broker"],
+      ["Delivery", "The truck drives to Riyadh. The receiver signs, and you get one invoice.", "Carrier in Saudi Arabia"],
+    ],
+  },
+  {
+    h: "تابعوا رحلة حاوية واحدة", p: "من مصنع في أوروبا إلى مستودع في الرياض. مرّروا الصفحة لتروا دور كل طرف.", hint: "مرّروا لتبدأ الرحلة", who: "على من الخطوة", skip: "تخطي الرحلة", alt: "رسم طويل لرحلة: مصنع في أوروبا، وميناء، وبحر فيه جزيرة، وميناء سعودي، وبوابة جمارك، وطريق، ومدينة في الصحراء.",
+    list: [
+      ["الاستلام", "عبّأ المصنع البضاعة. تنقلها شاحنة إلى الميناء وفق خطة واحدة قرأها الجميع مسبقًا.", "الناقل في أوروبا"],
+      ["ميناء المغادرة", "تمت مراجعة المستندات وتخليص التصدير. ترفع الرافعة الحاوية إلى السفينة.", "المخلّص الجمركي وسند كارجو"],
+      ["في البحر", "يسجّل الخط الملاحي المغادرة. ومن تلك اللحظة ترون الموقع المتوقع للسفينة وهل ستصل في موعدها.", "الخط الملاحي"],
+      ["الوصول إلى السعودية", "الشاحنة التالية تعرف اليوم مسبقًا. وإذا تأخرت السفينة تغيّر موعدها أيضًا.", "الوكيل والناقل"],
+      ["الجمارك", "الملف لدى المخلّص الجمركي منذ مغادرة السفينة. والفاتورة وقائمة التعبئة وشهادة سابر متطابقة.", "المخلّص الجمركي"],
+      ["التسليم", "تتجه الشاحنة إلى الرياض، ويوقّع المستلم، وتصلكم فاتورة واحدة.", "الناقل في السعودية"],
+    ],
+  },
+);
+
+export const load = both(
+  {
+    h: "How much room do you need?", p: "Set your pallets and see what they fill. Then ask a price for exactly that load.",
+    kind: "Pallet", kinds: { euro: "Euro, 120 × 80 cm", block: "Block, 120 × 100 cm" }, count: "Number of pallets", height: "Height of a pallet", weight: "Weight of a pallet", stack: "Another pallet may stand on top",
+    boxes: { c20: "20 ft container", c40: "40 ft container", truck: "European trailer" }, floor: "of the floor", used: "loaded", tonnes: "t", metres: "m³", kilos: "kg", cm: "cm",
+    fits: "It fits in one.", more: "You need {n}.", heavy: "The weight decides here, not the room.", small: "You use less than half. A shared container or a part load is probably cheaper.", tall: "Too high for this one.",
+    ask: "Ask a price for this load", note: "This is a first guide. The exact limits depend on the carrier, the roads and how the load is packed.",
+    text: "{n} pallets ({kind}), {h} cm high, {w} kg each, {t} tonnes in total. Chosen: {box}.", stackText: "Can be stacked.",
+  },
+  {
+    h: "كم من المساحة تحتاجون؟", p: "حددوا منصاتكم لتروا ما تشغله، ثم اطلبوا سعرًا لهذه الحمولة تمامًا.",
+    kind: "المنصة", kinds: { euro: "أوروبية، 120 × 80 سم", block: "قياسية، 120 × 100 سم" }, count: "عدد المنصات", height: "ارتفاع المنصة", weight: "وزن المنصة", stack: "يمكن رص منصة أخرى فوقها",
+    boxes: { c20: "حاوية 20 قدمًا", c40: "حاوية 40 قدمًا", truck: "مقطورة أوروبية" }, floor: "من الأرضية", used: "الحمولة", tonnes: "طن", metres: "م³", kilos: "كغ", cm: "سم",
+    fits: "تكفي واحدة.", more: "تحتاجون إلى {n}.", heavy: "الوزن هو الذي يحدد هنا، لا المساحة.", small: "تستخدمون أقل من النصف. الحاوية المشتركة أو الحمولة الجزئية أوفر على الأرجح.", tall: "الارتفاع أكبر من المتاح هنا.",
+    ask: "طلب سعر لهذه الحمولة", note: "هذا تقدير أولي. تتوقف الحدود الدقيقة على الناقل والطرق وطريقة التعبئة.",
+    text: "{n} منصة ({kind})، بارتفاع {h} سم، ووزن {w} كغ لكل منها، والمجموع {t} طن. الاختيار: {box}.", stackText: "يمكن رصها.",
+  },
+);
+
+export const explorer = both(
+  {
+    h: "One route, many hands", p: "Choose a route. Each part can be done by another carrier, and each carrier gives a price for its own part.", part: "Part {n}", whole: "The whole way", offer: "Offer to do this part", ship: "Send goods on this route",
+    does: { sea: "For shipping lines and companies that combine loads", road: "For truckers, also with a few trucks", air: "For airlines and air freight companies" }, port: "Between two parts, a warehouse, an agent or a customs broker can have work too.",
+  },
+  {
+    h: "مسار واحد وأطراف كثيرة", p: "اختاروا مسارًا. يمكن لناقل مختلف أن ينفذ كل جزء، ويقدّم كل ناقل سعرًا لجزئه.", part: "الجزء {n}", whole: "الطريق كاملًا", offer: "عرض تنفيذ هذا الجزء", ship: "شحن بضائع على هذا المسار",
+    does: { sea: "للخطوط الملاحية وشركات تجميع الحمولات", road: "لشركات النقل البري، حتى لو كان لديها بضع شاحنات", air: "لشركات الطيران والشحن الجوي" }, port: "وبين الجزأين قد يكون هناك عمل لمستودع أو وكيل أو مخلّص جمركي.",
+  },
+);
+
+/** The delivery terms (Incoterms 2020): 1 for each part that the seller arranges, 0 for the buyer. */
+export const TERMS = [["EXW", [0, 0, 0, 0, 0, 0]], ["FCA", [1, 1, 0, 0, 0, 0]], ["FOB", [1, 1, 1, 0, 0, 0]], ["CIF", [1, 1, 1, 1, 0, 0]], ["DAP", [1, 1, 1, 1, 0, 1]], ["DDP", [1, 1, 1, 1, 1, 1]]] as const;
+export const terms = both(
+  {
+    h: "Who arranges which part?", p: "Your contract with the buyer has three letters in it. They decide what you arrange and pay. Choose yours.", seller: "You, the seller", buyer: "Your buyer", label: "Delivery term",
+    parts: ["Collection", "Export customs", "Loading at the port", "Main transport", "Import customs, duty and VAT", "Delivery to the door"],
+    says: {
+      EXW: "The buyer collects at your door and arranges everything, also the export papers. Easy for you, but the buyer often can’t make an export declaration in Europe.",
+      FCA: "You hand the goods to the carrier of the buyer at the agreed place, cleared for export. A good choice for containers.",
+      FOB: "You pay until the goods are on board of the ship. Made for sea transport only.",
+      CIF: "You pay the ship and the insurance to the port of arrival. The risk goes to the buyer when the goods are on board. For sea transport only.",
+      DAP: "You bring the goods to the door. The buyer does the import and pays duty and VAT.",
+      DDP: "You do everything, also the import. Check first whether you can be the importer in Saudi Arabia: most sellers choose DAP for that reason.",
+    },
+  },
+  {
+    h: "من يرتب كل جزء؟", p: "في عقدكم مع المشتري ثلاثة أحرف تحدد ما ترتبونه وتدفعونه. اختاروا شرطكم.", seller: "أنتم، البائع", buyer: "المشتري", label: "شرط التسليم",
+    parts: ["الاستلام", "جمارك التصدير", "التحميل في الميناء", "النقل الرئيسي", "جمارك الاستيراد والرسوم والضريبة", "التوصيل إلى الباب"],
+    says: {
+      EXW: "يستلم المشتري البضاعة من بابكم ويرتب كل شيء، بما في ذلك مستندات التصدير. هذا سهل لكم، لكن المشتري لا يستطيع غالبًا تقديم بيان تصدير في أوروبا.",
+      FCA: "تسلّمون البضاعة إلى ناقل المشتري في المكان المتفق عليه بعد تخليص التصدير. خيار جيد للحاويات.",
+      FOB: "تدفعون حتى تصبح البضاعة على متن السفينة. مخصص للنقل البحري فقط.",
+      CIF: "تدفعون النقل البحري والتأمين حتى ميناء الوصول، وتنتقل المخاطر إلى المشتري عندما تصبح البضاعة على متن السفينة. للنقل البحري فقط.",
+      DAP: "توصلون البضاعة إلى الباب، ويتولى المشتري الاستيراد ويدفع الرسوم والضريبة.",
+      DDP: "تقومون بكل شيء بما فيه الاستيراد. تحققوا أولًا من إمكانية أن تكونوا المستورد في السعودية، ولهذا السبب يختار معظم البائعين DAP.",
+    },
+  },
+);
+export const papers = both({ ready: "{n} of {all} ready", done: "The file is complete. Now we compare the papers with each other.", from: "From", ask: "Something missing? Ask us" }, { ready: "{n} من {all} جاهز", done: "الملف مكتمل. والآن نقارن المستندات ببعضها.", from: "من", ask: "هل ينقص شيء؟ اسألونا" });

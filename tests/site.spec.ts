@@ -1,7 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { reachable } from "../src/lib/form";
+import { BOXES, fits, floor } from "../src/lib/load";
 import { href, LANGS, PAGES } from "../src/lib/lang";
 
+/** Pages that were read before, so that the links of 48 pages are not fetched again and again. */
+const read = new Map<string, string>();
 for (const lang of LANGS) for (const page of PAGES) test(`${lang} ${page || "home"} is complete`, async ({ page: p }) => {
   const problems: string[] = []; p.on("pageerror", e => problems.push(e.message)); p.on("response", r => { if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`); });
   for (const width of [360, 768, 1024, 1440]) {
@@ -13,7 +16,8 @@ for (const lang of LANGS) for (const page of PAGES) test(`${lang} ${page || "hom
   const other = lang === "en" ? "ar" : "en"; await expect(p.locator(".menu .lang")).toHaveAttribute("href", href(other, page));
   // Every link inside the website leads to a page, and to a place on it that exists.
   for (const link of new Set(await p.locator("a[href^='/'], a[href^='#']").evaluateAll(l => l.map(a => a.getAttribute("href")!)))) {
-    const url = new URL(link, p.url()), r = await p.request.get(url.href); expect(r.status(), link).toBe(200); if (url.hash) expect(await r.text(), link).toContain(`id="${url.hash.slice(1)}"`);
+    const url = new URL(link, p.url()); if (!read.has(url.pathname)) { const r = await p.request.get(url.pathname); expect(r.status(), link).toBe(200); read.set(url.pathname, await r.text()); }
+    if (url.hash) expect(read.get(url.pathname), link).toContain(`id="${url.hash.slice(1)}"`);
   }
   expect(problems).toEqual([]);
 });
@@ -21,23 +25,69 @@ for (const lang of LANGS) for (const page of PAGES) test(`${lang} ${page || "hom
 test("a visitor chooses another route on the map", async ({ page }) => {
   await page.goto("/"); await expect(page.locator("[data-route=rotterdam-riyadh]")).toBeVisible();
   await page.getByRole("button", { name: /Riyadh Munich/ }).click();
-  await expect(page.locator("[data-route=riyadh-munich]")).toBeVisible(); await expect(page.locator("[data-route=rotterdam-riyadh]")).toBeHidden(); await expect(page.getByRole("button", { name: /Riyadh Munich/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[data-route=riyadh-munich]")).toBeVisible(); await expect(page.locator("[data-route=rotterdam-riyadh]")).toBeHidden(); await expect(page.locator("[data-legs=riyadh-munich]")).toBeVisible();
+  await page.locator("[data-legs=riyadh-munich] .sc-btn").click(); await expect(page.locator("#quote-from")).toHaveValue("Riyadh"); await expect(page.locator("#quote-to")).toHaveValue("Munich");
+});
+
+test("a carrier offers to do one part of a route", async ({ page }) => {
+  await page.goto("/ar/carriers/"); await page.locator("[data-legs=rotterdam-riyadh] [data-offer]").nth(1).click(); await expect(page.locator("#carrier-routes")).toHaveValue("جدة – الرياض"); await expect(page.locator("#carrier-routes")).toBeFocused();
 });
 
 test("the menu opens on a phone and closes with Escape", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 800 }); await page.goto("/ar/"); const link = page.locator(".menu nav a").first(); await expect(link).toBeHidden();
-  await page.locator(".menu summary").click(); await expect(link).toBeVisible(); await page.keyboard.press("Escape"); await expect(link).toBeHidden();
+  await page.setViewportSize({ width: 390, height: 800 }); await page.goto("/ar/"); const drop = page.locator(".drop").first(), link = drop.locator("a").first(); await expect(drop).toBeHidden();
+  await page.locator(".menu > summary").click(); await expect(drop).toBeVisible(); await drop.locator("summary").click(); await expect(link).toBeVisible();
+  await page.keyboard.press("Escape"); await expect(link).toBeHidden(); await expect(drop).toBeVisible(); await page.keyboard.press("Escape"); await expect(drop).toBeHidden();
 });
 
-const quote = async (p: Page) => { await p.fill("#quote-from", "Rotterdam"); await p.fill("#quote-to", "Riyadh"); await p.fill("#quote-goods", "10 pallets"); await p.fill("#quote-name", "Test"); await p.fill("#quote-reach", "test@example.com"); await p.waitForTimeout(2100); };
+test("the menu is closed when a page opens, at every width", async ({ page }) => {
+  for (const width of [390, 768, 1024, 1110]) { await page.setViewportSize({ width, height: 800 }); await page.goto("/"); await expect(page.locator(".menu > summary")).toBeVisible(); await expect(page.locator(".drop").first()).toBeHidden(); }
+  await page.setViewportSize({ width: 1130, height: 800 }); await page.goto("/"); await expect(page.locator(".drop summary").first()).toBeVisible();
+});
+
+test("the menu leads to the page of each kind of visitor", async ({ page }) => {
+  await page.goto("/"); for (const [i, n] of [[0, 12], [1, 6]] as const) { const d = page.locator(".drop").nth(i); await d.locator("summary").click(); await expect(d.locator("a:visible")).toHaveCount(n); }
+  await expect(page.locator(".drop[open]")).toHaveCount(1); await page.mouse.click(900, 700); await expect(page.locator(".drop[open]")).toHaveCount(0);
+});
+
+test("the container travels while the page scrolls", async ({ page }) => {
+  await page.goto("/"); const now = page.locator(".journey-list .now h3"); const to = (share: number) => page.evaluate(s => { const j = document.querySelector<HTMLElement>(".journey")!; scrollTo({ top: j.offsetTop + (j.offsetHeight - innerHeight) * s, behavior: "instant" }); }, share);
+  for (const [share, name] of [[0.05, "Collection"], [0.45, "At sea"], [0.8, "Customs"], [0.98, "Delivery"]] as const) { await to(share); await expect(now).toHaveText(name); }
+  await page.emulateMedia({ reducedMotion: "reduce" }); await page.reload(); for (const h of await page.locator(".journey-list h3").all()) await expect(h).toBeVisible();
+});
+
+test("the load planner shows what fits and fills in the form", async ({ page }) => {
+  await page.goto("/shared-containers/"); const set = (n: string, v: number) => page.locator(`.load [name=${n}]`).fill(String(v)), says = page.locator("[data-answer]");
+  await set("count", 4); await expect(says).toContainText("less than half"); await set("count", 30); await expect(says).toContainText("You need 3."); await set("height", 240); await expect(says).toContainText("Too high");
+  await set("height", 100); await set("count", 12); await page.locator("[data-ask]").click(); await expect(page.locator("#quote-goods")).toHaveValue(/^12 pallets .*100 cm high.*6 tonnes/);
+});
+
+test("pallets fit as they do in real life", () => {
+  const load = { count: 1, kind: "euro", height: 150, weight: 400, stack: false } as const;
+  expect(floor("c20", "euro")).toHaveLength(11); expect(floor("c40", "euro")).toHaveLength(24); expect(floor("truck", "euro")).toHaveLength(33); expect(floor("truck", "block")).toHaveLength(26);
+  for (const b of ["c20", "c40", "truck"] as const) for (const k of ["euro", "block"] as const) for (const p of floor(b, k)) { expect(p.x + p.l).toBeLessThanOrEqual(BOXES[b].long + 0.001); expect(p.y + p.w).toBeLessThanOrEqual(BOXES[b].wide + 0.001); }
+  expect(fits("c20", { ...load, count: 11 })).toMatchObject({ units: 1, share: 1 }); expect(fits("c20", { ...load, count: 12 }).units).toBe(2); expect(fits("c20", { ...load, count: 22, height: 100, stack: true }).units).toBe(1);
+  expect(fits("truck", { ...load, count: 33, weight: 1000 })).toMatchObject({ units: 2, heavy: true });
+});
+
+test("the paper check counts what is ready", async ({ page }) => {
+  await page.goto("/importers/"); const count = page.locator("[data-count]"); await expect(count).toHaveText("0 of 6 ready"); for (const box of await page.locator(".papers input").all()) await box.check(); await expect(count).toContainText("6 of 6 ready. The file is complete.");
+});
+
+test("the delivery terms show who arranges which part", async ({ page }) => {
+  await page.goto("/exporters/"); await page.getByRole("button", { name: "EXW" }).click(); await expect(page.locator(".term:visible .buyer")).toHaveCount(6); await page.getByRole("button", { name: "DDP" }).click(); await expect(page.locator(".term:visible .seller")).toHaveCount(6);
+});
+
+const step = (p: Page) => p.locator("[data-form] [data-next]").click();
+const quote = async (p: Page) => { await p.fill("#quote-from", "Rotterdam"); await p.fill("#quote-to", "Riyadh"); await step(p); await p.fill("#quote-goods", "10 pallets"); await step(p); await p.fill("#quote-name", "Test"); await p.fill("#quote-reach", "test@example.com"); await p.waitForTimeout(2100); };
 /** Fills in where the forms go, as src/site.config.ts does. */
 const goesTo = (p: Page, to: Record<string, string>) => p.locator("[data-form]").evaluate((f, to) => { for (const k of ["url", "email", "whatsapp"]) delete (f as HTMLElement).dataset[k]; Object.assign((f as HTMLElement).dataset, to); }, to);
 
 test("a form says what is missing and goes to the first mistake", async ({ page }) => {
-  await page.goto("/network/"); await page.locator("#join [type=submit]").click();
-  await expect(page.locator("#join-company")).toBeFocused(); await expect(page.locator("#join .sc-err")).toHaveCount(6); await expect(page.getByText("Choose at least one.")).toBeVisible();
-  await page.fill("#join-company", "Test"); await expect(page.locator("#join .sc-err")).toHaveCount(5);
-  await page.fill("#join-reach", "0612345678"); await expect(page.getByText("Fill in an email address, or a phone number")).toBeVisible();
+  await page.goto("/carriers/"); await step(page);
+  await expect(page.locator("#carrier-does-road")).toBeFocused(); await expect(page.locator("#carrier .sc-err")).toHaveCount(2); await page.check("#carrier-does-road"); await expect(page.locator("#carrier .sc-err")).toHaveCount(1);
+  await page.fill("#carrier-routes", "Jeddah to Riyadh"); await step(page); await expect(page.locator("#carrier-company")).toBeFocused();
+  await page.fill("#carrier-reach", "0612345678"); await page.locator("#carrier [type=submit]").click(); await expect(page.getByText("Fill in an email address, or a phone number")).toBeVisible();
+  await page.locator("[data-back]").click(); await expect(page.locator("#carrier-routes")).toHaveValue("Jeddah to Riyadh");
 });
 
 test("a form without a destination says that nothing was sent", async ({ page }) => { await page.goto("/ship/"); await goesTo(page, {}); await quote(page); await page.locator("#quote [type=submit]").click(); await expect(page.getByText("Nothing was sent.")).toBeVisible(); });
@@ -47,7 +97,17 @@ test("a form sends the answers, and keeps them when sending fails", async ({ pag
   await page.goto("/ship/"); await goesTo(page, { url: "/inbox" }); await quote(page); await page.locator("#quote [type=submit]").click();
   await expect(page.getByText("It was not sent.")).toBeVisible(); await expect(page.locator("#quote-from")).toHaveValue("Rotterdam");
   status = 200; await page.locator("#quote [type=submit]").click(); await expect(page.getByText("Thank you. We received it.")).toBeVisible();
-  expect(sent).toEqual({ form: "quote", language: "en", from: "Rotterdam", to: "Riyadh", goods: "10 pallets", date: "", name: "Test", reach: "test@example.com" }); await expect(page.locator("#quote-from")).toHaveValue("");
+  expect(sent).toEqual({ form: "quote", language: "en", page: "/ship/", from: "Rotterdam", to: "Riyadh", mode: "advise", goods: "10 pallets", date: "", company: "", name: "Test", reach: "test@example.com" }); await expect(page.locator("#quote-from")).toHaveValue("");
+});
+
+for (const [topic, kind] of [["exporters", "quote"], ["importers", "quote"], ["saudi-exporters", "quote"], ["projects", "project"], ["carriers", "carrier"], ["warehouses", "warehouse"], ["agents", "agent"], ["customs-brokers", "broker"], ["partners", "partner"]] as const) test(`${topic} can reach SendCargo`, async ({ page }) => {
+  let sent: Record<string, unknown> = {}; await page.route("**/inbox", async r => { sent = r.request().postDataJSON(); await r.fulfill({ status: 200 }); });
+  await page.goto(`/ar/${topic}/`); await goesTo(page, { url: "/inbox" }); await page.waitForTimeout(2100);
+  for (;;) {
+    for (const el of await page.locator(`#${kind} :is(input,textarea)[required]:visible:not([type=radio])`).all()) await el.fill((await el.getAttribute("type")) === "date" ? "2027-03-01" : (await el.getAttribute("name")) === "reach" ? "+966 50 123 4567" : "اختبار");
+    const box = page.locator(`#${kind} [type=checkbox]:visible`).first(); if (await box.count()) await box.check(); const next = page.locator("[data-next]"); if (!(await next.count()) || !(await next.isVisible())) break; await next.click();
+  }
+  await page.locator(`#${kind} [type=submit]`).click(); await expect(page.getByText("شكرًا لكم، وصلنا طلبكم.")).toBeVisible(); expect(sent).toMatchObject({ form: kind, language: "ar", page: `/ar/${topic}/`, reach: "+966 50 123 4567" });
 });
 
 test("the contact form opens on the subject of the link", async ({ page }) => { await page.goto("/ar/contact/?subject=partnership"); await expect(page.locator("#contact-subject-partnership")).toBeChecked(); });

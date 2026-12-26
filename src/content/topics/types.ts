@@ -1,0 +1,13 @@
+import type { ImageName } from "../../lib/images";
+type Pair = [string, string];
+/** The parts of a topic page, in the order in which they stand on the page. */
+export type Block =
+  | { is: "points"; h: string; p?: string; list: Pair[] }
+  | { is: "steps"; h: string; p?: string; list: Pair[]; img: ImageName }
+  | { is: "split"; h: string; p: string; list?: string[]; img?: ImageName; shot?: "price" | "carrier" | "map" | "shipment"; alt?: string }
+  | { is: "papers"; h: string; p: string; list: [name: string, what: string, who: string][] }
+  | { is: "sees"; h: string; p?: string; see: string; hide: string; seeList: string[]; hideList: string[] }
+  | { is: "table"; h: string; p?: string; head: string[]; rows: string[][] }
+  | { is: "faq"; list: Pair[] }
+  | { is: "load" } | { is: "routes" } | { is: "terms" } | { is: "journey" };
+export type Text = { nav: string; short: string; title: string; h1: string; lead: string; blocks: Block[]; formH: string; formP: string };
