@@ -1,0 +1,21 @@
+---
+/** Containers or trucks above each other, seen from the side and all at the same scale, with metres along the bottom. */
+import "../styles/services.css";
+import { SIDES, type SideName } from "../lib/draw/side";
+import type { Lang } from "../lib/lang";
+export interface Row { draw: SideName; name: string; text: string; facts?: [string, string][] }
+interface Props { lang: Lang; h: string; p?: string; /** How many metres fit in the width of the drawing. */ long: 13 | 17; rows: Row[] }
+const { lang, h, p, long, rows } = Astro.props, high = long === 17 ? 4.6 : 3.5, m = lang === "ar" ? "م" : "m", follow = rows.some(r => r.facts);
+---
+<section class="band deep is-plain scale"><div class="wrap"><div class="duo"><h2>{h}</h2>{p && <p>{p}</p>}</div>
+  <ul class={follow ? "follow" : undefined} style={`--long:${long}`}>{rows.map((r, i) => { const d = SIDES[r.draw]; return <li class={follow && !i ? "on" : undefined}>
+    <div class="scale-text"><h3>{r.name}</h3><p>{r.text}</p></div>
+    <svg class="side" viewBox={`-0.05 ${0.1 - high} ${long} ${high}`} aria-hidden="true"><path class="goods" d={d.goods} />{d.rest && <path class="rest" d={d.rest} />}<path class="thin" d={d.thin} /><path class="line" d={d.line} /></svg>
+    {r.facts && <dl>{r.facts.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>}
+  </li>; })}</ul>
+  <div class="ruler" aria-hidden="true" style={`--long:${long}`}><span></span><p>{Array.from({ length: Math.floor(long / 2) + 1 }, (_, i) => <i style={`--at:${i * 2}`}>{i * 2}{i * 2 + 2 > long && ` ${m}`}</i>)}</p></div>
+</div></section>
+<script>
+  // The row in the middle of the screen, or the one that you point at, shows its load.
+  for (const list of document.querySelectorAll(".follow")) { const rows = [...list.children], show = (row: Element) => rows.forEach(r => r.classList.toggle("on", r === row)), o = new IntersectionObserver(e => { const x = e.find(y => y.isIntersecting); if (x) show(x.target); }, { rootMargin: "-46% 0px -46% 0px" }); for (const r of rows) { o.observe(r); r.addEventListener("pointerenter", () => show(r)); } }
+</script>

@@ -1,0 +1,17 @@
+---
+/** Three papers about the same goods, one of which says something else. The visitor corrects it. An example, not real papers. */
+import "../styles/services.css";
+interface Props { h: string; p: string; example: string; papers: [string, string, string]; rows: { name: string; says: string; wrong?: string }[]; wrong: string; right: string; fix: string }
+const { h, p, example, papers, rows, wrong, right, fix } = Astro.props;
+---
+<section class="band deep compare" data-compare><div class="wrap"><div class="duo"><h2>{h}</h2><p>{p}</p></div>
+  <table><caption>{example}</caption><thead><tr><td></td>{papers.map(x => <th scope="col">{x}</th>)}</tr></thead>
+    <tbody>{rows.map(r => <tr><th scope="row">{r.name}</th>{papers.map((x, i) => i === 2 && r.wrong ? <td class="wrong" data-head={x} data-right={r.says} data-wrong><bdi>{r.wrong}</bdi></td> : <td data-head={x}><bdi>{r.says}</bdi></td>)}</tr>)}</tbody></table>
+  <div class="compare-end"><p role="status" data-says={right}>{wrong}</p><button class="btn line" type="button" hidden data-fix><span class="btn-load">{fix}</span></button></div>
+</div></section>
+<script>
+  for (const r of document.querySelectorAll<HTMLElement>("[data-compare]")) {
+    const b = r.querySelector<HTMLButtonElement>("[data-fix]")!, cell = r.querySelector<HTMLElement>("[data-wrong]")!, says = r.querySelector<HTMLElement>("[data-says]")!; b.hidden = false;
+    b.addEventListener("click", () => { cell.classList.replace("wrong", "right"); cell.firstElementChild!.textContent = cell.dataset.right!; says.tabIndex = -1; says.focus({ preventScroll: true }); says.textContent = says.dataset.says!; b.hidden = true; });
+  }
+</script>
