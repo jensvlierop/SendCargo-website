@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Button from "../../components/Button.astro"; import End from "../../components/End.astro"; import Flows from "../../components/Flows.astro"; import Points from "../../components/Points.astro"; import Intro from "../../components/Intro.astro"; import Photo from "../../components/Photo.astro"; import Next from "../../components/Next.astro";
+import Button from "../../components/Button.astro"; import End from "../../components/End.astro"; import Flows from "../../components/Flows.astro"; import Points from "../../components/Points.astro"; import NetPlan from "../../components/NetPlan.astro"; import Photo from "../../components/Photo.astro"; import Next from "../../components/Next.astro";
 import { common } from "../../content/common";
 import { EXPORTS, saudi, SOURCES } from "../../content/saudi";
 import { topics } from "../../content/topics";
@@ -11,7 +11,9 @@ const { lang } = Astro.props as { lang: Lang }, t = saudi[lang], most = EXPORTS[
 const sources: [string, string][] = [["European Commission, 2026", SOURCES.eu], ["Arab News", SOURCES.gdp], ["Asharq Al-Awsat", SOURCES.centres], ["Vision 2030, annual report 2024", SOURCES.vision], ["AGBI", SOURCES.expo], ["Olympics.com", SOURCES.cup]];
 ---
 <Base lang={lang} page="saudi-arabia" title={t.title} description={t.lead}>
-  <Intro lang={lang} drawing="port" h1={t.h1} lead={t.lead} img="city" at="60%"><Button href={href(lang, "partners", "#form")}>{t.partner.button}</Button></Intro>
+  <section class="intro wide map-open panel first"><div class="intro-text"><h1>{t.h1}</h1><p>{t.lead}</p><Button href={href(lang, "partners", "#form")}>{t.partner.button}</Button></div>
+    <div class="print"><NetPlan lang={lang} alt={t.net} shape={1.05} stops={["rotterdam", "genoa", "jeddah", "riyadh", "dammam"]} ways={[{ from: "rotterdam", to: "jeddah", done: true }, { from: "jeddah", to: "riyadh", done: true }, { from: "genoa", to: "jeddah" }, { from: "riyadh", to: "dammam" }]} sides={{ genoa: "east", dammam: "up" }} /></div>
+    <div class="intro-pic"><div class="pic" data-slow="first"><Photo name="city" at="60%" eager /></div></div></section>
   <section class="band"><div class="wrap"><div class="duo"><h2>{t.trade.h}</h2></div><div class="trade">
     <div class="sums"><p class="big"><strong>{t.trade.total}</strong><span>{t.trade.totalText}</span></p></div>
     <figure class="bars" data-bars><figcaption>{t.trade.chart}</figcaption><ul>{EXPORTS.map(([k, n]) => <li><span>{t.trade.names[k]}</span><span class="bar"><i style={`width:${(n / most) * 100}%`}></i><b>{n}</b></span></li>)}</ul></figure>

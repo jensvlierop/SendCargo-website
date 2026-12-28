@@ -49,3 +49,6 @@
 .top-ask .says{margin-top:clamp(20px,4vw,56px)}.top-ask .says .flag{width:clamp(72px,8vw,120px);height:auto;aspect-ratio:1}
 .notice{display:grid;gap:40px clamp(40px,6vw,110px)}.notice>div:first-child{display:grid;gap:18px;align-content:start}.notice p{font:var(--lead)}@media(min-width:1000px){.notice{grid-template-columns:1fr 1.7fr}.notice>div:first-child{position:sticky;top:120px;align-self:start}}
 .lost{background:var(--net),var(--paper);color:#fff;--sc-focus:#fff}.lost .wrap{display:grid;gap:clamp(28px,4vw,56px);padding-block:clamp(110px,11vw,160px) clamp(48px,6vw,96px)}.lost .print{background:none}.lost .drawing{max-height:min(44svh,440px)}.lost-text{display:grid;gap:44px 60px}.lost-text>div{display:grid;gap:18px;justify-items:start;align-content:start}.lost-text :is(h1,h2){font:var(--h2)}@media(min-width:800px){.lost-text{grid-template-columns:1fr 1fr}}
+
+/* the opening of the page Saudi Arabia: the network in the place of a blueprint */
+.map-open .net-plan{align-self:stretch;padding:0;background:none}.map-open .np-net{display:none}.map-open .np-stop.to-down b{transform:translateX(-10%)}@media(max-width:1239px){.map-open .net-plan{padding-right:34px}.map-open .np-stop.to-down b{transform:translateX(-20%)}}

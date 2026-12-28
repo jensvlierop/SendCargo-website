@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { FLOWS, saudi } from "../src/content/saudi";
 import { reachable } from "../src/lib/form";
 import { BOXES, charged, fits, floor, PACKS } from "../src/lib/load";
 import { flags, STEP_FLAGS } from "../src/content/flags";
@@ -126,6 +127,22 @@ for (const path of ["/storage/", "/ar/projects/"]) test(`the story in 3D on ${pa
 test("with less motion or without 3D the pictures stay", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" }); for (const path of ["/air-freight/#3d", "/storage/#3d", "/projects/#3d"]) { await page.goto(path); const story = page.locator("[data-story]"); await story.scrollIntoViewIfNeeded(); await page.waitForTimeout(500); await expect(story).not.toHaveClass(/story/); await expect(story.locator("img").first()).toBeVisible(); await expect(story.locator("canvas")).toBeHidden(); }
   await page.emulateMedia({ reducedMotion: "no-preference" }); await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; }); await page.goto("/storage/"); const story = page.locator("[data-story]"); await story.scrollIntoViewIfNeeded(); await page.waitForTimeout(1500); await expect(story).not.toHaveClass(/story/); await expect(story.locator("img").first()).toBeVisible();
+});
+
+test("the plan of the platform shows the work of one company", async ({ page }) => {
+  for (const path of ["/platform/", "/ar/platform/"]) {
+    await page.goto(path); const see = (who: string) => page.locator(`.plan-for .plan-steps li li.${who}`).first(), ground = (who: string) => see(who).evaluate(e => getComputedStyle(e).backgroundColor), none = "rgba(0, 0, 0, 0)";
+    expect(await ground("customer")).not.toBe(none); await page.locator(".who-row [value=carrier]").check({ force: true }); await expect.poll(() => ground("customer")).toBe(none); expect(await ground("carrier")).not.toBe(none); await expect(see("customer")).toBeVisible();
+    await page.locator(".who-row [value=all]").check({ force: true }); await expect.poll(() => ground("customer")).not.toBe(none);
+  }
+});
+
+test("the lanes of the trade are as thick as their value", async ({ page }) => {
+  for (const [lang, width] of [["en", 1280], ["ar", 390]] as const) { await page.setViewportSize({ width, height: 800 }); await page.goto(href(lang, "saudi-arabia")); const [out, back] = await page.locator(".flows .lane").evaluateAll(l => l.map(e => e.getBoundingClientRect().height)); expect(out / back).toBeCloseTo(FLOWS.out / FLOWS.back, 1); for (const l of LANGS) for (const k of ["out", "back"] as const) expect(saudi[l].trade[k]).toContain(FLOWS[k].toFixed(1)); }
+});
+
+test("a sector opens a quote with its goods filled in", async ({ page }) => {
+  await page.goto("/industries/"); await page.locator(".goods-index a").nth(3).click(); await expect(page.locator("#food")).toBeInViewport(); await page.locator("#food .btn").click(); await expect(page.locator("#quote-goods")).toHaveValue(/Food/);
 });
 
 const step = (p: Page) => p.locator("[data-form] [data-next]").click();
