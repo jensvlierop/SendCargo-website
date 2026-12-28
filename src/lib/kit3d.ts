@@ -3,6 +3,7 @@
 import { AmbientLight, BoxGeometry, BufferGeometry, CanvasTexture, DirectionalLight, Float32BufferAttribute, Mesh, MeshBasicMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, RepeatWrapping, Scene, SRGBColorSpace, WebGLRenderer } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { slow } from "./slow";
 
 export type Paint = (c: CanvasRenderingContext2D, w: number, h: number) => void;
 /** A small random generator that always gives the same row, so that a box looks the same each time. */
@@ -42,14 +43,6 @@ export function goodsOf(l: number, w: number, high: number): BufferGeometry {
 }
 /** The wooden pallet itself. */
 export const palletOf = (l: number, w: number) => mergeGeometries([...[0, 1, 2, 3, 4].map(i => box(l, 0.022, w * 0.15, 0, 0.133, -w / 2 + w * (0.075 + i * 0.2125))), ...[-1, 0, 1].flatMap(i => [box(l, 0.022, w * 0.13, 0, 0.011, i * w * 0.435), ...[-1, 0, 1].map(j => box(0.12, 0.1, w * 0.13, j * (l / 2 - 0.07), 0.072, i * w * 0.435))])]);
-/** A computer without a graphics card draws 3D in software, which makes the whole page slow. It gets the picture. Tests and our own pictures ask for 3D with #3d in the address, or #box for the container without a floor. */
-function slow(): boolean {
-  if (/^#(3d|box)$/.test(location.hash)) return false;
-  const gl = document.createElement("canvas").getContext("webgl2"), info = gl?.getExtension("WEBGL_debug_renderer_info"); if (!gl) return true;
-  const card = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); gl.getExtension("WEBGL_lose_context")?.loseContext();
-  return /swiftshader|llvmpipe|softpipe|basic render/i.test(card);
-}
-
 /** A canvas with a camera, daylight and shadows. `clip` allows a plane to cut through the scene. */
 export function open3d(canvas: HTMLCanvasElement, clip = false) {
   if (slow()) return null;

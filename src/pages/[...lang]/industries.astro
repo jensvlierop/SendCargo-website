@@ -1,13 +1,13 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Button from "../../components/Button.astro"; import Intro from "../../components/Intro.astro"; import Photo from "../../components/Photo.astro"; import Sectors from "../../components/Sectors.astro";
+import Button from "../../components/Button.astro"; import End from "../../components/End.astro"; import Intro from "../../components/Intro.astro"; import Photo from "../../components/Photo.astro"; import Sectors from "../../components/Sectors.astro";
 import { industries, SECTOR_PHOTOS, SECTORS } from "../../content/industries";
 import { href, langPaths, type Lang } from "../../lib/lang";
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang }, t = industries[lang];
 ---
 <Base lang={lang} page="industries" title={t.title} description={t.lead} light>
-  <Intro h1={t.h1} lead={t.lead} img="factory" shape="above" />
+  <Intro lang={lang} drawing="pallet" h1={t.h1} lead={t.lead} img="factory" shape="above" />
   <section class="band"><div class="wrap"><Sectors lang={lang} /></div></section>
   {SECTORS.map((s, i) => { const x = t.list[s]; return (
     <section class:list={["sector", { turn: i % 2 }]} id={s}>
@@ -15,5 +15,5 @@ const { lang } = Astro.props as { lang: Lang }, t = industries[lang];
       <div class="sector-text"><h2>{x.h}</h2><p>{x.p}</p><h3>{t.careH}</h3><dl>{x.care.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl><h3>{t.howH}</h3><p>{x.how}</p><Button kind="dark" href={`${href(lang, "ship")}?goods=${encodeURIComponent(x.ask)}#form`}>{t.button}</Button></div>
     </section>
   ); })}
-  <section class="end plain panel"><div class="wrap"><h2>{t.other.h}</h2><p>{t.other.p}</p><Button href={href(lang, "ship", "#form")}>{t.other.button}</Button></div></section>
+  <End lang={lang} h={t.other.h} p={t.other.p} button={t.other.button} to={href(lang, "ship", "#form")} />
 </Base>

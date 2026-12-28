@@ -9,7 +9,7 @@ export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang }, t = about[lang];
 ---
 <Base lang={lang} page="about" title={t.title} description={t.lead}>
-  <Intro h1={t.h1} lead={t.lead} img="sea" at="45%" />
+  <Intro lang={lang} drawing="port" h1={t.h1} lead={t.lead} img="sea" at="45%" />
   <section class="band say"><div class="wrap"><h2>{t.why.h}</h2>{t.why.p.map((x, i) => i ? <p class="after">{x}</p> : <p class="large" data-words>{x}</p>)}</div></section>
   <Points h={t.values.h} list={t.values.list as [string, string][]} dark />
   <div class="wrap"><Next lang={lang} pages={["platform", "network", "partners"]} /></div>

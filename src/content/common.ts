@@ -51,6 +51,9 @@ export const places = both(
   { rotterdam: "Rotterdam", jeddah: "Jeddah", riyadh: "Riyadh", milan: "Milan", genoa: "Genoa", dammam: "Dammam", frankfurt: "Frankfurt", antwerp: "Antwerp", jubail: "Jubail", munich: "Munich" },
   { rotterdam: "روتردام", jeddah: "جدة", riyadh: "الرياض", milan: "ميلانو", genoa: "جنوة", dammam: "الدمام", frankfurt: "فرانكفورت", antwerp: "أنتويرب", jubail: "الجبيل", munich: "ميونخ" },
 );
+/** The code of each place: the last three letters of its UN/LOCODE, the list that ports and customs use. Always show the name with it. */
+export const codes = { rotterdam: "RTM", jeddah: "JED", riyadh: "RUH", milan: "MIL", genoa: "GOA", dammam: "DMM", frankfurt: "FRA", antwerp: "ANR", jubail: "JUB", munich: "MUC" } as const;
+export type Place = keyof typeof codes;
 export const modes = both({ sea: "Sea", road: "Road", air: "Air" }, { sea: "بحري", road: "بري", air: "جوي" });
 /** The country of each place, for the list under a field. */
 export const place = { rotterdam: "nl", jeddah: "sa", riyadh: "sa", milan: "it", genoa: "it", dammam: "sa", frankfurt: "de", antwerp: "be", jubail: "sa", munich: "de" } as const;

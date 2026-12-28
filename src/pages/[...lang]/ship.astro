@@ -8,11 +8,11 @@ export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang }, t = ship[lang];
 ---
 <Base lang={lang} page="ship" title={t.title} description={t.lead} light>
-  <Intro h1={t.h1} lead={t.lead} img="gate" at="60%" shape="above"><Button href="#form">{common[lang].quote}</Button></Intro>
+  <Intro lang={lang} drawing="container" h1={t.h1} lead={t.lead} img="gate" at="60%" shape="above"><Button href="#form">{common[lang].quote}</Button></Intro>
   <section class="band who"><div class="wrap"><div class="duo"><h2>{t.who.h}</h2><p>{t.who.p}</p></div><Choose lang={lang} pages={CUSTOMERS} /></div></section>
   <section class="band"><div class="wrap"><div class="duo"><h2>{t.servicesH}</h2><p>{t.servicesP}</p></div><Next lang={lang} pages={SERVICES} title={t.servicesH} wide /></div></section>
   <section class="pair screen"><div class="pair-text"><h2>{t.price.h}</h2><p>{t.price.p}</p></div><div class="pair-pic"><Shot lang={lang} name="price" alt={t.price.alt} /></div></section>
   <LoadPlanner lang={lang} />
   <section class="band"><div class="wrap"><div class="duo"><h2>{t.sectors.h}</h2></div><Sectors lang={lang} /></div></section>
-  <Ask lang={lang} h={t.formH} p={t.formP} kind="quote" img="port" at="40%" />
+  <Ask lang={lang} h={t.formH} p={t.formP} kind="quote" />
 </Base>

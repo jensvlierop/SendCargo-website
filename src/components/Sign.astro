@@ -1,0 +1,9 @@
+---
+/** Our name in signal flags, three by three: SEN, DCA, RGO. It is a signature, so use it once on a page, at the end. */
+import { flags } from "../content/flags";
+import type { Letter } from "../lib/flags";
+import type { Lang } from "../lib/lang";
+import Flag from "./Flag.astro";
+const { lang } = Astro.props as { lang: Lang };
+---
+<div class="sign" dir="ltr" role="img" aria-label={flags[lang].sign}>{([..."SENDCARGO"] as Letter[]).map(l => <Flag of={l} />)}</div>
