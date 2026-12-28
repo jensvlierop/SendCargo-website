@@ -1,8 +1,10 @@
 ---
-/** Steps in their order, beside a picture that stays. The line between the numbers fills while you read. */
+/** Steps in their order, beside a picture or a blueprint that stays. The line between the numbers fills while you read. */
+import { flags, type StepFlag } from "../content/flags";
 import type { PhotoName } from "../lib/images";
-import Photo from "./Photo.astro"; import Scene from "./Scene.astro";
-interface Props { h: string; p?: string; list: readonly (readonly [string, string])[]; img: PhotoName; turn?: boolean; scene?: "storage" | "building" }
-const { h, p, list, img, turn, scene } = Astro.props;
+import type { Lang } from "../lib/lang";
+import Drawing, { type DrawingName } from "./Drawing.astro"; import Flag from "./Flag.astro"; import Photo from "./Photo.astro"; import Scene from "./Scene.astro";
+interface Props { lang: Lang; h: string; p?: string; /** The flag is only for the step of the shipment that it stands for. */ list: readonly (readonly [string, string, StepFlag?])[]; img?: PhotoName; drawing?: DrawingName; turn?: boolean; scene?: "storage" | "building" }
+const { lang, h, p, list, img, drawing, turn, scene } = Astro.props, f = flags[lang];
 ---
-<section class:list={["walk", "panel", { turn }]} data-story={scene}><div class="walk-pic"><div class="pic" data-slow><Photo name={img} sizes="(max-width: 999px) 100vw, 46vw" /></div>{scene && <Scene name={scene} />}</div><div class="walk-text"><h2>{h}</h2>{p && <p>{p}</p>}<ol class="down" data-line>{list.map(([a, b]) => <li><h3>{a}</h3><p>{b}</p></li>)}</ol></div></section>
+<section class:list={["walk", "panel", { turn }]} data-story={scene}><div class="walk-pic">{drawing ? <div class="pic print"><Drawing name={drawing} lang={lang} /></div> : <div class="pic" data-slow><Photo name={img!} sizes="(max-width: 999px) 100vw, 46vw" /></div>}{scene && <Scene name={scene} />}</div><div class="walk-text"><h2>{h}</h2>{p && <p>{p}</p>}<ol class="down" data-line>{list.map(([a, b, flag]) => <li><h3>{a}</h3><p>{b}</p>{flag && <p class="step-flag"><Flag of={flag} /><span>{f.says}<q>{f.list[flag].says}</q></span></p>}</li>)}</ol></div></section>
