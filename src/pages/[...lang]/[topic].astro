@@ -9,7 +9,7 @@ export const getStaticPaths = () => langPaths().flatMap(l => TOPICS.map(topic =>
 /** The shape of the opening: customers stand beside a picture, services have a large title above it, members a picture over the whole width. */
 const SHAPES: Partial<Record<Topic, "wide" | "side" | "above">> = { exporters: "side", importers: "side", "saudi-exporters": "side", "sea-freight": "wide", "road-freight": "wide", "air-freight": "wide", "customs-clearance": "side", storage: "above", "shared-containers": "above", carriers: "wide", warehouses: "above", agents: "side", "customs-brokers": "side", partners: "above" };
 /** The blueprint in the opening of each page. */
-const DRAWINGS: Record<Topic, DrawingName> = { exporters: "factory", importers: "hall", "saudi-exporters": "port", projects: "frame", "sea-freight": "ship", "road-freight": "truck", "air-freight": "plane", "customs-clearance": "gate", storage: "racks", "shared-containers": "container", carriers: "truck", warehouses: "hall", agents: "port", "customs-brokers": "gate", partners: "port" };
+const DRAWINGS: Record<Topic, DrawingName> = { exporters: "factory", importers: "hall", "saudi-exporters": "container", projects: "frame", "sea-freight": "ship", "road-freight": "truck", "air-freight": "plane", "customs-clearance": "gate", storage: "racks", "shared-containers": "container", carriers: "truck", warehouses: "racks", agents: "port", "customs-brokers": "gate", partners: "ship" };
 const { lang, topic } = Astro.props as { lang: Lang; topic: Topic }, { text, img, form: kind, next, at } = topics[topic], t = text[lang], shape = SHAPES[topic] ?? "wide";
 ---
 <Base lang={lang} page={topic} title={t.title} description={t.lead} light={shape !== "wide"}>

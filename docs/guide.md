@@ -69,6 +69,7 @@ One rule holds for everything: **what is still a plan is an outline, and what wo
 | Network plan | A route. Coast lines without borders, square stops, dotted for what can come, yellow for what is done | `Explorer.astro`, and the opening of the home page (`Hero.astro`, `src/lib/scenes/network.ts`), which puts the blueprints on the map |
 | Code of a place | A small mark beside the name, never without it: RTM Rotterdam | `codes` in `src/content/common.ts`: the last three letters of the official UN/LOCODE. A new place gets its code from that list |
 | Signal flag | One of the six steps of a shipment | `<Flag of="Q" />`, with its meaning in words beside it, from `src/content/flags.ts` |
+| Part in the plan | What one kind of company does in the six steps: a solid block where it acts, a dotted outline where it doesn’t | A block `{ is: "part", who: "carrier", … }` in the text of a page (`Part.astro`). The words come from `src/content/plan.ts`, so change them there |
 
 **The flags have a fixed meaning.** They are the flags of the International Code of Signals, in our colors. A flag that stands alone always means its own message and its own step:
 
