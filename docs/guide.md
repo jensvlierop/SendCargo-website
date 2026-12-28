@@ -33,6 +33,9 @@ The pages for customers, services, members and partners are built from blocks:
 | Route explorer | Home, Carriers | `src/content/map.json`. For carriers, each part has a button that fills in the form |
 | Load planner | Ship, sea, road, shared containers, exporters | `src/lib/load.ts` holds the sizes and the most pallets for each container. It is a first guide, and says so. The load is shown in 3D and can be turned by hand. Without 3D it is a drawing |
 | Delivery terms | European exporters | Incoterms 2020, in `src/content/interactive.ts` |
+| Boxes packed loosely or tightly | Air freight | `src/lib/scenes/air.ts`, with the sizes in `PACKS` and the rule of 167 kilos in `src/lib/load.ts`. It packs itself once, then the visitor chooses |
+| A pallet in the warehouse | Storage | `src/lib/scenes/storage.ts`. It follows the five steps beside it |
+| A steel building that goes back to the factory | Projects | `src/lib/scenes/building.ts`. It follows the five steps of the plan, from the last day to the first |
 | Papers to tick | Importers, exporters, customs, brokers | A list in the text of the page. Nothing is kept or sent |
 
 ## Texts
@@ -84,7 +87,17 @@ Use the controls that exist, so that the same thing looks and works the same on 
 
 The picture at the top of the home page opens like the slats of a shutter. That is a style, without a script, and happens once.
 
-The 3D container (`src/lib/box3d.ts`) and the movement load after the page itself, and the 3D only when somebody comes near it. A computer without a graphics card gets the picture, because 3D would make the page slow. Add `#3d` to the address to see it there too. After a change of the container, run `node scripts/box.mjs` to renew the picture that replaces it. It uses `#box`, which leaves out the floor.
+The 3D container (`src/lib/box3d.ts`) and the movement load after the page itself, and the 3D only when somebody comes near it. A computer without a graphics card gets the picture, because 3D would make the page slow. Add `#3d` to the address to see it there too. After a change of the container or of `src/lib/kit3d.ts`, run `node scripts/box.mjs` to renew the picture that replaces it. It uses `#box`, which leaves out the floor.
+
+### 3D stories
+
+Rules for 3D on a page:
+
+- At most one 3D part on a page, and only when it explains something that a photo can’t. The pages with the load planner or the route map have their part already.
+- It looks real: real sizes, worn paint, wood, steel and shadows. Thin lines are the plan, and steel and wood are the real thing. No loose decoration.
+- The photo stays in the page. It shows until the 3D runs, and for somebody without 3D or with less motion. So the text must make sense without the 3D.
+
+`src/lib/kit3d.ts` holds what all 3D shares: light, floor, paint, wood and pallets. A story is one file in `src/lib/scenes`, which says how everything stands at a moment `t`: 0 is the first step, 1 the second. `show.ts` plays it, and `Scene.astro` puts it in the page. To add one, write the scene, add its name in `Scene.astro` and in `types.ts`, and give a block with steps `scene: "name"`.
 
 ## Photos
 
@@ -156,6 +169,7 @@ A hidden field and a wait of two seconds stop simple robots.
 | Astro and plain files | The website is mostly text. It loads fast, costs little to host, and stays apart from the platform and its data |
 | English at `/`, Arabic at `/ar/` | Each page has its own address in each language, so search engines and shared links find the right one |
 | Real photos, and one 3D scene that looks real | The first drawn pictures looked like a cartoon, which doesn’t fit a company that carries expensive goods. The journey stays a 3D model, because a photo can’t show one container from door to door |
+| Three 3D stories besides the home page, since December 2026 | Air freight, storage and projects each explain something that moves: room, a place in a rack, an order of building. Customs, the platform and the pages for members are about papers and agreements, where 3D would only be decoration |
 | Three.js for the container, GSAP for movement while scrolling | A container that opens and fills as you scroll can’t be done well with styles only. Both are free for this use. Small things, such as a button, move with styles |
 | Sharp corners, one cut corner and yellow, since December 2026 | The round corners and the orange felt soft and usual. Steel, seams and a safety colour fit freight better, and yellow stays apart from the colours of the places |
 | Forms on the website instead of signing up in the platform | The platform can’t send emails to new companies yet. When it can, the buttons can lead there |

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { reachable } from "../src/lib/form";
-import { BOXES, fits, floor } from "../src/lib/load";
+import { BOXES, charged, fits, floor, PACKS } from "../src/lib/load";
 import { href, LANGS, PAGES } from "../src/lib/lang";
 
 /** Pages that were read before, so that the links of 48 pages are not fetched again and again. */
@@ -101,6 +101,29 @@ test("without 3D the load is drawn, and the story of the container has a picture
   await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; }); const problems: string[] = []; page.on("pageerror", e => problems.push(e.message));
   await page.goto("/shared-containers/"); await page.locator(".load").scrollIntoViewIfNeeded(); await page.waitForTimeout(800); await expect(page.locator(".load-view svg").first()).toBeVisible();
   await page.goto("/"); const img = page.locator(".inside img").first(); await img.scrollIntoViewIfNeeded(); await expect(img).toBeVisible(); expect(problems).toEqual([]);
+});
+
+test("an airline charges for the weight or the room, whichever is more", () => {
+  const cost = (p: (typeof PACKS)[keyof typeof PACKS]) => charged(p.l, p.h, p.w, p.weight); expect(cost(PACKS.loose)).toBe(160); expect(cost(PACKS.tight)).toBe(96); expect(charged(0.4, 0.3, 0.4, 60)).toBe(60);
+});
+
+test("boxes that are packed tightly cost less to fly", async ({ page }) => {
+  test.setTimeout(90_000); await page.goto("/air-freight/#3d"); const story = page.locator("[data-story=air]"), counts = page.locator("[data-counts]"), loose = page.getByRole("radio", { name: "Loosely" }); await story.scrollIntoViewIfNeeded(); await expect(story).toHaveClass(/story/, { timeout: 45_000 });
+  await page.locator(".scene-end").scrollIntoViewIfNeeded(); await page.getByRole("radio", { name: "Tightly" }).check({ force: true }); await expect(counts).toHaveText("96", { timeout: 30_000 }); await expect(page.locator("[data-mark=height]")).toHaveText("0.6 m");
+  await loose.check({ force: true }); await expect(counts).toHaveText("160", { timeout: 30_000 }); await expect(page.locator("[data-mark=height]")).toHaveText("1.0 m");
+});
+
+for (const path of ["/storage/", "/ar/projects/"]) test(`the story in 3D on ${path} stays in view beside its steps`, async ({ page }) => {
+  test.setTimeout(90_000); for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 800 }); await page.goto(`${path}#3d`); await page.reload(); const story = page.locator("[data-story]"), last = story.locator("li").last(); await story.scrollIntoViewIfNeeded(); await expect(story).toHaveClass(/story/, { timeout: 45_000 });
+    await last.evaluate(e => { e.scrollIntoView({ block: "end", behavior: "instant" }); scrollBy({ top: 90, behavior: "instant" }); }); await expect(story.locator("canvas")).toBeInViewport({ ratio: 0.6 }); await expect(last).toHaveClass(/read/); await expect(last).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+});
+
+test("with less motion or without 3D the pictures stay", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" }); for (const path of ["/air-freight/#3d", "/storage/#3d", "/projects/#3d"]) { await page.goto(path); const story = page.locator("[data-story]"); await story.scrollIntoViewIfNeeded(); await page.waitForTimeout(500); await expect(story).not.toHaveClass(/story/); await expect(story.locator("img").first()).toBeVisible(); await expect(story.locator("canvas")).toBeHidden(); }
+  await page.emulateMedia({ reducedMotion: "no-preference" }); await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; }); await page.goto("/storage/"); const story = page.locator("[data-story]"); await story.scrollIntoViewIfNeeded(); await page.waitForTimeout(1500); await expect(story).not.toHaveClass(/story/); await expect(story.locator("img").first()).toBeVisible();
 });
 
 const step = (p: Page) => p.locator("[data-form] [data-next]").click();

@@ -108,3 +108,9 @@ export const terms = both(
   },
 );
 export const papers = both({ ready: "{n} of {all} ready", done: "The file is complete. Now we compare the papers with each other.", from: "From", ask: "Something missing? Ask us" }, { ready: "{n} من {all} جاهز", done: "الملف مكتمل. والآن نقارن المستندات ببعضها.", from: "من", ask: "هل ينقص شيء؟ اسألونا" });
+
+/** The boxes in 3D on the page about air freight. The sizes and weights come from src/lib/load.ts. */
+export const packing = both(
+  { ask: "How are the boxes packed?", ways: { loose: "Loosely", tight: "Tightly" }, scale: "On the scale", counts: "You pay for", kg: "kg", m: "m" },
+  { ask: "كيف عُبّئت الصناديق؟", ways: { loose: "بفراغات", tight: "بإحكام" }, scale: "على الميزان", counts: "تدفعون مقابل", kg: "كغ", m: "م" },
+);
