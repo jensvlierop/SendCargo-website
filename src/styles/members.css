@@ -2,12 +2,12 @@
 
 /* the part of one company in the six steps (Part.astro) */
 .sc-root .part-steps{display:grid;gap:1px;padding:1px;background:var(--edge)}.part-steps li{display:grid;grid-template-columns:1fr;align-content:start;background:var(--page)}
-.part-head{display:flex;align-items:center;gap:16px;padding:18px 20px}.part-head h3{font:500 18px/24px var(--sc-f-text)}
+.part-head{display:flex;align-items:center;gap:16px;padding:18px 20px}.part-head h3{font:500 18px/24px var(--sc-f-text)}.part-head q{display:block;font:350 14px/20px var(--sc-f-text);color:var(--ink-muted)}
 .part-steps p{padding:16px 20px;font:var(--sc-body)}.part-steps b{display:block;margin-bottom:4px;font:350 14px/20px var(--sc-f-text)}
 .part-you{background:var(--riyadh);color:#fff}.part-you b{color:var(--pale)}.part-other{color:var(--ink-muted)}
 @media(max-width:699px){.part-steps li:not(.mine) .part-other{padding-top:0;padding-inline-start:84px}}
 @media(min-width:700px){.part-steps{grid-template-columns:repeat(3,1fr)}.part-steps li{grid-template-rows:auto minmax(108px,auto) 1fr}.part-you{grid-row:2}.part-other{grid-row:3}.part-steps li:not(.mine)::after{content:"";grid-row:2;margin:0 20px;border:1px dashed var(--rule)}}
-@media(min-width:1200px){.part-steps{grid-template-columns:repeat(6,1fr)}.part-head{flex-direction:column;align-items:flex-start}.part-head h3{white-space:nowrap}}
+@media(min-width:1200px){.part-steps{grid-template-columns:repeat(6,1fr)}.part-head{flex-direction:column;align-items:flex-start;min-height:172px}.part-head h3{white-space:nowrap}}
 
 /* the phone on the page of the network */
 .phone-dark{background:var(--net),var(--paper);color:#fff;--sc-focus:#fff}.phone-dark .shot figcaption{color:#d8ece3}
