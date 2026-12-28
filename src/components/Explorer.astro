@@ -2,41 +2,44 @@
 /** The route explorer: a map of Europe and Saudi Arabia, a few example routes and the parts of each.
     The lines come from src/content/map.json. The map itself never turns round. */
 import map from "../content/map.json";
-import { modes, places } from "../content/common";
+import coast from "../content/coast.json";
+import { codes, modes, places, type Place } from "../content/common";
 import { explorer } from "../content/interactive";
 import { href, type Lang } from "../lib/lang";
-import { Image } from "astro:assets";
 import Button from "./Button.astro";
-import relief from "../assets/relief.webp";
 interface Props { lang: Lang; /** What the button of a part does. */ goal?: "offer" | "ship" }
 const { lang, goal = "ship" } = Astro.props, t = explorer[lang], name = places[lang] as Record<string, string>, mode = modes[lang] as Record<string, string>;
 const at = map.places as unknown as Record<string, [number, number]>, [w, h] = map.box;
 const icon: Record<string, string> = { sea: "ship", road: "truck", air: "plane" };
 /** Which side of its square a name stands on, so that names never lie over the line. */
-const side: Record<string, string> = { rotterdam: "up", antwerp: "up", jeddah: "west", riyadh: "east", dammam: "east", jubail: "east", milan: "up", genoa: "west", frankfurt: "west", munich: "east" };
+const side: Record<string, string> = { rotterdam: "up", antwerp: "up", jeddah: "west", riyadh: "down", dammam: "up", jubail: "up", milan: "up", genoa: "west", frankfurt: "west", munich: "east" };
+const code = (p: string) => codes[p as Place];
+/** The coast and the grid. The ways that are not chosen stay on it as a plan. */
+const shore = (coast as number[][]).map(r => `M${r[0]} ${r[1]}L${r.slice(2).join(" ")}`).join(""), lines = [...Array(24)].map((_, i) => `M${240 + i * 32} 200V800`).join("") + [...Array(20)].map((_, i) => `M240 ${220 + i * 32}H980`).join(""), ideas = [...new Set(map.routes.flatMap(r => r.legs.map(l => l.d)))];
 const say = (n: number) => t.part.replace("{n}", String(n)), arrow = "sc-ic sc-ic-arrow-right";
 ---
 <section class="routes panel" data-routes><div class="wrap">
   <div class="routes-head"><h2>{t.h}</h2><p>{t.p}</p></div>
   <div class="picks" role="group" aria-label={t.h}>
-    {map.routes.map((r, i) => <button type="button" data-pick={r.id} aria-pressed={i === 0 ? "true" : "false"}><span>{name[r.stops[0]]}<i class={arrow} aria-hidden="true"></i>{name[r.stops.at(-1)!]}</span><span class="pick-modes">{r.legs.map(l => <i class={`sc-ic sc-ic-${icon[l.mode]}`} title={mode[l.mode]}></i>)}</span></button>)}
+    {map.routes.map((r, i) => <button type="button" data-pick={r.id} aria-pressed={i === 0 ? "true" : "false"}><span class="pick-codes" aria-hidden="true">{code(r.stops[0])}<i class={arrow}></i>{code(r.stops.at(-1)!)}</span><span>{name[r.stops[0]]}<i class={arrow} aria-hidden="true"></i>{name[r.stops.at(-1)!]}</span><span class="pick-modes">{r.legs.map(l => <i class={`sc-ic sc-ic-${icon[l.mode]}`} title={mode[l.mode]}></i>)}</span></button>)}
   </div>
   <div class="routes-in">
     <div class="map" data-map><div class="map-box" dir="ltr">
-      <Image src={relief} alt="" widths={[1000, 1600, 2400]} sizes="(max-width: 999px) 120vw, 1100px" loading="lazy" quality={74} class="relief" />
+      <svg class="map-net" viewBox={`0 0 ${w} ${h}`} aria-hidden="true"><path class="lines" d={lines} /><path class="coast" d={shore} />{ideas.map(d => <path class="way idea" d={d} />)}</svg>
       {map.routes.map((r, i) => (
         <div class="map-route" data-route={r.id} hidden={i > 0}>
           <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
             <defs><mask id={`m-${r.id}`} maskUnits="userSpaceOnUse" x="0" y="0" width={w} height={h}>{r.legs.map(l => <path d={l.d} class="veil" data-veil />)}</mask></defs>
             {r.legs.map(l => <path d={l.d} class={`way under ${l.mode}`} />)}<g mask={`url(#m-${r.id})`}>{r.legs.map((l, n) => <path d={l.d} class={`way ${l.mode}`} data-line={n} />)}</g>
           </svg>
-          {r.stops.map((s, n) => <span class={`stop ${side[s]}`} data-stop={n} style={`left:${(at[s][0] / w) * 100}%;top:${(at[s][1] / h) * 100}%`}><b lang={lang}>{name[s]}</b></span>)}
+          {r.stops.map((s, n) => <span class={`stop to-${side[s]}`} data-stop={n} style={`left:${(at[s][0] / w) * 100}%;top:${(at[s][1] / h) * 100}%`}><b lang={lang}><i dir="ltr">{code(s)}</i><span>{name[s]}</span></b></span>)}
           <span class="cargo" data-cargo style={`left:${(at[r.stops.at(-1)!][0] / w) * 100}%;top:${(at[r.stops.at(-1)!][1] / h) * 100}%`} aria-hidden="true">{r.legs.map((l, n) => <i class={`sc-ic sc-ic-${icon[l.mode]}`} data-leg={n} hidden={n !== r.legs.length - 1}></i>)}</span>
         </div>
       ))}
     </div></div>
     {map.routes.map((r, i) => (
       <div class="legs" data-legs={r.id} hidden={i > 0}>
+        <p class="legs-codes" aria-hidden="true"><b>{code(r.stops[0])}</b><i class={arrow}></i><b>{code(r.stops.at(-1)!)}</b></p>
         <ol>{r.legs.map((l, n) => (
           <li data-part={n}>
             <i class={`sc-ic sc-ic-${icon[l.mode]}`} aria-hidden="true"></i>
@@ -59,7 +62,7 @@ const say = (n: number) => t.part.replace("{n}", String(n)), arrow = "sc-ic sc-i
     for (const r of box.querySelectorAll<HTMLElement>("[data-route]")) { r.hidden = r.dataset.route !== id; if (!r.hidden) route = r; }
     for (const l of root.querySelectorAll<HTMLElement>("[data-legs]")) l.hidden = l.dataset.legs !== id;
     for (const p of picks) p.setAttribute("aria-pressed", String(p.dataset.pick === id));
-    const parts = [...root.querySelectorAll<HTMLElement>(`[data-legs="${id}"] [data-part]`)], legs = [...route.querySelectorAll<SVGPathElement>("[data-veil]")], stops = [...route.querySelectorAll<HTMLElement>("[data-stop]")], cargo = route.querySelector<HTMLElement>("[data-cargo]")!, icons = [...cargo.querySelectorAll<HTMLElement>("[data-leg]")];
+    const parts = [...root.querySelectorAll<HTMLElement>(`[data-legs="${id}"] [data-part]`)], legs = [...route.querySelectorAll<SVGPathElement>("[data-veil]")], stops = [...route.querySelectorAll<HTMLElement>("[data-stop]")], cargo = route.querySelector<HTMLElement>("[data-cargo]")!, codes = root.querySelector(`[data-legs="${id}"] .legs-codes`)!, icons = [...cargo.querySelectorAll<HTMLElement>("[data-leg]")];
     const long = legs.map(l => l.getTotalLength()), all = long.reduce((a, b) => a + b, 0), { width, height } = legs[0].ownerSVGElement!.viewBox.baseVal;
     const before = long.slice(0, only ?? 0).reduce((a, b) => a + b, 0) / all, end = only === undefined ? 1 : before + long[only] / all;
     const show = (share: number) => {
@@ -69,7 +72,7 @@ const say = (n: number) => t.part.replace("{n}", String(n)), arrow = "sc-ic sc-i
         if (left > 0 || i === 0) { busy = i; const p = l.getPointAtLength(done); cargo.style.left = `${(p.x / width) * 100}%`; cargo.style.top = `${(p.y / height) * 100}%`; icons.forEach((x, n) => { x.hidden = n !== i; }); }
         left -= long[i]; if (left >= -0.5) reached = i + 1;
       });
-      stops.forEach((s, i) => s.classList.toggle("ahead", i > reached)); parts.forEach((x, i) => x.classList.toggle("now", i === (only ?? busy)));
+      stops.forEach((s, i) => s.classList.toggle("ahead", i > reached)); parts.forEach((x, i) => x.classList.toggle("now", i === (only ?? busy))); codes.classList.toggle("there", reached === legs.length);
     };
     if (calm.matches) return show(end);
     let start = 0; const step = (now: number) => { if (mine !== run) return; start ||= now; const x = Math.min((now - start) / (only === undefined ? 3600 : 1600), 1), e = x < 0.5 ? 2 * x * x : 1 - (2 - 2 * x) ** 2 / 2; show(before + (end - before) * e); if (x < 1) requestAnimationFrame(step); };

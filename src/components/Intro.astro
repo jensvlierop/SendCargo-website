@@ -1,15 +1,16 @@
 ---
-/** The opening of a page, in three shapes, so that pages of one kind look alike and other kinds don't.
-    `wide`: a picture over the whole width with the title on it. `side`: the title beside a tall picture. `above`: a very large title above a wide picture. */
+/** The opening of a page: a title, a photo of the real thing and a blueprint of it. The three shapes keep pages of one kind alike, and other kinds apart.
+    `wide`: title and drawing on dark, with the photo below. `side`: title on white, beside a photo above a drawing. `above`: a very large title, with the photo and the drawing below it. */
 import type { PhotoName } from "../lib/images";
-import Photo from "./Photo.astro";
-interface Props { h1: string; lead: string; img: PhotoName; at?: string; shape?: "wide" | "side" | "above" }
-const { h1, lead, img, at, shape = "wide" } = Astro.props;
+import type { Lang } from "../lib/lang";
+import Drawing, { type DrawingName } from "./Drawing.astro"; import Photo from "./Photo.astro";
+interface Props { lang: Lang; h1: string; lead: string; img: PhotoName; at?: string; drawing: DrawingName; shape?: "wide" | "side" | "above" }
+const { lang, h1, lead, img, at, drawing, shape = "wide" } = Astro.props;
 ---
 {shape === "wide" ? (
-  <section class="intro wide panel first"><div class="pic" data-slow="first"><Photo name={img} at={at} eager /></div><div class="wrap intro-in"><h1>{h1}</h1><div class="intro-more"><p>{lead}</p><slot /></div></div></section>
+  <section class="intro wide panel first"><div class="intro-text"><h1>{h1}</h1><p>{lead}</p><slot /></div><div class="print"><Drawing name={drawing} lang={lang} /></div><div class="intro-pic"><div class="pic" data-slow="first"><Photo name={img} at={at} eager /></div></div></section>
 ) : shape === "side" ? (
-  <section class="intro side-by"><div class="intro-text"><h1>{h1}</h1><p>{lead}</p><slot /></div><div class="intro-pic"><div class="pic" data-slow="first"><Photo name={img} at={at} sizes="(max-width: 899px) 100vw, 52vw" eager /></div></div></section>
+  <section class="intro side-by"><div class="intro-text"><h1>{h1}</h1><p>{lead}</p><slot /></div><div class="intro-pic"><div class="pic" data-slow="first"><Photo name={img} at={at} sizes="(max-width: 899px) 100vw, 48vw" eager /></div></div><div class="print"><Drawing name={drawing} lang={lang} /></div></section>
 ) : (
-  <section class="intro above"><div class="wrap intro-in"><h1>{h1}</h1><div class="intro-more"><p>{lead}</p><slot /></div></div><div class="intro-pic"><div class="pic" data-slow="first"><Photo name={img} at={at} eager /></div></div></section>
+  <section class="intro above"><div class="wrap intro-in"><h1>{h1}</h1><div class="intro-more"><p>{lead}</p><slot /></div></div><div class="above-in"><div class="intro-pic"><div class="pic" data-slow="first"><Photo name={img} at={at} sizes="(max-width: 899px) 100vw, 67vw" eager /></div></div><div class="print"><Drawing name={drawing} lang={lang} /></div></div></section>
 )}

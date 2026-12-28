@@ -1,0 +1,29 @@
+---
+/** The opening of the home page: the network as a blueprint. Until the 3D runs, and without it, a picture of the same scene stays. */
+import { Image } from "astro:assets";
+import { codes, places, type Place } from "../content/common";
+import { home } from "../content/home";
+import { href, type Lang } from "../lib/lang";
+import wideEn from "../assets/hero/wide-en.webp"; import wideAr from "../assets/hero/wide-ar.webp"; import tallEn from "../assets/hero/tall-en.webp"; import tallAr from "../assets/hero/tall-ar.webp";
+import Button from "./Button.astro"; import Way from "./Way.astro";
+const { lang } = Astro.props as { lang: Lang }, t = home[lang], q = t.quick, SHOWN: Place[] = ["rotterdam", "jeddah", "riyadh", "milan"], pics = lang === "ar" ? [wideAr, tallAr] : [wideEn, tallEn];
+---
+<section class="hero panel first" data-hero>
+  <div class="hero-net" role="img" aria-label={t.net}>
+    <Image src={pics[0]} alt="" widths={[1000, 1600, 2400]} sizes="100vw" loading="eager" fetchpriority="high" quality={80} class="hero-still wide" /><Image src={pics[1]} alt="" widths={[480, 860]} sizes="100vw" loading="eager" quality={80} class="hero-still tall" />
+    <canvas></canvas><div class="hero-tags" aria-hidden="true">{SHOWN.map(p => <span data-at={p}><b dir="ltr">{codes[p]}</b>{places[lang][p]}</span>)}</div>
+  </div>
+  <div class="wrap hero-in">
+    <div class="hero-text"><h1>{t.h1}</h1><p>{t.lead}</p></div>
+    <div class="hero-foot"><form class="quick" action={href(lang, "ship", "#form")} method="get">
+      <Way lang={lang} id="quick" flat hints={[q.fromHint, q.toHint]} />
+      <Button type="submit">{q.go}</Button>
+    </form>
+    <a class="hero-more" href={href(lang, "carriers")}>{q.carry}</a></div>
+  </div>
+</section>
+<script>
+  import { slow } from "../lib/slow";
+  const root = document.querySelector<HTMLElement>("[data-hero]");
+  if (root && !slow()) import("../lib/scenes/network").then(({ network }) => { const net = network(root, root.querySelector("canvas")!, document.documentElement.dir === "rtl"); if (net) { root.classList.add("live"); (window as { net?: unknown }).net = net; } });
+</script>

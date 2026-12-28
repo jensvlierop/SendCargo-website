@@ -1,34 +1,32 @@
 /* The controls of the website: everything that somebody can press, fill in, choose or slide. Each state is here: rest, hover, press, focus, busy, done, wrong.
-   The shapes come from the work. A button is a load with a cab in front of it, a field is a label stuck on a box, and a slider has the ribs of a container. See docs/guide.md. */
+   One rule: what is still a plan is an outline, and what works is solid. An empty field is a line, a filled one is a block. See docs/guide.md. */
 :root{--out:cubic-bezier(.23,1,.32,1);--both:cubic-bezier(.77,0,.175,1);--drawer:cubic-bezier(.32,.72,0,1);
-  --fill:#e8efec;--fill-lit:#dde7e2;--edge:#7f968e;
-  /* One corner cut off, the lower one at the end of the line. Use as clip-path with --cut for the size. */
-  --cut:var(--cut-s)}
+  --fill:#e9efed;--fill-lit:#dfe8e5;--edge:#6b827b;
+  /* The outline of a button beside its solid part: dark on white, yellow on a dark block. */
+  --rim:var(--ink)}
+:is(.hero,.deep,.end,.ask,.routes,.terms,.load-out,.top.solid,.top:not(.light),.intro.app){--rim:var(--accent)}:is(.form,.load-end,.vista-card){--rim:var(--ink)}
 ::selection{background:var(--accent);color:var(--on-accent)}
-:is(.btn-cab,.btn:not(.cab,.line) .btn-load,.cut){clip-path:polygon(0 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%)}[dir=rtl] :is(.btn-cab,.btn:not(.cab,.line) .btn-load,.cut){clip-path:polygon(0 0,100% 0,100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))}
 html{scrollbar-color:#7f988f #e4ece8;accent-color:var(--riyadh)}
 .sc-root{caret-color:var(--riyadh);-webkit-tap-highlight-color:transparent}
 .sc-root button,.sc-root input,.sc-root textarea{font-family:inherit;letter-spacing:inherit}
 
-/* the button: a load, and the cab that pulls it. The load fills from the start when you point at it */
-.btn{--bg:var(--riyadh);--fg:#fff;--lit:var(--ink);--on:#fff;position:relative;display:inline-flex;align-items:stretch;gap:3px;min-height:58px;padding:0;border:0;background:none;color:var(--fg);font:600 17px/1.25 var(--sc-f-text);text-align:center;text-decoration:none;cursor:pointer;user-select:none;touch-action:manipulation;transition:scale .16s var(--out)}
+/* the button: a solid part with the words, and an outlined part with the arrow. When you point at it, the outline becomes solid */
+.btn{--bg:var(--riyadh);--fg:#fff;--lit:var(--ink);--on:#fff;position:relative;display:inline-flex;align-items:stretch;min-height:56px;padding:0;border:0;background:none;color:var(--fg);font:500 16px/1.25 var(--sc-f-text);text-align:center;text-decoration:none;cursor:pointer;user-select:none;touch-action:manipulation;transition:scale .16s var(--out)}
 :lang(ar) .btn{line-height:1.5}
 .btn-load{position:relative;display:grid;place-items:center;flex:1 1 auto;padding:8px 26px;background:linear-gradient(var(--lit) 0 0) 0 0/0 100% no-repeat var(--bg);transition:background-size .32s var(--out),color .2s,box-shadow .2s}[dir=rtl] .btn-load{background-position:100% 0}
-.btn-cab{position:relative;flex:none;width:58px;background:var(--bg);color:var(--fg);overflow:clip;transition:translate .35s var(--out)}
+.btn-cab{position:relative;flex:none;width:56px;background:linear-gradient(var(--bg) 0 0) 0 0/0 100% no-repeat;box-shadow:inset 0 0 0 1.5px var(--rim);color:var(--rim);overflow:clip;transition:background-size .32s var(--out),color .2s,box-shadow .2s}[dir=rtl] .btn-cab{background-position:100% 0}
 .btn-cab i{position:absolute;inset:0;margin:auto;width:22px;height:22px;transition:translate .4s var(--out),opacity .2s}
 .btn-cab i+i{opacity:0;translate:-30px 0}[dir=rtl] .btn-cab i+i{translate:30px 0}
-/* the coupling between the two, seen when the cab pulls */
-.btn.cab .btn-load::after{content:"";position:absolute;inset-inline-end:-9px;top:50%;width:9px;height:6px;margin-top:-3px;background:var(--bg)}
-.btn.hot{--bg:var(--accent);--fg:var(--on-accent);--on:var(--accent)}.btn.light{--bg:#fff;--fg:var(--riyadh);--lit:var(--accent);--on:var(--on-accent)}
+.btn.hot{--bg:var(--accent);--fg:var(--on-accent);--lit:var(--accent);--on:var(--on-accent)}.btn.light{--bg:#fff;--fg:var(--riyadh);--lit:var(--accent);--on:var(--on-accent)}
 .btn.line{--bg:transparent;--fg:inherit;--lit:#fff;--on:var(--deep)}.btn.line .btn-load{box-shadow:inset 0 0 0 1.5px currentcolor}
 .btn.small{min-height:48px;font-size:16px}.btn.small .btn-load{padding-inline:18px}.btn.small .btn-cab{width:46px}.btn.small .btn-cab i{width:19px;height:19px}
 @media(hover:hover) and (pointer:fine){
-  .btn:hover .btn-load{background-size:100% 100%;color:var(--on)}.btn.cab:hover .btn-cab{translate:5px 0}[dir=rtl] .btn.cab:hover .btn-cab{translate:-5px 0}
+  .btn:hover .btn-load{background-size:100% 100%;color:var(--on)}.btn:hover .btn-cab{background-size:100% 100%;color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--bg)}
   .btn:hover .btn-cab i{translate:30px 0;opacity:0}.btn:hover .btn-cab i+i{translate:none;opacity:1}[dir=rtl] .btn:hover .btn-cab i{translate:-30px 0}[dir=rtl] .btn:hover .btn-cab i+i{translate:none}
 }
-.btn:active{scale:.97}.btn:active .btn-cab{translate:none!important}
+.btn:active{scale:.98}
 .btn:focus-visible{outline-offset:4px}
-.btn[aria-busy=true]{pointer-events:none}.btn[aria-busy=true] .btn-cab i{opacity:0!important}
+.btn[aria-busy=true]{pointer-events:none}.btn[aria-busy=true] .btn-cab{background-size:100% 100%;color:var(--fg);box-shadow:none}.btn[aria-busy=true] .btn-cab i{opacity:0!important}
 .btn[aria-busy=true] .btn-cab::after{content:"";position:absolute;inset:0;margin:auto;width:22px;height:22px;border:3px solid rgb(11 35 32/.25);border-top-color:currentcolor;border-radius:50%;animation:turn .7s linear infinite}@keyframes turn{to{rotate:1turn}}
 
 /* a link that leads on */
@@ -37,15 +35,16 @@ html{scrollbar-color:#7f988f #e4ece8;accent-color:var(--riyadh)}
 .more:hover{text-decoration-color:currentcolor;text-underline-offset:.42em}
 
 /* a square button with only an icon */
-.knob{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;background:var(--sheet);color:var(--riyadh);cursor:pointer;transition:background-color .2s,color .2s,scale .16s var(--out),rotate .4s var(--out)}
-.knob:active{scale:.94}@media(hover:hover) and (pointer:fine){.knob:hover{background:var(--riyadh);color:#fff}}
+.knob{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;background:var(--sheet);box-shadow:inset 0 0 0 1.5px currentcolor;color:var(--riyadh);cursor:pointer;transition:background-color .2s,color .2s,box-shadow .2s,scale .16s var(--out),rotate .4s var(--out)}
+.knob:active{scale:.94}@media(hover:hover) and (pointer:fine){.knob:hover{background:var(--riyadh);color:#fff;box-shadow:inset 0 0 0 1.5px var(--riyadh)}}
 
 /* a field: the label stays on the box */
 .sc-root .sc-field{display:grid;gap:8px;align-content:start}
-.field{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;min-height:68px;background:var(--fill);box-shadow:inset 0 0 0 1.5px transparent,inset 0 -1.5px 0 var(--edge);transition:background-color .18s,box-shadow .18s;cursor:text}
+.field{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;min-height:66px;background:var(--sheet);box-shadow:inset 0 0 0 1px var(--edge);transition:background-color .18s,box-shadow .18s;cursor:text}
+.field:has(:is(input,textarea):not(:placeholder-shown,[type=date])),.field.good{background:var(--fill);box-shadow:inset 0 0 0 1px var(--ink)}
 .field>.sc-ic:first-child{grid-row:1/3;width:22px;height:22px;margin-inline:20px -4px;color:var(--green-600);transition:color .18s}
-.field label{grid-column:2;align-self:end;padding:10px 20px 0;color:var(--ink-muted);font:500 14px/20px var(--sc-f-text);cursor:text}
-.field label .opt{font-weight:400}.field :is(input,textarea){grid-column:2;align-self:start;width:100%;min-height:36px;padding:2px 20px 10px;border:0;background:none;color:var(--ink);font:500 18px/26px var(--sc-f-text);text-align:start;outline:none}
+.field label{grid-column:2;align-self:end;padding:10px 20px 0;color:var(--ink-muted);font:400 13px/20px var(--sc-f-text);cursor:text}
+.field label .opt{font-weight:400}.field :is(input,textarea){grid-column:2;align-self:start;width:100%;min-height:36px;padding:2px 20px 10px;border:0;background:none;color:var(--ink);font:400 17px/26px var(--sc-f-text);text-align:start;outline:none}
 .field input::placeholder,.field textarea::placeholder{color:#5f736d;opacity:1;font-weight:400}
 .field textarea{display:block;min-height:112px;resize:none;field-sizing:content;max-height:320px}
 .field:has(textarea){align-items:start}.field:has(textarea)>.sc-ic:first-child{margin-top:22px}
@@ -55,8 +54,8 @@ html{scrollbar-color:#7f988f #e4ece8;accent-color:var(--riyadh)}
 /* a tick appears when an answer is good */
 .field-state{grid-column:3;grid-row:1/3;position:relative;width:26px;height:26px;margin-inline-end:18px;background:var(--riyadh);color:#fff;display:grid;place-items:center;scale:.6;opacity:0;transition:scale .3s var(--out),opacity .15s}.field:has(textarea) .field-state{margin-top:20px}
 .field-state .sc-ic{width:16px;height:16px}.field.good .field-state{scale:1;opacity:1}
-@media(hover:hover) and (pointer:fine){.field:hover{background:var(--fill-lit)}}
-.field:focus-within{background:var(--sheet);box-shadow:inset 0 0 0 2px var(--riyadh),inset 0 -7px 0 var(--accent)}.field:focus-within label,.field:focus-within>.sc-ic:first-child{color:var(--riyadh)}
+@media(hover:hover) and (pointer:fine){.field:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}}
+.field:focus-within{background:var(--sheet);box-shadow:inset 0 0 0 2px var(--ink),inset 0 -6px 0 var(--accent)}.field:focus-within label,.field:focus-within>.sc-ic:first-child{color:var(--riyadh)}
 .bad>.field{background:#fff2ee;box-shadow:inset 0 0 0 2px var(--danger-ink)}.bad>.field:focus-within{box-shadow:inset 0 0 0 2px var(--danger-ink),inset 0 -7px 0 #ffb4a0}.bad>.field :is(label,.sc-ic:first-child){color:var(--danger-ink)}
 .sc-field .sc-hint{padding-inline:4px;font:400 15px/22px var(--sc-f-text);color:var(--ink-muted)}
 .sc-field .sc-err{display:flex;gap:8px;align-items:center;padding-inline:4px;font:500 15px/22px var(--sc-f-text);color:var(--danger-ink)}
@@ -64,53 +63,53 @@ html{scrollbar-color:#7f988f #e4ece8;accent-color:var(--riyadh)}
 @media(prefers-reduced-motion:no-preference){.sc-err{animation:tell .25s var(--out)}@keyframes tell{from{opacity:0;translate:0 -6px}}.bad>.field{animation:nudge .32s var(--out)}@keyframes nudge{30%{translate:-5px}65%{translate:3px}}}
 /* the date picker of the browser, under our own icon */
 .field input[type=date]{min-width:0;appearance:none}.field input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.soon{display:flex;flex-wrap:wrap;gap:8px}.soon button{min-height:44px;padding:4px 16px;border:0;background:var(--fill);color:var(--ink);font:500 15px/22px var(--sc-f-text);cursor:pointer;transition:background-color .15s,color .15s,scale .16s var(--out)}.soon button:active{scale:.96}.soon button:hover{background:var(--green-200)}.soon button[aria-pressed=true]{background:var(--riyadh);color:#fff}
+.soon{display:flex;flex-wrap:wrap;gap:8px}.soon button{min-height:44px;padding:4px 16px;border:0;background:none;box-shadow:inset 0 0 0 1px var(--edge);color:var(--ink);font:400 15px/22px var(--sc-f-text);cursor:pointer;transition:background-color .15s,color .15s,box-shadow .15s,scale .16s var(--out)}.soon button:active{scale:.96}.soon button:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}.soon button[aria-pressed=true]{background:var(--riyadh);color:#fff;box-shadow:none}
 
 /* from and to, joined by the way between them */
-.way-pair{position:relative;display:grid;gap:3px}
-.way-pair .turn-way{position:absolute;z-index:3;inset-inline-end:20px;top:68px;translate:0 -50%;box-shadow:0 0 0 5px var(--sheet)}.way-pair .field-state{margin-inline-end:86px}
+.way-pair{position:relative;display:grid;gap:0}.way-pair>.sc-field+.sc-field .field{margin-block-start:-1px}.way-pair.flat>.sc-field+.sc-field .field{margin-block-start:0;margin-inline-start:-1px}
+.way-pair .turn-way{position:absolute;z-index:3;inset-inline-end:20px;top:66px;translate:0 -50%;width:44px;height:44px}.way-pair .field-state{margin-inline-end:82px}
 .way-pair.flat{display:grid;grid-template-columns:1fr 1fr}
 .way-pair.flat .turn-way{inset-inline-end:auto;inset-inline-start:50%;top:50%;translate:-50% -50%;rotate:90deg}[dir=rtl] .way-pair.flat .turn-way{translate:50% -50%}.way-pair.flat>.sc-field:first-child .field-state{margin-inline-end:38px}.way-pair.flat>.sc-field:nth-child(2) .field-state{margin-inline-end:18px}.way-pair.flat>.sc-field:nth-child(2) .field>.sc-ic:first-child{margin-inline-start:36px}
 /* the places that a field suggests */
-.places{position:absolute;z-index:8;inset-inline:0;top:calc(100% + 8px);display:grid;gap:2px;max-height:300px;overflow-y:auto;padding:8px;background:var(--sheet);color:var(--ink);box-shadow:0 0 0 1.5px var(--riyadh),0 22px 54px rgb(0 37 31/.24);transform-origin:50% 0}
+.places{position:absolute;z-index:8;inset-inline:0;top:calc(100% + 8px);display:grid;gap:2px;max-height:300px;overflow-y:auto;padding:8px;background:var(--sheet);color:var(--ink);box-shadow:0 0 0 1.5px var(--riyadh),0 18px 40px rgb(0 31 26/.22);transform-origin:50% 0}
 .places li{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 12px;font:500 17px/24px var(--sc-f-text);cursor:pointer}.places li .sc-ic{width:20px;height:20px;color:var(--green-600)}.places li small{margin-inline-start:auto;font:400 14px/20px var(--sc-f-text);color:var(--ink-muted)}.places li[aria-selected=true]{background:var(--green-100)}
 @media(prefers-reduced-motion:no-preference){.places{animation:pop .18s var(--out)}@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.98)}}}
 
 /* one out of a few: the choice slides to what you press */
-.pick-one{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);padding:5px;background:var(--fill)}
-.pick-one::before{content:"";position:absolute;inset-block:5px;inset-inline-start:5px;width:calc((100% - 10px)/var(--n));background:var(--riyadh);translate:calc(var(--at,0)*100%) 0;transition:translate .38s var(--drawer)}[dir=rtl] .pick-one::before{translate:calc(var(--at,0)*-100%) 0}
+.pick-one{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);background:var(--sheet);box-shadow:inset 0 0 0 1px var(--edge)}.pick-one label+label{box-shadow:inset 1px 0 0 var(--edge)}[dir=rtl] .pick-one label+label{box-shadow:inset -1px 0 0 var(--edge)}
+.pick-one::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:calc(100%/var(--n));background:var(--riyadh);translate:calc(var(--at,0)*100%) 0;transition:translate .38s var(--drawer)}[dir=rtl] .pick-one::before{translate:calc(var(--at,0)*-100%) 0}
 .pick-one:has(label:nth-child(2) :checked){--at:1}.pick-one:has(label:nth-child(3) :checked){--at:2}.pick-one:has(label:nth-child(4) :checked){--at:3}
-.pick-one label{position:relative;display:grid;justify-items:center;align-content:center;gap:4px;min-height:52px;padding:8px 6px;font:500 16px/22px var(--sc-f-text);text-align:center;cursor:pointer;transition:color .25s}.pick-one label:has(.sc-ic){min-height:78px}.pick-one label .sc-ic{width:24px;height:24px}
+.pick-one label{position:relative;display:grid;justify-items:center;align-content:center;gap:4px;min-height:52px;padding:8px 6px;font:400 16px/22px var(--sc-f-text);text-align:center;cursor:pointer;transition:color .25s}.pick-one label:has(.sc-ic){min-height:78px}.pick-one label .sc-ic{width:24px;height:24px}
 .pick-one label:has(:checked){color:#fff}.pick-one label:has(:focus-visible){outline:3px solid var(--focus);outline-offset:2px}.pick-one input,.pick-some input{position:absolute;opacity:0;width:100%;height:100%;inset:0;margin:0;cursor:pointer}
-@media(max-width:480px){.pick-one.of4{grid-template-columns:1fr 1fr}.pick-one.of4::before{width:calc((100% - 10px)/2);height:calc((100% - 10px)/2);inset-block:5px auto;translate:calc(var(--x,0)*100%) calc(var(--y,0)*100%)}[dir=rtl] .pick-one.of4::before{translate:calc(var(--x,0)*-100%) calc(var(--y,0)*100%)}.pick-one.of4:has(label:nth-child(2n) :checked){--x:1}.pick-one.of4:has(label:nth-child(n+3) :checked){--y:1}}
+@media(max-width:480px){.pick-one.of4{grid-template-columns:1fr 1fr}.pick-one.of4 label:nth-child(n+3){border-top:1px solid var(--edge)}.pick-one.of4::before{width:50%;height:50%;inset-block:0 auto;translate:calc(var(--x,0)*100%) calc(var(--y,0)*100%)}[dir=rtl] .pick-one.of4::before{translate:calc(var(--x,0)*-100%) calc(var(--y,0)*100%)}.pick-one.of4:has(label:nth-child(2n) :checked){--x:1}.pick-one.of4:has(label:nth-child(n+3) :checked){--y:1}}
 /* more than one: boxes to tick */
-.pick-some{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px}
-.pick-some label{position:relative;display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 18px;background:var(--fill);font:500 17px/24px var(--sc-f-text);cursor:pointer;box-shadow:inset 0 0 0 2px transparent;transition:background-color .18s,box-shadow .18s,scale .16s var(--out)}
-.pick-some label:active{scale:.98}.pick-some label:has(:checked){background:#d5ebe2;box-shadow:inset 0 0 0 2px var(--riyadh)}.pick-some label:has(:focus-visible){outline:3px solid var(--focus);outline-offset:2px}@media(hover:hover) and (pointer:fine){.pick-some label:not(:has(:checked)):hover{background:var(--fill-lit)}}
+.pick-some{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:1px;padding:1px;background:var(--edge)}
+.pick-some label{position:relative;display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 18px;background:var(--sheet);font:400 16px/24px var(--sc-f-text);cursor:pointer;transition:background-color .18s,color .18s}
+.pick-some label:has(:checked){background:var(--riyadh);color:#fff}.pick-some label:has(:checked)>.sc-ic{color:var(--mint)}.pick-some label:has(:focus-visible){outline:3px solid var(--focus);outline-offset:2px;z-index:1}@media(hover:hover) and (pointer:fine){.pick-some label:not(:has(:checked)):hover{background:var(--fill)}}
 .pick-some .sc-ic{width:24px;height:24px;color:var(--green-600)}
 .mark{flex:none;margin-inline-start:auto;width:26px;height:26px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--edge);transition:background-color .15s,box-shadow .15s}.mark svg{display:block;width:26px;height:26px}.mark path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:square;stroke-linejoin:miter;stroke-dasharray:18;stroke-dashoffset:18;transition:stroke-dashoffset .28s var(--out)}
-:checked~.mark{background:var(--riyadh);box-shadow:none}:checked~.mark path{stroke-dashoffset:0}
-.bad .pick-some label{box-shadow:inset 0 0 0 1.5px var(--danger-ink)}
+:checked~.mark{background:#fff;box-shadow:none}:checked~.mark path{stroke:var(--riyadh);stroke-dashoffset:0}
+.bad .pick-some{background:var(--danger-ink)}
 
 /* a slider with a grip, and steps for one more or one less */
-.slide{display:grid;gap:10px}.slide-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.slide label{font:var(--sc-strong)}.slide output{font:500 28px/1.2 var(--sc-f-display);font-variant-numeric:tabular-nums}
-.slide-row{display:flex;align-items:center;gap:12px}.slide .knob{width:44px;height:44px;background:var(--fill)}@media(hover:hover) and (pointer:fine){.slide .knob:hover{background:var(--riyadh);color:#fff}}
-.slide input{--track:linear-gradient(to right,var(--riyadh) var(--p,50%),#0000 0),repeating-linear-gradient(to right,#9fb1aa 0 1.5px,#0000 0 10%) 0 0/100% 100%,#d4dfda;flex:1;height:44px;margin:0;appearance:none;background:none;cursor:grab}[dir=rtl] .slide input{--track:linear-gradient(to left,var(--riyadh) var(--p,50%),#0000 0),repeating-linear-gradient(to left,#9fb1aa 0 1.5px,#0000 0 10%) 0 0/100% 100%,#d4dfda}.slide input:active{cursor:grabbing}
-.slide input::-webkit-slider-runnable-track{height:12px;background:var(--track)}.slide input::-moz-range-track{height:12px;background:var(--track)}
-.slide input::-webkit-slider-thumb{appearance:none;width:44px;height:36px;margin-top:-12px;border:0;background:repeating-linear-gradient(90deg,transparent 0 3px,var(--on-accent) 3px 5px) center/13px 14px no-repeat,var(--accent);box-shadow:inset 0 0 0 2px var(--on-accent);transition:scale .16s var(--out)}
-.slide input::-moz-range-thumb{width:44px;height:36px;border:0;background:repeating-linear-gradient(90deg,transparent 0 3px,var(--on-accent) 3px 5px) center/13px 14px no-repeat,var(--accent);box-shadow:inset 0 0 0 2px var(--on-accent)}
+.slide{display:grid;gap:10px}.slide-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.slide label{font:var(--sc-strong)}.slide output{font:400 28px/1.2 var(--sc-f-display);font-variant-numeric:tabular-nums}
+.slide-row{display:flex;align-items:center;gap:12px}.slide .knob{width:44px;height:44px}@media(hover:hover) and (pointer:fine){.slide .knob:hover{background:var(--riyadh);color:#fff}}
+.slide input{--track:linear-gradient(to right,var(--ink) var(--p,50%),#0000 0) 0 50%/100% 4px no-repeat,repeating-linear-gradient(to right,var(--edge) 0 1px,#0000 0 calc(10% - .1px)) 0 0/100% 100%;flex:1;height:44px;margin:0;appearance:none;background:none;cursor:grab}[dir=rtl] .slide input{--track:linear-gradient(to left,var(--ink) var(--p,50%),#0000 0) 0 50%/100% 4px no-repeat,repeating-linear-gradient(to left,var(--edge) 0 1px,#0000 0 calc(10% - .1px)) 0 0/100% 100%}.slide input:active{cursor:grabbing}
+.slide input::-webkit-slider-runnable-track{height:14px;background:var(--track)}.slide input::-moz-range-track{height:14px;background:var(--track)}
+.slide input::-webkit-slider-thumb{appearance:none;width:28px;height:36px;margin-top:-11px;border:0;background:linear-gradient(var(--on-accent) 0 0) center/2px 14px no-repeat,var(--accent);box-shadow:inset 0 0 0 1.5px var(--on-accent);transition:scale .16s var(--out)}
+.slide input::-moz-range-thumb{width:28px;height:36px;border:0;border-radius:0;background:linear-gradient(var(--on-accent) 0 0) center/2px 14px no-repeat,var(--accent);box-shadow:inset 0 0 0 1.5px var(--on-accent)}
 .slide input:active::-webkit-slider-thumb{scale:1.1}.slide input:focus-visible{outline:3px solid var(--focus);outline-offset:0}
 
 /* on or off */
-.switch{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;font:var(--sc-strong);cursor:pointer}.switch input{appearance:none;flex:none;order:2;width:62px;height:36px;margin:0;background:#9fb3ab;cursor:pointer;transition:background-color .2s}
-.switch input::before{content:"";display:block;width:28px;height:28px;margin:4px;background:#fff;transition:translate .28s var(--drawer),background-color .2s}.switch input:checked{background:var(--riyadh)}.switch input:checked::before{translate:26px 0;background:var(--accent)}[dir=rtl] .switch input:checked::before{translate:-26px 0}
+.switch{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;font:var(--sc-strong);cursor:pointer}.switch input{appearance:none;flex:none;order:2;width:62px;height:36px;margin:0;background:none;box-shadow:inset 0 0 0 1.5px var(--ink);cursor:pointer;transition:background-color .2s}
+.switch input::before{content:"";display:block;width:24px;height:24px;margin:6px;background:var(--ink);transition:translate .28s var(--drawer),background-color .2s}.switch input:checked{background:var(--riyadh);box-shadow:none}.switch input:checked::before{translate:26px 0;background:var(--accent)}[dir=rtl] .switch input:checked::before{translate:-26px 0}
 
 /* a question that opens */
-.ask-list{display:grid;gap:4px}.ask-list details{background:var(--sheet);transition:background-color .25s}.ask-list details[open]{background:var(--green-100)}
-.ask-list summary{display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:76px;padding:16px 28px;font:var(--h3);cursor:pointer;list-style:none}.ask-list summary::-webkit-details-marker{display:none}
-.plus{position:relative;flex:none;width:40px;height:40px;background:var(--green-100);transition:background-color .25s,rotate .35s var(--out)}.plus::before,.plus::after{content:"";position:absolute;inset:0;margin:auto;width:14px;height:2.5px;background:var(--riyadh);transition:rotate .35s var(--out),background-color .25s}.plus::after{rotate:90deg}details[open]>summary .plus{background:var(--riyadh);rotate:180deg}details[open]>summary .plus::before,details[open]>summary .plus::after{background:#fff;rotate:0deg}
-@media(hover:hover) and (pointer:fine){.ask-list summary:hover .plus{background:var(--green-200)}.ask-list details[open] summary:hover .plus{background:var(--green-700)}}
-.ask-list details p{max-width:42em;padding:0 28px 28px;font:var(--text)}
+.ask-list{display:grid;border-top:1px solid var(--ink)}.ask-list details{border-bottom:1px solid var(--rule)}
+.ask-list summary{display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:80px;padding:16px 0;font:var(--h3);cursor:pointer;list-style:none}.ask-list summary::-webkit-details-marker{display:none}
+.plus{position:relative;flex:none;width:40px;height:40px;box-shadow:inset 0 0 0 1.5px var(--riyadh);transition:background-color .25s,rotate .35s var(--out)}.plus::before,.plus::after{content:"";position:absolute;inset:0;margin:auto;width:14px;height:2px;background:var(--riyadh);transition:rotate .35s var(--out),background-color .25s}.plus::after{rotate:90deg}details[open]>summary .plus{background:var(--riyadh);rotate:180deg}details[open]>summary .plus::before,details[open]>summary .plus::after{background:#fff;rotate:0deg}
+@media(hover:hover) and (pointer:fine){.ask-list summary:hover .plus{background:var(--riyadh)}.ask-list summary:hover .plus::before,.ask-list summary:hover .plus::after{background:#fff}}
+.ask-list details p{max-width:42em;padding:0 60px 32px 0;font:var(--text)}[dir=rtl] .ask-list details p{padding:0 0 32px 60px}
 @supports(interpolate-size:allow-keywords){@media(prefers-reduced-motion:no-preference){:root{interpolate-size:allow-keywords}.ask-list details::details-content{height:0;overflow:clip;opacity:0;transition:height .28s var(--out),opacity .2s,content-visibility .28s allow-discrete}.ask-list details[open]::details-content{height:auto;opacity:1}}}
 @media(prefers-reduced-motion:reduce){.btn,.btn *,.knob,.pick-one::before,.mark path,.switch input::before,.plus,.plus::before,.plus::after{transition-duration:.01s!important}}
 @media(forced-colors:active){.btn-load,.field,.pick-some label,.pick-one,.knob{border:1px solid}.pick-one label:has(:checked),.pick-some label:has(:checked){outline:2px solid Highlight}}

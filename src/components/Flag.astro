@@ -1,0 +1,7 @@
+---
+/** One signal flag. It stands beside the name of its step, or beside the words of its message, so it needs no text of its own unless `label` is given. */
+import { SHAPES, type Letter } from "../lib/flags";
+interface Props { of: Letter; label?: string; class?: string }
+const { of, label, class: more } = Astro.props;
+---
+<svg class:list={["flag", more]} data-flag={of} viewBox="0 0 48 48" shape-rendering={of === "M" || of === "A" || of === "O" ? undefined : "crispEdges"} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : "true"} set:html={SHAPES[of]} />

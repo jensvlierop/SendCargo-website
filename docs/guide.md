@@ -49,16 +49,40 @@ The pages for customers, services, members and partners are built from blocks:
 
 ## Look
 
-- The website goes further than the platform. It uses the same colours, type and controls, and adds pictures over the whole width, very large titles and calm greys and greens around them. `design-system.css` and `fonts` are copies: replace them as a whole, and put changes for the website in `controls.css` and `site.css`.
-- A page is a stowed ship: large blocks fill the whole width and stand close together, with only a thin seam between them. Titles are large, close together and not bold.
-- Every corner is sharp. Only a radio button, a loading ring and a dot on a map are round.
-- A block that stands on its own, such as a picture, a form or a button, may have one corner cut off, always the lower one at the end of the line. The size is `--cut-l`, and `--cut-s` for a button. One cut for each thing, and none on a block that fills the width.
-- Yellow (`--accent`) is what moves the load: the container, the truck, the steps of a form, what you have chosen, and the one button that matters most. Use it for one or two things in a view. On white, yellow is a surface with dark words on it, never a word or a thin line.
-- Yellow is not the colour of a place. Each place has a colour of its own in the design system, such as Rotterdam, Casablanca and Hamburg. A colour of a place doesn’t say that SendCargo has an office there, so don’t suggest that.
-- The photos bring the other colours. Keep what stands around them quiet: white, grey-green and dark green. The only pattern is the thin grid (`--net`) on dark blocks that show a model or the platform.
+One rule holds for everything: **what is still a plan is an outline, and what works is solid.** An empty field is a line and a filled one a block. The way ahead is dotted, the way that is done is a yellow line. The arrow of a button is an outline until you point at it. This look is for promotion: the website, presentations and posts. The platform keeps its own, calmer look.
+
+- `design-system.css` and `fonts` are copies: replace them as a whole. Put changes for the website in `controls.css` (what somebody can press or fill in), `site.css` (blocks and pages) and `plan.css` (blueprints, map, codes and flags).
+- White, near-black green (`--paper`) and thin lines. No pale washes, no haze over a photo, no gradients behind a text. A title never lies on a photo: it stands on white or on dark, and the photo is sharp beside it or below it.
+- Every corner is sharp and whole. No cut corners, no round ones. Only a radio button and a loading ring are round.
+- Readex Pro for all text, in English and Arabic. Large titles are thin (400), close together and not bold. Running text is 350, small titles 500.
+- Blocks that belong together share one line of one pixel: `gap:1px`, with the color of the line as the background. No shadows.
+- Yellow (`--accent`) is the load: the container, the way that is done, what you have chosen, and the one button that matters most. Use it for one or two things in a view. On white, yellow is a surface with dark words on it, never a word or a thin line. It is not the color of a place.
 - Movement shows something: the journey, a route, a load, what a button does. A text that is not read yet is never hidden to make it appear. Everything stands still for somebody who asked their computer for less motion.
-- Use start and end in the styles, never left and right. Only the map and the journey keep their direction. Some photos behind a title are mirrored in Arabic, so that the title stays on the calm side.
+- Use start and end in the styles, never left and right. Only maps and the journey keep their direction. Some photos are mirrored in Arabic.
 - Look at each change at 1440 and 390 pixels, in both languages: `node scripts/look.mjs`.
+
+## Blueprints, maps, codes and flags
+
+| Part | Use it for | How |
+|---|---|---|
+| Blueprint | The real thing that a page is about, with one yellow load. One in the opening of a page, on dark (`--net`, `--paper`) | `<Drawing name="ship" lang={lang} />`. The names: truck, ship, plane, container, hall, racks, gate, factory, frame, pallet, port. They are real sizes. The shapes are in `src/lib/draw/solids.ts`. On a topic page, `drawing` takes the place of `img` in steps and split. After a change, run `node scripts/draw.mjs`, which leaves out every line that you could not see |
+| Network plan | A route. Coast lines without borders, square stops, dotted for what can come, yellow for what is done | `Explorer.astro`, and the opening of the home page (`Hero.astro`, `src/lib/scenes/network.ts`), which puts the blueprints on the map |
+| A piece of the network plan | Any page: the way back, suppliers that meet, trade in two directions | `NetPlan.astro`, or the block `{ is: "net" }` on a topic page. `ways` go from place to place, dotted, or yellow with `done`. `wide` makes a line thicker |
+| Code of a place | A small mark beside the name, never without it: RTM Rotterdam | `codes` in `src/content/common.ts`: the last three letters of the official UN/LOCODE. A new place gets its code from that list |
+| Signal flag | One of the six steps of a shipment | `<Flag of="Q" />`, with its meaning in words beside it, from `src/content/flags.ts`. The third value of a step on a topic page adds it |
+
+**The flags have a fixed meaning.** They are the flags of the International Code of Signals, in our colors. A flag that stands alone always means its own message and its own step:
+
+| Flag | Step | It says |
+|---|---|---|
+| K | Booking, and every form | I wish to communicate with you |
+| P | Preparation | Everybody on board, we are about to leave |
+| H | Main transport | I have a pilot on board |
+| Q | Customs | I ask permission to enter |
+| M | Delivery | My ship has stopped |
+| C | Completion, and a form that is sent | Yes |
+
+Always square, always with the step or the message in words beside it, small, and never as decoration. No other flag stands alone. Nine flags together in a square (`Sign.astro`) spell SENDCARGO: a signature, once, at the end of a page.
 
 ## Controls
 
@@ -66,10 +90,10 @@ Use the controls that exist, so that the same thing looks and works the same on 
 
 | Control | Use it for | How it works |
 |---|---|---|
-| `Button.astro` | An action or the next page | A load with a cab: the words and the arrow are two parts. When you point at it, the load fills with dark green and the arrow pulls. It turns into a wheel while something is sent. One yellow button for each view, the others are green, white or a line |
+| `Button.astro` | An action or the next page | The part with the words is solid, the part with the arrow is an outline that becomes solid when you point at it. It turns into a wheel while something is sent. One yellow button for each view, the others are green, white or a line |
 | A field, in `Form.astro` | Something to write | The question stands large in the empty field and moves up when you start. It gets a tick when the answer is good, and says below it what is wrong. An icon goes with each question, in `ICONS` in `src/content/form.ts` |
 | `Way.astro` | From and to | Two fields that belong together, with a button that swaps them and a list of places. Other places can be written too |
-| `Choice.astro` | One of a few, or several | One of a few is a bar with a part that slides. Several are tiles to tick |
+| `Choice.astro` | One of a few, or several | One of a few is a bar with a part that slides. Several are cells to tick, which turn solid |
 | Slider and switch, in `Load.astro` | A number that needs no precision, on or off | The slider has a minus and a plus, because sliding is hard on a phone |
 | Steps of a form | Two or three steps | A road on which a truck drives along |
 
@@ -80,12 +104,13 @@ Use the controls that exist, so that the same thing looks and works the same on 
 | Attribute | What moves |
 |---|---|
 | `data-slow` | A picture moves slower than its frame. `first` is for the picture at the top of a page |
-| `data-grow` | A block opens to its full width |
 | `data-words` | A sentence lights up word by word. It can be read before that too |
 | `data-line` | The line beside a list of steps fills |
 | `data-bars` | The bars of a figure grow once |
 
-The picture at the top of the home page opens like the slats of a shutter. That is a style, without a script, and happens once.
+In the opening of a page the blueprint is laid down from one side while a thin line passes over it. That is a style, without a script, and happens once.
+
+After a change of the map on the home page, run `node scripts/hero.mjs` to renew the pictures that stand in for it.
 
 The 3D container (`src/lib/box3d.ts`) and the movement load after the page itself, and the 3D only when somebody comes near it. A computer without a graphics card gets the picture, because 3D would make the page slow. Add `#3d` to the address to see it there too. After a change of the container or of `src/lib/kit3d.ts`, run `node scripts/box.mjs` to renew the picture that replaces it. It uses `#box`, which leaves out the floor.
 
@@ -93,7 +118,7 @@ The 3D container (`src/lib/box3d.ts`) and the movement load after the page itsel
 
 Rules for 3D on a page:
 
-- At most one 3D part on a page, and only when it explains something that a photo can’t. The pages with the load planner or the route map have their part already.
+- At most one 3D part on a page, and only when it explains something that a photo can’t. The pages with the load planner have their part already. Only the home page has two: the map at the top and the container.
 - It looks real: real sizes, worn paint, wood, steel and shadows. Thin lines are the plan, and steel and wood are the real thing. No loose decoration.
 - The photo stays in the page. It shows until the 3D runs, and for somebody without 3D or with less motion. So the text must make sense without the 3D.
 

@@ -1,0 +1,14 @@
+---
+/** A blueprint of a real thing: true sizes, seen from one corner, without the lines that you could not see. What is yellow is the load.
+    The drawings come from `node scripts/draw.mjs`. `sizes` shows the measures in metres. */
+import all from "../content/drawings.json";
+import type { Lang } from "../lib/lang";
+export type DrawingName = keyof typeof all;
+interface Props { name: DrawingName; lang: Lang; sizes?: boolean; class?: string }
+interface One { size: number[]; fill: string; cover: string; line: string; thin: string; hotLine: string; hotThin: string; marks: { d: string; x: number; y: number; turn: number; m: number; side: number }[] }
+const { name, lang, sizes = true, class: more } = Astro.props, d = all[name] as One, unit = lang === "ar" ? "م" : "m";
+---
+<svg class:list={["drawing", more]} viewBox={`0 0 ${d.size.join(" ")}`} aria-hidden="true">
+  <path class="d-load" d={d.fill} />{d.cover && <path class="d-cover" d={d.cover} />}<path class="d-thin" d={d.thin} /><path class="d-line" d={d.line} />{d.hotThin && <path class="d-ink thin" d={d.hotThin} />}<path class="d-ink" d={d.hotLine} />
+  {sizes && d.marks.map(m => <g class="d-size"><path d={m.d} /><text text-anchor="middle" transform={`translate(${m.x} ${m.y}) rotate(${m.turn > 180 ? m.turn - 360 : m.turn})`} y={m.side > 0 ? 34 : -14}>{`${m.m.toFixed(2)} ${unit}`}</text></g>)}
+</svg>
