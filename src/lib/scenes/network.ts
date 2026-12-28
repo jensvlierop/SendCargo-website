@@ -20,7 +20,7 @@ export interface Net { still(share: number): void; stop(): void }
 interface View { round: number; above: number; x: [number, number]; y: [number, number] }
 const VIEWS: Record<"ltr" | "rtl" | "tall" | "tallRtl", View> = {
   ltr: { round: 15, above: 44, x: [0.42, 0.95], y: [0.2, 0.86] }, rtl: { round: 66, above: 44, x: [0.06, 0.56], y: [0.18, 0.8] },
-  tall: { round: 18, above: 52, x: [0.04, 0.93], y: [0.13, 0.41] }, tallRtl: { round: 62, above: 52, x: [0.06, 0.95], y: [0.12, 0.41] },
+  tall: { round: 18, above: 52, x: [0.05, 0.9], y: [0.13, 0.38] }, tallRtl: { round: 62, above: 52, x: [0.07, 0.94], y: [0.13, 0.38] },
 };
 
 export function network(root: HTMLElement, canvas: HTMLCanvasElement, rtl: boolean): Net | null {
@@ -84,7 +84,7 @@ export function network(root: HTMLElement, canvas: HTMLCanvasElement, rtl: boole
       stay(view.round, view.above, see.far, see.x, see.z); camera.updateMatrixWorld(); const spots = edges.map(p => p.clone().project(camera)), xs = spots.map(p => p.x), ys = spots.map(p => p.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
       const right = ((x0 + x1) / 2 - cx) * see.far * half * camera.aspect, up = (((y0 + y1) / 2 - cy) * see.far * half) / Math.sin(MathUtils.degToRad(view.above)); see.x += Math.cos(a) * right - Math.sin(a) * up; see.z += -Math.sin(a) * right - Math.cos(a) * up; see.far *= 1 + (Math.max((x1 - x0) / 2 / w, (y1 - y0) / 2 / h) - 1) * 0.8;
     }
-    (scene.fog as Fog).near = see.far * 1.05; (scene.fog as Fog).far = see.far * 2.1;
+    camera.near = see.far / 20; camera.far = see.far * 3; camera.updateProjectionMatrix(); (scene.fog as Fog).near = see.far * 1.05; (scene.fog as Fog).far = see.far * 2.1;
   }
   const aim = () => stay(view.round * (1 - rise) + qx * 3, MathUtils.lerp(view.above, 84, rise) + qy * 2, see.far * (1 + rise * 0.1), see.x, see.z);
   function draw() { pose(); aim(); gl.render(scene, camera); for (const e of tags) { const [x, y] = at[e.dataset.at!]; spot.set(...put(x, y)).project(camera); e.style.translate = `${((spot.x + 1) / 2) * size.x}px ${((1 - spot.y) / 2) * size.y}px`; } }

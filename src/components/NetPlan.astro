@@ -18,7 +18,7 @@ const shore = (coast as number[][]).filter(near).map(r => `M${r[0]} ${r[1]}L${r.
 const net = Array.from({ length: 12 }, (_, i) => `M${first(x0) + i * step} ${y0}v${h}`).join("") + Array.from({ length: Math.ceil(12 / shape) }, (_, i) => `M${x0} ${first(y0) + i * step}h${w}`).join("");
 const lit = new Set(ways.filter(x => x.done).flatMap(x => [x.from, x.to]));
 ---
-<div class:list={["net-plan", more]} dir="ltr" style={`aspect-ratio:${shape}`} role="img" aria-label={alt}>
+<div class:list={["net-plan", more]} dir="ltr" role="img" aria-label={alt}><div class="np-in" style={`aspect-ratio:${shape}`}>
   <svg viewBox={`${x0} ${y0} ${w} ${h}`} aria-hidden="true"><path class="np-net" d={net} /><path class="np-coast" d={shore} />{ways.map(x => <path class:list={["np-way", { done: x.done }]} d={line(x)} style={`stroke-width:${(x.done ? 3.4 : 1.7) * k * (x.wide ?? 1)};${x.done ? "" : `stroke-dasharray:${5 * k} ${5.5 * k};`}`} transform={x.aside ? `translate(${x.aside * k} ${-x.aside * k})` : undefined} />)}</svg>
-  {stops.map(s => <span class:list={["np-stop", side[s], { done: lit.has(s) }]} style={`left:${((at[s][0] - x0) / w) * 100}%;top:${((at[s][1] - y0) / h) * 100}%`} aria-hidden="true"><b><i>{codes[s]}</i><span lang={lang}>{places[lang][s]}</span></b></span>)}
-</div>
+  {stops.map(s => <span class:list={["np-stop", `to-${side[s]}`, { done: lit.has(s) }]} style={`left:${((at[s][0] - x0) / w) * 100}%;top:${((at[s][1] - y0) / h) * 100}%`} aria-hidden="true"><b><i>{codes[s]}</i><span lang={lang}>{places[lang][s]}</span></b></span>)}
+</div></div>
