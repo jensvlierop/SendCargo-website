@@ -1,8 +1,8 @@
 ---
 /** Steps in their order, beside a picture that stays. The line between the numbers fills while you read. */
 import type { PhotoName } from "../lib/images";
-import Photo from "./Photo.astro";
-interface Props { h: string; p?: string; list: readonly (readonly [string, string])[]; img: PhotoName; turn?: boolean }
-const { h, p, list, img, turn } = Astro.props;
+import Photo from "./Photo.astro"; import Scene from "./Scene.astro";
+interface Props { h: string; p?: string; list: readonly (readonly [string, string])[]; img: PhotoName; turn?: boolean; scene?: "storage" | "building" }
+const { h, p, list, img, turn, scene } = Astro.props;
 ---
-<section class:list={["walk", "panel", { turn }]}><div class="walk-pic"><div class="pic" data-slow><Photo name={img} sizes="(max-width: 999px) 100vw, 46vw" /></div></div><div class="walk-text"><h2>{h}</h2>{p && <p>{p}</p>}<ol class="down" data-line>{list.map(([a, b]) => <li><h3>{a}</h3><p>{b}</p></li>)}</ol></div></section>
+<section class:list={["walk", "panel", { turn }]} data-story={scene}><div class="walk-pic"><div class="pic" data-slow><Photo name={img} sizes="(max-width: 999px) 100vw, 46vw" /></div>{scene && <Scene name={scene} />}</div><div class="walk-text"><h2>{h}</h2>{p && <p>{p}</p>}<ol class="down" data-line>{list.map(([a, b]) => <li><h3>{a}</h3><p>{b}</p></li>)}</ol></div></section>

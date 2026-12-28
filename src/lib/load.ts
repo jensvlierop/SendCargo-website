@@ -37,3 +37,8 @@ export function draw(box: Box, load: Load): string {
   many.forEach((p, i) => { for (let k = 0; k < p.n; k++) { const z = k * h; out += `<g class="pallet" style="--i:${i}">${block(p.x + 0.02, p.y + 0.02, z, p.l - 0.05, p.w - 0.05, 0.13, "wood")}${block(p.x + 0.03, p.y + 0.03, z + 0.13, p.l - 0.07, p.w - 0.07, Math.max(0.1, h - 0.16), "goods")}</g>`; } });
   return out;
 }
+
+/** What an airline charges for: the weight on the scale, or 167 kilos for each cubic metre when that is more. Metres and kilos. */
+export const charged = (l: number, h: number, w: number, weight: number) => Math.round(Math.max(weight, l * h * w * 167));
+/** The same twelve boxes, packed in two ways, for the page about air freight. */
+export const PACKS = { loose: { l: 1.2, h: 1, w: 0.8, weight: 90 }, tight: { l: 1.2, h: 0.6, w: 0.8, weight: 90 } } as const;
