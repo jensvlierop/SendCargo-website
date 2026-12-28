@@ -1,17 +1,20 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Points from "../../components/Points.astro"; import Intro from "../../components/Intro.astro"; import Next from "../../components/Next.astro";
+import Hands from "../../components/Hands.astro"; import Points from "../../components/Points.astro"; import Intro from "../../components/Intro.astro"; import Next from "../../components/Next.astro";
 import End from "../../components/End.astro";
 import { about } from "../../content/about";
 import { makers } from "../../lib/images";
 import { langPaths, type Lang } from "../../lib/lang";
+import "../../styles/company.css";
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang }, t = about[lang];
 ---
 <Base lang={lang} page="about" title={t.title} description={t.lead}>
   <Intro lang={lang} drawing="port" h1={t.h1} lead={t.lead} img="sea" at="45%" />
-  <section class="band say"><div class="wrap"><h2>{t.why.h}</h2>{t.why.p.map((x, i) => i ? <p class="after">{x}</p> : <p class="large" data-words>{x}</p>)}</div></section>
-  <Points h={t.values.h} list={t.values.list as [string, string][]} dark />
+  <section class="band say"><div class="wrap"><h2>{t.why.h}</h2><p class="large" data-words>{t.why.p[0]}</p></div></section>
+  <Hands lang={lang} />
+  <section class="band say then"><div class="wrap"><p class="large">{t.why.p[1]}</p></div></section>
+  <Points h={t.values.h} list={t.values.list as [string, string][]} />
   <div class="wrap"><Next lang={lang} pages={["platform", "network", "partners"]} /></div>
   <End lang={lang} />
   <aside class="sources" id="photos"><div class="wrap"><h2>{t.photos.h}</h2><p>{t.photos.p} <bdi>{makers.join(", ")}</bdi>.</p><p dir="ltr">Contains modified Copernicus Sentinel data 2026. Map: Natural Earth.</p></div></aside>

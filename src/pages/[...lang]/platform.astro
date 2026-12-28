@@ -2,19 +2,20 @@
 import Base from "../../layouts/Base.astro";
 import Points from "../../components/Points.astro";
 import End from "../../components/End.astro";
-import Plan from "../../components/Plan.astro"; import Tour from "../../components/Tour.astro";
+import Drawing from "../../components/Drawing.astro"; import PlanFor from "../../components/PlanFor.astro"; import Tour from "../../components/Tour.astro";
 import { home } from "../../content/home";
 import Shot from "../../components/Shot.astro";
 import { platform } from "../../content/platform";
 import { langPaths, type Lang } from "../../lib/lang";
+import "../../styles/company.css";
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang }, t = platform[lang];
 ---
 <Base lang={lang} page="platform" title={t.title} description={t.lead}>
-  <section class="intro app panel first"><div class="wrap app-in"><div class="intro-in"><h1>{t.h1}</h1><p>{t.lead}</p></div><Shot lang={lang} name="shipment" alt={home[lang].platform.alt} eager sizes="(max-width: 999px) 94vw, 900px" /></div></section>
+  <section class="intro app panel first"><div class="wrap app-in"><div class="intro-in"><div class="app-text"><h1>{t.h1}</h1><p>{t.lead}</p></div><div class="print"><Drawing name="container" lang={lang} /></div></div><Shot lang={lang} name="shipment" alt={home[lang].platform.alt} eager sizes="(max-width: 699px) 740px, (max-width: 1439px) 94vw, 1320px" /></div></section>
   <section class="band"><div class="wrap"><Tour lang={lang} /></div></section>
-  <section class="band panel sheet"><div class="wrap"><div class="duo"><h2>{home[lang].plan.h}</h2><p>{home[lang].plan.p}</p></div><Plan lang={lang} /></div></section>
-  <section class="band"><div class="wrap phone-split"><div><h2>{t.phone.h}</h2><p>{t.phone.p}</p></div><Shot lang={lang} inside="ar" name="phone" alt={t.phone.alt} phone /></div></section>
+  <section class="band panel sheet"><div class="wrap"><div class="duo"><h2>{home[lang].plan.h}</h2><p>{home[lang].plan.p}</p></div><PlanFor lang={lang} /></div></section>
+  <section class="pair screen hand-held"><div class="pair-text"><h2>{t.phone.h}</h2><p>{t.phone.p}</p></div><div class="pair-pic"><Shot lang={lang} inside="ar" name="phone" alt={t.phone.alt} phone /></div></section>
   <Points h={t.factsH} list={t.facts as [string, string][]} dark />
   <Points h={t.trust.h} list={t.trust.list as [string, string][]} tiles />
   <End lang={lang} />

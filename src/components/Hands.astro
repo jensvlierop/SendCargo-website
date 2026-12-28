@@ -1,0 +1,8 @@
+---
+/** One shipment and the five companies that have it in their hands. The yellow line below them is the plan that they share. */
+import { about } from "../content/about";
+import type { Lang } from "../lib/lang";
+import Drawing, { type DrawingName } from "./Drawing.astro";
+const { lang } = Astro.props as { lang: Lang }, t = about[lang].hands, OF: DrawingName[] = ["truck", "hall", "ship", "gate", "truck"];
+---
+<section class="hands panel"><div class="wrap"><ol aria-label={t.label}>{t.list.map((x, i) => <li><Drawing name={OF[i]} lang={lang} sizes={false} /><strong>{x}</strong></li>)}</ol><p>{t.plan}</p></div></section>

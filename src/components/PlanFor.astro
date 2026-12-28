@@ -1,0 +1,12 @@
+---
+/** The plan of six steps, seen by everybody or by one company: its own work stays solid and the rest becomes an outline. Works without a script. */
+import { PARTIES, plan } from "../content/plan";
+import { platform } from "../content/platform";
+import type { Lang } from "../lib/lang";
+import Plan from "./Plan.astro";
+const { lang } = Astro.props as { lang: Lang }, t = platform[lang].work;
+---
+<div class="plan-for">
+  <fieldset><legend>{t.ask}</legend><div class="who-row">{(["all", ...PARTIES] as const).map(p => <label><input type="radio" name="work" value={p} checked={p === "all"} />{p === "all" ? t.all : plan[lang].parties[p]}</label>)}</div></fieldset>
+  <Plan lang={lang} />
+</div>

@@ -1,16 +1,17 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Button from "../../components/Button.astro"; import Ask from "../../components/Ask.astro"; import Choose from "../../components/Choose.astro"; import Intro from "../../components/Intro.astro"; import LoadPlanner from "../../components/Load.astro"; import Next from "../../components/Next.astro"; import Shot from "../../components/Shot.astro"; import Sectors from "../../components/Sectors.astro";
+import Button from "../../components/Button.astro"; import Ask from "../../components/Ask.astro"; import Choose from "../../components/Choose.astro"; import Intro from "../../components/Intro.astro"; import LoadPlanner from "../../components/Load.astro"; import Services from "../../components/Services.astro"; import Shot from "../../components/Shot.astro"; import Sectors from "../../components/Sectors.astro";
 import { common } from "../../content/common";
 import { ship } from "../../content/ship";
-import { CUSTOMERS, langPaths, SERVICES, type Lang } from "../../lib/lang";
+import { CUSTOMERS, langPaths, type Lang } from "../../lib/lang";
+import "../../styles/company.css";
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang }, t = ship[lang];
 ---
 <Base lang={lang} page="ship" title={t.title} description={t.lead} light>
   <Intro lang={lang} drawing="container" h1={t.h1} lead={t.lead} img="gate" at="60%" shape="above"><Button href="#form">{common[lang].quote}</Button></Intro>
   <section class="band who"><div class="wrap"><div class="duo"><h2>{t.who.h}</h2><p>{t.who.p}</p></div><Choose lang={lang} pages={CUSTOMERS} /></div></section>
-  <section class="band"><div class="wrap"><div class="duo"><h2>{t.servicesH}</h2><p>{t.servicesP}</p></div><Next lang={lang} pages={SERVICES} title={t.servicesH} wide /></div></section>
+  <section class="band panel print-sheet"><div class="wrap"><div class="duo"><h2>{t.servicesH}</h2><p>{t.servicesP}</p></div><Services lang={lang} /></div></section>
   <section class="pair screen"><div class="pair-text"><h2>{t.price.h}</h2><p>{t.price.p}</p></div><div class="pair-pic"><Shot lang={lang} name="price" alt={t.price.alt} /></div></section>
   <LoadPlanner lang={lang} />
   <section class="band"><div class="wrap"><div class="duo"><h2>{t.sectors.h}</h2></div><Sectors lang={lang} /></div></section>

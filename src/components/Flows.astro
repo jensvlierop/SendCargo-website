@@ -1,0 +1,9 @@
+---
+/** The trade in both directions as two lanes, as thick as their value. Europe stays on the left and the Kingdom on the right, as on a map. */
+import { FLOWS, saudi } from "../content/saudi";
+import { dirOf, type Lang } from "../lib/lang";
+const { lang } = Astro.props as { lang: Lang }, t = saudi[lang].trade, dir = dirOf(lang);
+---
+<div class="flows" dir="ltr"><span class="flows-end" dir={dir}>{t.eu}</span>
+  <ul>{([["out", t.out, t.outText], ["back", t.back, t.backText]] as const).map(([k, a, b]) => <li class={k} style={`--v:${FLOWS[k]}`}><span class="lane" aria-hidden="true"></span><p dir={dir}><strong>{a}</strong><span>{b}</span></p></li>)}</ul>
+<span class="flows-end" dir={dir}>{t.sa}</span></div>
