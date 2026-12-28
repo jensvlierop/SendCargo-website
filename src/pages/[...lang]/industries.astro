@@ -1,19 +1,19 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Intro from "../../components/Intro.astro"; import Photo from "../../components/Photo.astro"; import Sectors from "../../components/Sectors.astro";
+import Button from "../../components/Button.astro"; import Intro from "../../components/Intro.astro"; import Photo from "../../components/Photo.astro"; import Sectors from "../../components/Sectors.astro";
 import { industries, SECTOR_PHOTOS, SECTORS } from "../../content/industries";
 import { href, langPaths, type Lang } from "../../lib/lang";
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang }, t = industries[lang];
 ---
-<Base lang={lang} page="industries" title={t.title} description={t.lead}>
-  <Intro h1={t.h1} lead={t.lead} img="factory" />
-  <section class="band sand tight"><div class="wrap"><Sectors lang={lang} /></div></section>
+<Base lang={lang} page="industries" title={t.title} description={t.lead} light>
+  <Intro h1={t.h1} lead={t.lead} img="factory" shape="above" />
+  <section class="band"><div class="wrap"><Sectors lang={lang} /></div></section>
   {SECTORS.map((s, i) => { const x = t.list[s]; return (
-    <section class:list={["band", "sector", { turn: i % 2 }]} id={s}><div class="wrap sector-in">
-      <div class="sector-pic"><Photo name={SECTOR_PHOTOS[s]} sizes="(max-width: 899px) 94vw, 700px" /><ul>{x.goods.map(g => <li>{g}</li>)}</ul></div>
-      <div class="sector-text"><h2>{x.h}</h2><p>{x.p}</p><h3>{t.careH}</h3><dl>{x.care.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl><h3>{t.howH}</h3><p>{x.how}</p><a class="sc-btn" href={`${href(lang, "ship")}?goods=${encodeURIComponent(x.ask)}#form`}>{t.button}</a></div>
-    </div></section>
+    <section class:list={["sector", { turn: i % 2 }]} id={s}>
+      <div class="sector-pic"><div class="pic" data-slow><Photo name={SECTOR_PHOTOS[s]} sizes="(max-width: 899px) 100vw, 50vw" /></div><ul>{x.goods.map(g => <li>{g}</li>)}</ul></div>
+      <div class="sector-text"><h2>{x.h}</h2><p>{x.p}</p><h3>{t.careH}</h3><dl>{x.care.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl><h3>{t.howH}</h3><p>{x.how}</p><Button kind="dark" href={`${href(lang, "ship")}?goods=${encodeURIComponent(x.ask)}#form`}>{t.button}</Button></div>
+    </section>
   ); })}
-  <section class="end plain"><div class="wrap"><h2>{t.other.h}</h2><p>{t.other.p}</p><a class="sc-btn hot" href={href(lang, "ship", "#form")}>{t.other.button}</a></div></section>
+  <section class="end plain panel"><div class="wrap"><h2>{t.other.h}</h2><p>{t.other.p}</p><Button href={href(lang, "ship", "#form")}>{t.other.button}</Button></div></section>
 </Base>

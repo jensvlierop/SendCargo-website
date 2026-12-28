@@ -1,18 +1,18 @@
 ---
-/** A row of containers, one for each kind of visitor. The one you point at opens and shows its picture. */
+/** A row of doors, one for each kind of visitor. The one you point at opens wide. */
 import { topics } from "../content/topics";
 import { href, type Lang, type Topic } from "../lib/lang";
 import Photo from "./Photo.astro";
-interface Props { lang: Lang; pages: readonly Topic[]; go: string }
-const { lang, pages, go } = Astro.props;
+interface Props { lang: Lang; pages: readonly Topic[] }
+const { lang, pages } = Astro.props;
 ---
 <ul class="choose" data-choose>
   {pages.map((p, i) => { const { text, img, at } = topics[p], t = text[lang]; return (
-    <li class:list={["box", `c${i % 8}`, { open: i === 0 }]}>
+    <li class:list={["box", { open: i === 0 }]}>
       <a href={href(lang, p)}>
-        <span class="box-pic"><Photo name={img} at={at} sizes="(max-width: 899px) 94vw, 720px" /></span>
+        <span class="box-pic"><Photo name={img} at={at} sizes="(max-width: 899px) 94vw, 900px" /></span>
         <span class="box-text"><strong>{t.nav}</strong><span>{t.short}</span></span>
-        <span class="box-go">{go}<i class="sc-ic sc-ic-arrow-right" aria-hidden="true"></i></span>
+        <span class="knob" aria-hidden="true"><i class="sc-ic sc-ic-arrow-right"></i></span>
       </a>
     </li>
   ); })}

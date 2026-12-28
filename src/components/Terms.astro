@@ -1,17 +1,21 @@
 ---
-/** The delivery terms: who arranges which part. */
+/** The delivery terms: who arranges which part. The six parts stay where they are and change hands when you choose another term. */
 import { TERMS, terms } from "../content/interactive";
 import type { Lang } from "../lib/lang";
-const { lang } = Astro.props as { lang: Lang }, t = terms[lang], first = "DAP", icons = ["truck", "file-text", "container", "ship", "receipt", "warehouse"];
+const { lang } = Astro.props as { lang: Lang }, t = terms[lang], first = "DAP", icons = ["truck", "file-text", "container", "ship", "receipt", "warehouse"], who = TERMS.find(x => x[0] === first)![1];
+const data = { says: t.says, who: Object.fromEntries(TERMS), seller: t.seller, buyer: t.buyer };
 ---
-<section class="terms" data-terms><div class="wrap">
+<section class="terms panel" data-terms={JSON.stringify(data)}><div class="wrap">
   <div class="duo"><h2>{t.h}</h2><p>{t.p}</p></div>
-  <div class="term-pick" role="group" aria-label={t.label}>{TERMS.map(([k]) => <button type="button" data-term={k} aria-pressed={k === first ? "true" : "false"}>{k}</button>)}</div>
-  {TERMS.map(([k, who]) => <div class="term" data-shows={k} hidden={k !== first}>
-    <ol>{t.parts.map((p, i) => <li class={who[i] ? "seller" : "buyer"}><i class={`sc-ic sc-ic-${icons[i]}`} aria-hidden="true"></i><strong>{p}</strong><span>{who[i] ? t.seller : t.buyer}</span></li>)}</ol>
-    <p>{t.says[k]}</p>
-  </div>)}
+  <div class="term-pick" role="group" aria-label={t.label} style={`--n:${TERMS.length};--at:${TERMS.findIndex(x => x[0] === first)}`}>{TERMS.map(([k]) => <button type="button" data-term={k} aria-pressed={k === first ? "true" : "false"}>{k}</button>)}</div>
+  <div class="term">
+    <ol>{t.parts.map((p, i) => <li class={who[i] ? "seller" : "buyer"} style={`--i:${i}`}><i class={`sc-ic sc-ic-${icons[i]}`} aria-hidden="true"></i><strong>{p}</strong><span>{who[i] ? t.seller : t.buyer}</span></li>)}</ol>
+    <p role="status">{t.says[first]}</p>
+  </div>
 </div></section>
 <script>
-  for (const r of document.querySelectorAll("[data-terms]")) r.addEventListener("click", e => { const b = (e.target as Element).closest<HTMLElement>("[data-term]"); if (!b) return; for (const x of r.querySelectorAll<HTMLElement>("[data-term]")) x.setAttribute("aria-pressed", String(x === b)); for (const x of r.querySelectorAll<HTMLElement>("[data-shows]")) x.hidden = x.dataset.shows !== b.dataset.term; });
+  for (const r of document.querySelectorAll<HTMLElement>("[data-terms]")) {
+    const t = JSON.parse(r.dataset.terms!), all = [...r.querySelectorAll<HTMLElement>("[data-term]")], parts = [...r.querySelectorAll("li")];
+    r.addEventListener("click", e => { const b = (e.target as Element).closest<HTMLElement>("[data-term]"); if (!b) return; b.parentElement!.style.setProperty("--at", String(all.indexOf(b))); for (const x of all) x.setAttribute("aria-pressed", String(x === b)); parts.forEach((p, i) => { const mine = !!t.who[b.dataset.term!][i]; p.className = mine ? "seller" : "buyer"; p.querySelector("span")!.textContent = mine ? t.seller : t.buyer; }); r.querySelector("[role=status]")!.textContent = t.says[b.dataset.term!]; });
+  }
 </script>

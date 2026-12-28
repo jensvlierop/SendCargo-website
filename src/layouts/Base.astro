@@ -1,13 +1,17 @@
 ---
 import "../styles/design-system.css";
+import "../styles/icons.css";
+import "../styles/controls.css";
 import "../styles/site.css";
+import Button from "../components/Button.astro";
+import Photo from "../components/Photo.astro";
 import { common } from "../content/common";
 import { contact as contactText } from "../content/form";
 import { topics } from "../content/topics";
 import { CUSTOMERS, dirOf, href, MEMBERS, SERVICES, type Lang, type Page, type Topic } from "../lib/lang";
 import { site } from "../site.config";
-interface Props { lang: Lang; page: Page | "404"; title: string; description?: string }
-const { lang, page, title, description } = Astro.props;
+interface Props { lang: Lang; page: Page | "404"; title: string; description?: string; /** The page opens on a light ground, so the menu is dark. */ light?: boolean }
+const { lang, page, title, description, light } = Astro.props;
 const t = common[lang], other: Lang = lang === "en" ? "ar" : "en", c = site.contact, here: Page = page === "404" ? "" : page;
 const full = page === "" ? `${t.name} | ${title}` : `${title} | ${t.name}`, about = description ?? t.description;
 const abs = (l: Lang) => new URL(href(l, here), Astro.site).href;
@@ -35,25 +39,25 @@ const year = new Date().getFullYear();
   </head>
   <body class="sc-root">
     <a class="skip" href="#main">{t.skip}</a>
-    <header class="top">
+    <header class:list={["top", { light }]}>
       <div class="wrap">
-        <a class="home" href={href(lang, "")} aria-label={t.name}><span class="sc-logo sc-on-dark"></span></a>
+        <a class="home" href={href(lang, "")} aria-label={t.name}><span class="sc-logo"></span></a>
         <details class="menu" open>
-          <summary><span class="sc-ic sc-ic-list" aria-hidden="true"></span>{t.menu}</summary>
+          <summary>{t.menu}<span class="burger" aria-hidden="true"></span></summary>
           <div class="menu-in">
             <nav aria-label={t.menu}>{nav.map(([p, name]) => drops[p] ? (
               <details class="drop" name="drop"><summary class:list={{ here: inside(p) }}>{name}<i class="sc-ic sc-ic-chevron-down" aria-hidden="true"></i></summary>
-                <div class="drop-in">{drops[p]!.map(d => <div class:list={{ many: d.pages.length > 4 }}><p>{d.h}</p><ul>{d.pages.map(x => <li><a href={href(lang, x)} aria-current={x === page ? "page" : undefined}><strong>{topics[x].text[lang].nav}</strong><span>{topics[x].text[lang].short}</span></a></li>)}</ul>{d.more && <ul class="drop-more">{d.more.map(([x, n]) => <li><a href={href(lang, x)} aria-current={x === page ? "page" : undefined}>{n}</a></li>)}</ul>}</div>)}</div>
+                <div class="drop-in">{drops[p]!.map(d => <div class:list={{ many: d.pages.length > 4 }}><p>{d.h}</p><ul>{d.pages.map(x => <li><a href={href(lang, x)} data-page={x} aria-current={x === page ? "page" : undefined}><strong>{topics[x].text[lang].nav}</strong><span>{topics[x].text[lang].short}</span></a></li>)}</ul>{d.more && <ul class="drop-more">{d.more.map(([x, n]) => <li><a href={href(lang, x)} aria-current={x === page ? "page" : undefined}>{n}</a></li>)}</ul>}</div>)}<div class="drop-pic" aria-hidden="true">{drops[p]!.flatMap(d => d.pages).map((x, i) => <span class:list={{ on: i === 0 }} data-pic={x}><Photo name={topics[x].img} at={topics[x].at} sizes="320px" /></span>)}</div></div>
               </details>
             ) : <a href={href(lang, p)} aria-current={p === page ? "page" : undefined}>{name}</a>)}</nav>
             <a class="lang" href={href(other, here)} lang={other} hreflang={other} aria-label={t.otherLangLabel}>{t.otherLang}</a>
-            <a class="sc-btn hot" href={href(lang, "ship", "#form")}>{t.quote}</a>
+            <Button small href={href(lang, "ship", "#form")}>{t.quote}</Button>
           </div>
         </details>
       </div>
     </header>
     <main id="main"><slot /></main>
-    <footer class="foot">
+    <footer class="foot panel">
       <div class="wrap foot-in">
         <div class="foot-first"><span class="sc-logo sc-on-dark"></span><p>{t.footLine}</p>
           {c.phone && <a href={`tel:${c.phone.replace(/[^+\d]/g, "")}`}>{contactText[lang].phone} <bdi class="sc-ltr">{c.phone}</bdi></a>}
@@ -67,19 +71,17 @@ const year = new Date().getFullYear();
     </footer>
     <script>
       // The menu is open without a script. On a small screen it starts closed and closes with Escape.
-      const menu = document.querySelector<HTMLDetailsElement>(".menu")!, small = matchMedia("(max-width: 1119px)");
+      const menu = document.querySelector<HTMLDetailsElement>(".menu")!, small = matchMedia("(max-width: 1239px)");
       const fit = () => { menu.open = !small.matches; }; fit(); small.addEventListener("change", fit);
-const drops = [...document.querySelectorAll<HTMLDetailsElement>(".drop")], top = document.querySelector<HTMLElement>(".top")!;
+      const drops = [...document.querySelectorAll<HTMLDetailsElement>(".drop")], top = document.querySelector<HTMLElement>(".top")!;
       addEventListener("keydown", e => { if (e.key !== "Escape") return; const d = drops.find(x => x.open); if (d) { d.open = false; d.querySelector("summary")!.focus(); } else if (small.matches && menu.open) { menu.open = false; menu.querySelector("summary")!.focus(); } });
       addEventListener("click", e => { for (const d of drops) if (d.open && !d.contains(e.target as Node)) d.open = false; });
       // The menu goes away while you read on and comes back when you scroll up.
-      let last = scrollY; addEventListener("scroll", () => { const y = scrollY; top.classList.toggle("solid", y > 80); if (Math.abs(y - last) > 6) { top.classList.toggle("away", y > last && y > 300 && !top.contains(document.activeElement) && !drops.some(d => d.open) && !(small.matches && menu.open)); last = y; } }, { passive: true });
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        // A picture over the whole width moves a little slower than the page.
-        const slow = [...document.querySelectorAll<HTMLElement>("[data-slow]")]; let busy = false;
-        const move = () => { busy = false; for (const s of slow) { const r = s.parentElement!.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) (s.firstElementChild as HTMLElement).style.translate = `0 ${(r.top * -0.14).toFixed(1)}px`; } };
-        if (slow.length) { addEventListener("scroll", () => { if (!busy) { busy = true; requestAnimationFrame(move); } }, { passive: true }); }
-      }
+      let last = scrollY; addEventListener("scroll", () => { const y = scrollY; top.classList.toggle("solid", y > 40); if (Math.abs(y - last) > 6) { top.classList.toggle("away", y > last && y > 300 && !top.contains(document.activeElement) && !drops.some(d => d.open) && !(small.matches && menu.open)); last = y; } }, { passive: true });
+      // The picture in an open menu follows the line that you point at.
+      for (const d of drops) { const show = (e: Event) => { const a = (e.target as Element).closest<HTMLElement>("[data-page]"); if (a) for (const p of d.querySelectorAll<HTMLElement>("[data-pic]")) p.classList.toggle("on", p.dataset.pic === a.dataset.page); }; d.addEventListener("pointerover", show); d.addEventListener("focusin", show); }
+      // What moves while you scroll comes after the page itself.
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) import("../lib/motion");
     </script>
   </body>
 </html>

@@ -7,4 +7,4 @@ import Form from "./Form.astro"; import Photo from "./Photo.astro";
 interface Props { lang: Lang; h: string; p: string; kind: FormKind; img: PhotoName; at?: string }
 const { lang, h, p, kind, img, at } = Astro.props;
 ---
-<section class="ask" id="form"><div class="ask-pic"><Photo name={img} at={at} /></div><div class="wrap ask-in"><div class="ask-text"><h2>{h}</h2><p>{p}</p></div><Form lang={lang} kind={kind} /></div></section>
+<section class="ask panel" id="form"><div class="pic" data-slow><Photo name={img} at={at} /></div><div class="wrap ask-in"><div class="ask-text"><h2>{h}</h2><p>{p}</p></div><Form lang={lang} kind={kind} /></div></section>

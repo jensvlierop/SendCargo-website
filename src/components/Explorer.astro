@@ -6,6 +6,7 @@ import { modes, places } from "../content/common";
 import { explorer } from "../content/interactive";
 import { href, type Lang } from "../lib/lang";
 import { Image } from "astro:assets";
+import Button from "./Button.astro";
 import relief from "../assets/relief.webp";
 interface Props { lang: Lang; /** What the button of a part does. */ goal?: "offer" | "ship" }
 const { lang, goal = "ship" } = Astro.props, t = explorer[lang], name = places[lang] as Record<string, string>, mode = modes[lang] as Record<string, string>;
@@ -15,7 +16,7 @@ const icon: Record<string, string> = { sea: "ship", road: "truck", air: "plane" 
 const side: Record<string, string> = { rotterdam: "up", antwerp: "up", jeddah: "west", riyadh: "east", dammam: "east", jubail: "east", milan: "up", genoa: "west", frankfurt: "west", munich: "east" };
 const say = (n: number) => t.part.replace("{n}", String(n)), arrow = "sc-ic sc-ic-arrow-right";
 ---
-<section class="routes" data-routes><div class="wrap">
+<section class="routes panel" data-routes><div class="wrap">
   <div class="routes-head"><h2>{t.h}</h2><p>{t.p}</p></div>
   <div class="picks" role="group" aria-label={t.h}>
     {map.routes.map((r, i) => <button type="button" data-pick={r.id} aria-pressed={i === 0 ? "true" : "false"}><span>{name[r.stops[0]]}<i class={arrow} aria-hidden="true"></i>{name[r.stops.at(-1)!]}</span><span class="pick-modes">{r.legs.map(l => <i class={`sc-ic sc-ic-${icon[l.mode]}`} title={mode[l.mode]}></i>)}</span></button>)}
@@ -44,7 +45,7 @@ const say = (n: number) => t.part.replace("{n}", String(n)), arrow = "sc-ic sc-i
           </li>
         ))}</ol>
         <p class="legs-note">{t.port}</p>
-        {goal === "ship" && <a class="sc-btn hot" href={`${href(lang, "ship")}?from=${encodeURIComponent(name[r.stops[0]])}&to=${encodeURIComponent(name[r.stops.at(-1)!])}#form`}>{t.ship}</a>}
+        {goal === "ship" && <Button href={`${href(lang, "ship")}?from=${encodeURIComponent(name[r.stops[0]])}&to=${encodeURIComponent(name[r.stops.at(-1)!])}#form`}>{t.ship}</Button>}
       </div>
     ))}
   </div>

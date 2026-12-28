@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Choose from "../../components/Choose.astro"; import End from "../../components/End.astro"; import Explorer from "../../components/Explorer.astro"; import Journey from "../../components/Journey.astro"; import Photo from "../../components/Photo.astro"; import Tour from "../../components/Tour.astro";
+import Box from "../../components/Box.astro"; import Button from "../../components/Button.astro"; import Choose from "../../components/Choose.astro"; import End from "../../components/End.astro"; import Explorer from "../../components/Explorer.astro"; import Journey from "../../components/Journey.astro"; import Photo from "../../components/Photo.astro"; import Tour from "../../components/Tour.astro"; import Choice from "../../components/Choice.astro"; import Way from "../../components/Way.astro";
 import { common } from "../../content/common";
 import { home } from "../../content/home";
 import { CUSTOMERS, href, langPaths, MEMBERS, type Lang } from "../../lib/lang";
@@ -8,26 +8,26 @@ export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang }, t = home[lang], c = common[lang], q = t.quick;
 ---
 <Base lang={lang} page="" title={t.title}>
-  <section class="hero">
-    <div class="hero-pic" data-slow><Photo name="port" at="82%" eager /></div>
+  <section class="hero panel first">
+    <div class="pic" data-slow="first"><Photo name="port" at="82%" eager /></div>
     <div class="wrap hero-in">
       <div class="hero-text"><h1>{t.h1}</h1><p>{t.lead}</p></div>
-      <form class="quick" action={href(lang, "ship", "#form")} method="get">
-        <label><span>{q.from}</span><input name="from" placeholder={q.fromHint} autocomplete="off" maxlength="120" /></label>
-        <label><span>{q.to}</span><input name="to" placeholder={q.toHint} autocomplete="off" maxlength="120" /></label>
-        <button class="sc-btn hot">{q.go}</button>
+      <div class="hero-foot"><form class="quick" action={href(lang, "ship", "#form")} method="get">
+        <Way lang={lang} id="quick" flat hints={[q.fromHint, q.toHint]} />
+        <Button type="submit">{q.go}</Button>
       </form>
-      <a class="hero-more" href={href(lang, "carriers")}>{q.carry}</a>
+      <a class="hero-more" href={href(lang, "carriers")}>{q.carry}</a></div>
     </div>
   </section>
   <section class="who band" id="who"><div class="wrap"><div class="duo"><h2>{t.who.h}</h2><p>{t.who.p}</p></div>
-    <h3 class="who-side">{c.groups.customers}</h3><Choose lang={lang} pages={CUSTOMERS} go={t.who.go} />
-    <h3 class="who-side">{c.groups.members}</h3><Choose lang={lang} pages={MEMBERS} go={t.who.go} />
+    <fieldset class="who-pick"><legend class="vh">{t.who.h}</legend><Choice name="side" id="side" options={{ customers: c.groups.customers, members: c.groups.members }} icons={{ customers: "package", members: "truck" }} /></fieldset>
+    <div class="who-side"><Choose lang={lang} pages={CUSTOMERS} /></div><div class="who-side"><Choose lang={lang} pages={MEMBERS} /></div>
   </div></section>
+  <Box lang={lang} />
   <Journey lang={lang} />
   <Explorer lang={lang} />
   <section class="band"><div class="wrap"><div class="duo"><h2>{t.platform.h}</h2><p>{t.platform.p} <a class="more" href={href(lang, "platform")}>{t.platform.more}</a></p></div><Tour lang={lang} /></div></section>
-  <section class="vista"><div class="vista-pic" data-slow><Photo name="city" at="48%" /></div><div class="wrap vista-in"><div><h2>{t.saudi.h}</h2><p>{t.saudi.p}</p><a class="sc-btn on-dark" href={href(lang, "saudi-arabia")}>{t.saudi.more}</a></div><p class="vista-sum"><strong>{t.saudi.figure}</strong><span>{t.saudi.figureText}</span></p></div></section>
-  <section class="band"><div class="wrap duo last"><h2>{t.about.h}</h2><p>{t.about.p} <a class="more" href={href(lang, "about")}>{t.about.more}</a></p></div></section>
+  <section class="vista panel" data-grow><div class="pic" data-slow><Photo name="city" at="48%" /></div><div class="wrap vista-in"><div><h2>{t.saudi.h}</h2><p>{t.saudi.p}</p><Button kind="light" href={href(lang, "saudi-arabia")}>{t.saudi.more}</Button></div><p class="vista-sum"><strong>{t.saudi.figure}</strong><span>{t.saudi.figureText}</span></p></div></section>
+  <section class="band say"><div class="wrap"><h2>{t.about.h}</h2><p class="large" data-words>{t.about.p}</p><a class="more" href={href(lang, "about")}>{t.about.more}</a></div></section>
   <End lang={lang} />
 </Base>

@@ -7,7 +7,7 @@ export function reachable(value: string): boolean {
 export function summary(form: HTMLFormElement, data: FormData): string {
   const label = (el: Element) => el.closest("label")?.textContent?.trim() ?? "";
   return [...form.querySelectorAll(".sc-field")].map(box => {
-    const el = box.querySelector<HTMLInputElement>("input,textarea")!, ask = box.querySelector("label:not(.choices label),legend")!.textContent!.trim().replace(/\s+/g, " ");
+    const el = box.querySelector<HTMLInputElement>("input,textarea")!, ask = box.querySelector(".field label,legend")!.textContent!.trim().replace(/\s+/g, " ");
     const value = el.type === "radio" || el.type === "checkbox" ? [...box.querySelectorAll(":checked")].map(label).join(", ") : String(data.get(el.name) ?? "").trim();
     return value && `${ask}${/[?؟]$/.test(ask) ? "" : ":"} ${value}`;
   }).filter(Boolean).join("\n");

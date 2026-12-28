@@ -6,7 +6,7 @@ Each page is for one kind of visitor and ends in one way to reach SendCargo.
 
 | Page | For | Form |
 |---|---|---|
-| Home | Everybody. The visitor chooses a side, follows a container and tries a route | A short price form that goes on in the quote form |
+| Home | Everybody. The visitor chooses a side, looks inside a container, follows it and tries a route | A short price form that goes on in the quote form |
 | Ship with us | Customers in general | Quote |
 | European exporters, Saudi importers, Saudi exporters | One kind of customer each | Quote |
 | Projects and events | Contractors, stand builders and suppliers with a fixed date | Plan back from a date |
@@ -28,9 +28,10 @@ The pages for customers, services, members and partners are built from blocks:
 
 | Part | Where | What it needs |
 |---|---|---|
+| Look inside one shipment | Home | The 3D container in `src/lib/box3d.ts`. It turns, opens and fills while the page scrolls. Without 3D, or for somebody who asked for less motion, it is a picture with four texts |
 | Follow one container | Home | `src/lib/journey.ts` says where the truck, the crane and the ship are at each moment. Without a script, or for somebody who asked for less motion, it is a picture with six texts |
 | Route explorer | Home, Carriers | `src/content/map.json`. For carriers, each part has a button that fills in the form |
-| Load planner | Ship, sea, road, shared containers, exporters | `src/lib/load.ts` holds the sizes and the most pallets for each container. It is a first guide, and says so |
+| Load planner | Ship, sea, road, shared containers, exporters | `src/lib/load.ts` holds the sizes and the most pallets for each container. It is a first guide, and says so. The load is shown in 3D and can be turned by hand. Without 3D it is a drawing |
 | Delivery terms | European exporters | Incoterms 2020, in `src/content/interactive.ts` |
 | Papers to tick | Importers, exporters, customs, brokers | A list in the text of the page. Nothing is kept or sent |
 
@@ -45,12 +46,40 @@ The pages for customers, services, members and partners are built from blocks:
 
 ## Look
 
-- The website goes further than the platform. It uses the same colours, type and controls, and adds pictures over the whole width, very large titles and calm greys and greens around them. `design-system.css` and `fonts` are copies: replace them as a whole, and put changes for the website in `site.css`.
-- Orange is the container that we follow, and the one button that matters most on a page. Don’t use it for anything else.
-- The photos bring the colour. Keep what stands around them quiet: white, grey-green and dark green, text on lines, no coloured tiles, drawings or patterns.
-- Movement shows something: the journey, a route, a load. Text does not fly in. Everything stands still for somebody who asked their computer for less motion.
+- The website goes further than the platform. It uses the same colours, type and controls, and adds pictures over the whole width, very large titles and calm greys and greens around them. `design-system.css` and `fonts` are copies: replace them as a whole, and put changes for the website in `controls.css` and `site.css`.
+- A page is a yard: large blocks with round corners stand on a light ground, with a small gap between them, like containers. Titles are large, close together and not bold.
+- Orange is what moves the load: the container, the truck and the steps of a form, and the one button that matters most on a page. Don’t use it for anything else.
+- The photos bring the colour. Keep what stands around them quiet: white, grey-green and dark green, no drawings or patterns.
+- Movement shows something: the journey, a route, a load, what a button does. A text that is not read yet is never hidden to make it appear. Everything stands still for somebody who asked their computer for less motion.
 - Use start and end in the styles, never left and right. Only the map and the journey keep their direction. Some photos behind a title are mirrored in Arabic, so that the title stays on the calm side.
 - Look at each change at 1440 and 390 pixels, in both languages: `node scripts/look.mjs`.
+
+## Controls
+
+Use the controls that exist, so that the same thing looks and works the same on every page. All of them work with the keyboard, and are at least 44 pixels high.
+
+| Control | Use it for | How it works |
+|---|---|---|
+| `Button.astro` | An action or the next page | A load with a cab: the words and the arrow are two parts, and the arrow pulls when you point at it. It turns into a wheel while something is sent. One orange button for each view, the others are green, white or a line |
+| A field, in `Form.astro` | Something to write | The question stands large in the empty field and moves up when you start. It gets a tick when the answer is good, and says below it what is wrong. An icon goes with each question, in `ICONS` in `src/content/form.ts` |
+| `Way.astro` | From and to | Two fields that belong together, with a button that swaps them and a list of places. Other places can be written too |
+| `Choice.astro` | One of a few, or several | One of a few is a bar with a part that slides. Several are tiles to tick |
+| Slider and switch, in `Load.astro` | A number that needs no precision, on or off | The slider has a minus and a plus, because sliding is hard on a phone |
+| Steps of a form | Two or three steps | A road on which a truck drives along |
+
+## Movement
+
+`src/lib/motion.ts` moves things while the page scrolls. A page asks for it with an attribute:
+
+| Attribute | What moves |
+|---|---|
+| `data-slow` | A picture moves slower than its frame. `first` is for the picture at the top of a page |
+| `data-grow` | A block opens to its full width |
+| `data-words` | A sentence lights up word by word. It can be read before that too |
+| `data-line` | The line beside a list of steps fills |
+| `data-bars` | The bars of a figure grow once |
+
+The 3D container (`src/lib/box3d.ts`) and the movement load after the page itself, and the 3D only when somebody comes near it. After a change of the container, run `node scripts/box.mjs` to renew the picture that replaces it.
 
 ## Photos
 
@@ -122,4 +151,5 @@ A hidden field and a wait of two seconds stop simple robots.
 | Astro and plain files | The website is mostly text. It loads fast, costs little to host, and stays apart from the platform and its data |
 | English at `/`, Arabic at `/ar/` | Each page has its own address in each language, so search engines and shared links find the right one |
 | Real photos, and one 3D scene that looks real | The first drawn pictures looked like a cartoon, which doesn’t fit a company that carries expensive goods. The journey stays a 3D model, because a photo can’t show one container from door to door |
+| Three.js for the container, GSAP for movement while scrolling | A container that opens and fills as you scroll can’t be done well with styles only. Both are free for this use. Small things, such as a button, move with styles |
 | Forms on the website instead of signing up in the platform | The platform can’t send emails to new companies yet. When it can, the buttons can lead there |

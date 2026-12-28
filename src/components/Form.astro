@@ -1,70 +1,83 @@
 ---
 /** The forms. Which questions a form has is in src/content/form.ts, and where the answers go in src/site.config.ts.
     With a script the parts come one after the other. Without one they all show. */
-import { form, FORMS, type FormKind } from "../content/form";
+import { form, FORMS, ICONS, type FormKind } from "../content/form";
 import { href, type Lang } from "../lib/lang";
 import { site } from "../site.config";
+import Button from "./Button.astro"; import Choice from "./Choice.astro"; import Way from "./Way.astro";
 interface Props { lang: Lang; kind: FormKind }
 const { lang, kind } = Astro.props, t = form[lang], c = site.contact, steps = FORMS[kind];
 const id = (n: string) => `${kind}-${n}`;
 const text = { missing: t.missing, missingKind: t.missingKind, badReach: t.badReach, sending: t.sending, failed: t.failed, preview: t.preview, compose: t.compose, title: t.send[kind] };
 ---
 <form class="form" id={kind} novalidate data-form={kind} data-url={c.formUrl} data-email={c.email} data-whatsapp={c.whatsapp?.replace(/\D/g, "")} data-text={JSON.stringify(text)}>
-  {steps.length > 1 && <ol class="form-steps" aria-label={t.progress} data-steps hidden>{steps.map((s, i) => <li aria-current={i === 0 ? "step" : undefined}><span class="nr">{i + 1}</span>{t.steps[s.step]}</li>)}</ol>}
+  {steps.length > 1 && <ol class="form-steps" style={`--n:${steps.length - 1}`} aria-label={t.progress} data-steps hidden>{steps.map((s, i) => <li aria-current={i === 0 ? "step" : undefined}>{t.steps[s.step]}</li>)}<li class="rig" role="presentation"><i class="sc-ic sc-ic-truck"></i></li></ol>}
   {steps.map(s => <div class="form-part" role="group" aria-label={t.steps[s.step]} data-part>{s.fields.map(f => {
     const a = t.fields[f.name], key = id(f.name), hint = a.hint && `${key}-hint`, more = f.optional && <span class="opt">({t.optional})</span>, base = { id: key, name: f.name, required: !f.optional, "aria-describedby": hint };
-    if (f.type === "one" || f.type === "some") return <fieldset class="sc-field full" data-some={f.type === "some" ? "" : undefined}><legend class="sc-lab">{a.label}</legend><div class="choices">{Object.entries(a.options!).map(([k, v], i) => <label><input type={f.type === "one" ? "radio" : "checkbox"} name={f.name} value={k} id={`${key}-${k}`} checked={f.type === "one" && i === 0} />{v}</label>)}</div></fieldset>;
-    return <div class:list={["sc-field", { full: f.full || f.type === "area" }]}><label for={key}>{a.label} {more}</label>{f.type === "area" ? <textarea class="sc-input" rows="4" maxlength="3000" {...base}></textarea> : <input class:list={["sc-input", { "sc-code": f.name === "reach" }]} type={f.type === "date" ? "date" : "text"} maxlength="300" autocomplete={(f.auto ?? "off") as "off"} {...base} />}{hint && <span class="sc-hint" id={hint}>{a.hint}</span>}</div>;
+    if (f.name === "from") return <div class="full"><Way lang={lang} id={kind} asked /></div>;
+    if (f.name === "to") return null;
+    if (f.type === "one" || f.type === "some") return <fieldset class="sc-field full" data-some={f.type === "some" ? "" : undefined}><legend>{a.label}</legend><Choice name={f.name} id={key} options={a.options!} icons={ICONS.options} many={f.type === "some"} /></fieldset>;
+    return <div class:list={["sc-field", { full: f.full || f.type === "area" || f.type === "date" }]}><div class="field"><i class={`sc-ic sc-ic-${ICONS.fields[f.name]}`} aria-hidden="true" data-kind={f.name === "reach" ? "" : undefined}></i><label for={key}>{a.label} {more}</label>{f.type === "area" ? <textarea rows="3" maxlength="3000" {...base}></textarea> : <input class:list={{ ltr: f.name === "reach" }} type={f.type === "date" ? "date" : "text"} maxlength="300" placeholder={f.type === "date" ? undefined : " "} autocomplete={(f.auto ?? "off") as "off"} {...base} />}<span class="field-state" aria-hidden="true"><i class="sc-ic sc-ic-check"></i></span></div>{f.type === "date" && f.optional && <div class="soon" data-soon hidden>{t.soon.map(([days, x]) => <button type="button" data-days={days} aria-pressed="false">{x}</button>)}</div>}{hint && <span class="sc-hint" id={hint}>{a.hint}</span>}</div>;
   })}</div>)}
   <div class="trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
-  <div class="full send">
-    {steps.length > 1 && <><button class="sc-btn sc-quiet" type="button" data-back hidden>{t.back}</button><button class="sc-btn hot" type="button" data-next hidden>{t.next}</button></>}
-    <button class="sc-btn hot" type="submit">{t.send[kind]}</button>
+  <div class="send">
+    {steps.length > 1 && <><button class="knob back" type="button" data-back aria-label={t.back} title={t.back} hidden><i class="sc-ic sc-ic-arrow-right" aria-hidden="true"></i></button><Button data-next hidden>{t.next}</Button></>}
+    <Button type="submit">{t.send[kind]}</Button>
     <p>{t.privacy} <a href={href(lang, "privacy")}>{t.privacyLink}</a></p>
   </div>
-  <div class="full result" role="status" tabindex="-1" data-result></div>
-  <template data-done><div class="sc-alert sc-ok"><span class="sc-ic sc-ic-circle-check" aria-hidden="true"></span><strong>{t.sent}</strong><span></span><p>{t.sentText}</p></div></template>
-  <template data-ways><div class="sc-alert sc-inf"><span class="sc-ic sc-ic-info" aria-hidden="true"></span><strong>{t.compose}</strong><span></span><div class="sc-row">{c.whatsapp && <a class="sc-btn" data-way="whatsapp" target="_blank" rel="noopener">{t.whatsapp}</a>}{c.email && <a class="sc-btn sc-quiet" data-way="email">{t.email}</a>}</div></div></template>
+  <div class="result" role="status" tabindex="-1" data-result></div>
+  <template data-done><div class="sent"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" /><path d="M25 41.5l10.5 10.5L56 29.5" /></svg><strong>{t.sent}</strong><p>{t.sentText}</p><Button kind="line" data-again>{t.again}</Button></div></template>
+  <template data-ways><div class="ways"><strong>{t.compose}</strong><div class="acts">{c.whatsapp && <a class="btn dark" data-way="whatsapp" target="_blank" rel="noopener"><span class="btn-load">{t.whatsapp}</span></a>}{c.email && <a class="btn line" data-way="email"><span class="btn-load">{t.email}</span></a>}</div></div></template>
 </form>
 <script>
   import { reachable, summary } from "../lib/form";
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
   for (const f of document.querySelectorAll<HTMLFormElement>("[data-form]")) {
-    const text = JSON.parse(f.dataset.text!), result = f.querySelector<HTMLElement>("[data-result]")!, button = f.querySelector<HTMLButtonElement>("[type=submit]")!, opened = Date.now();
+    const text = JSON.parse(f.dataset.text!), result = f.querySelector<HTMLElement>("[data-result]")!, button = f.querySelector<HTMLButtonElement>("[type=submit]")!, opened = Date.now(), rtl = document.documentElement.dir === "rtl";
     // A link can fill in a part of the form, such as ?from=Rotterdam&to=Riyadh or ?subject=partnership.
     for (const [k, v] of new URLSearchParams(location.search)) { if (!["from", "to", "goods", "mode", "subject"].includes(k)) continue; const r = f.querySelector<HTMLInputElement>(`[type=radio][name=${k}][value="${CSS.escape(v)}"]`), i = f.querySelector<HTMLInputElement>(`[name=${k}]:not([type=radio])`); if (r) r.checked = true; else if (i) i.value = v.slice(0, 300); }
+    const wrong = (box: Element) => {
+      const el = box.querySelector<HTMLInputElement>("input,textarea")!;
+      if (box.hasAttribute("data-some")) return box.querySelector(":checked") ? "" : text.missingKind;
+      if (el.required && el.type !== "radio" && !el.value.trim()) return text.missing; return el.name === "reach" && !reachable(el.value) ? text.badReach : "";
+    };
     const mark = (box: Element, message: string) => {
-      box.querySelector(".sc-err")?.remove(); const inputs = [...box.querySelectorAll<HTMLElement>("input,textarea")];
-      for (const el of inputs) { const hint = `${el.id}-hint`; el.toggleAttribute("aria-invalid", false); const ids = document.getElementById(hint) ? [hint] : []; if (message) { el.setAttribute("aria-invalid", "true"); ids.push(`${inputs[0].id}-err`); } if (ids.length) el.setAttribute("aria-describedby", ids.join(" ")); else el.removeAttribute("aria-describedby"); }
+      box.querySelector(".sc-err")?.remove(); box.classList.toggle("bad", !!message); const inputs = [...box.querySelectorAll<HTMLElement>("input,textarea")];
+      for (const el of inputs) { const hint = `${el.id}-hint`; el.removeAttribute("aria-invalid"); const ids = document.getElementById(hint) ? [hint] : []; if (message) { el.setAttribute("aria-invalid", "true"); ids.push(`${inputs[0].id}-err`); } if (ids.length) el.setAttribute("aria-describedby", ids.join(" ")); else el.removeAttribute("aria-describedby"); }
       if (message) { const e = document.createElement("span"); e.className = "sc-err"; e.id = `${inputs[0].id}-err`; e.textContent = message; box.append(e); }
     };
-    const check = (box: Element) => {
-      const el = box.querySelector<HTMLInputElement>("input,textarea")!; let message = "";
-      if (box.hasAttribute("data-some")) message = box.querySelector(":checked") ? "" : text.missingKind;
-      else if (el.required && el.type !== "radio" && !el.value.trim()) message = text.missing; else if (el.name === "reach" && !reachable(el.value)) message = text.badReach;
-      mark(box, message); return !message;
-    };
-    f.addEventListener("input", e => { const box = (e.target as Element).closest(".sc-field"); if (box?.querySelector(".sc-err")) check(box); });
+    const check = (box: Element) => { const message = wrong(box); mark(box, message); return !message; };
+    /** The tick in a field that has a good answer, and the sign for an email address or a phone number. */
+    const good = (box: Element) => { const el = box.querySelector<HTMLInputElement>("input,textarea"); if (!el || !box.querySelector(".field")) return; box.querySelector(".field")!.classList.toggle("good", !!el.value.trim() && !wrong(box)); const sign = box.querySelector("[data-kind]"); if (sign) sign.className = `sc-ic sc-ic-${/^[+\d\s٠-٩(]/.test(el.value) ? "phone" : "mail"}`; };
+    const boxes = [...f.querySelectorAll(".sc-field")]; boxes.forEach(good);
+    f.addEventListener("input", e => { const box = (e.target as Element).closest(".sc-field"); if (!box) return; if (box.querySelector(".sc-err")) check(box); good(box); });
+    for (const soon of f.querySelectorAll<HTMLElement>("[data-soon]")) {
+      const input = soon.parentElement!.querySelector<HTMLInputElement>("input")!, days = [...soon.querySelectorAll<HTMLButtonElement>("button")]; soon.hidden = false;
+      const day = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }, show = () => days.forEach(b => b.setAttribute("aria-pressed", String(input.value === day(Number(b.dataset.days)))));
+      soon.addEventListener("click", e => { const b = (e.target as Element).closest<HTMLElement>("[data-days]"); if (!b) return; const to = day(Number(b.dataset.days)); input.value = input.value === to ? "" : to; input.dispatchEvent(new Event("input", { bubbles: true })); }); input.addEventListener("input", show);
+    }
     const say = (kind: string, message: string) => { const p = document.createElement("p"); p.className = `note ${kind}`; p.textContent = message; result.replaceChildren(p); };
     const from = (name: string) => result.replaceChildren(f.querySelector<HTMLTemplateElement>(`template[${name}]`)!.content.cloneNode(true));
     const parts = [...f.querySelectorAll<HTMLElement>("[data-part]")], bar = f.querySelector<HTMLElement>("[data-steps]"), next = f.querySelector<HTMLButtonElement>("[data-next]"), back = f.querySelector<HTMLButtonElement>("[data-back]"); let at = 0;
     const open = (i: number, focus = true) => {
-      if (!bar || !next || !back) return; at = i; const last = i === parts.length - 1; parts.forEach((p, n) => { p.hidden = n !== i; }); bar.hidden = false; back.hidden = i === 0; next.hidden = last; button.hidden = !last;
-      [...bar.children].forEach((s, n) => { s.classList.toggle("past", n < i); if (n === i) s.setAttribute("aria-current", "step"); else s.removeAttribute("aria-current"); }); if (focus) parts[i].querySelector<HTMLElement>("input,textarea")!.focus();
+      if (!bar || !next || !back) return; const way = (i > at ? 1 : -1) * (rtl ? -1 : 1), moved = i !== at; at = i; const last = i === parts.length - 1; parts.forEach((p, n) => { p.hidden = n !== i; }); bar.hidden = false; back.hidden = i === 0; next.hidden = last; button.hidden = !last; bar.style.setProperty("--at", String(i));
+      [...bar.querySelectorAll("li:not(.rig)")].forEach((s, n) => { s.classList.toggle("past", n < i); if (n === i) s.setAttribute("aria-current", "step"); else s.removeAttribute("aria-current"); });
+      if (moved && !calm.matches) parts[i].animate([{ opacity: 0, translate: `${way * 28}px 0` }, { opacity: 1, translate: "0 0" }], { duration: 320, easing: "cubic-bezier(.23,1,.32,1)" }); if (focus) parts[i].querySelector<HTMLElement>("input,textarea")!.focus();
     };
     /** Marks the mistakes in the parts up to this one and goes to the first. */
-    const good = (upTo: number) => { for (let i = 0; i <= upTo; i++) { const bad = [...parts[i].querySelectorAll(".sc-field")].filter(b => !check(b)); if (bad.length) { if (i !== at) open(i, false); bad[0].querySelector<HTMLElement>("input,textarea")!.focus(); return false; } } return true; };
-    open(0, false); next?.addEventListener("click", () => { if (good(at)) open(at + 1); }); back?.addEventListener("click", () => open(at - 1));
+    const ready = (upTo: number) => { for (let i = 0; i <= upTo; i++) { const bad = [...parts[i].querySelectorAll(".sc-field")].filter(b => !check(b)); if (bad.length) { if (i !== at) open(i, false); bad[0].querySelector<HTMLElement>("input,textarea")!.focus(); return false; } } return true; };
+    open(0, false); next?.addEventListener("click", () => { if (ready(at)) open(at + 1); }); back?.addEventListener("click", () => open(at - 1));
     f.addEventListener("submit", async e => {
-      e.preventDefault(); result.replaceChildren(); if (at < parts.length - 1) { next!.click(); return; } if (!good(at)) return;
+      e.preventDefault(); result.replaceChildren(); if (at < parts.length - 1) { next!.click(); return; } if (!ready(at)) return;
       const data = new FormData(f); if (data.get("website") || Date.now() - opened < 2000) { say("bad", text.failed); return; } data.delete("website");
       const lines = summary(f, data), { url, email, whatsapp } = f.dataset;
       if (url) {
-        button.disabled = true; const label = button.textContent; button.textContent = text.sending;
+        const words = button.querySelector(".btn-load")!, label = words.textContent; button.disabled = true; button.setAttribute("aria-busy", "true"); words.textContent = text.sending;
         try {
           const body: Record<string, unknown> = { form: f.dataset.form, language: document.documentElement.lang, page: location.pathname }; for (const k of new Set(data.keys())) body[k] = f.querySelector(`[type=checkbox][name=${k}]`) ? data.getAll(k) : data.get(k);
           const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(String(r.status));
-          from("data-done"); f.reset(); open(0, false);
-        } catch { say("bad", text.failed); } finally { button.disabled = false; button.textContent = label; }
+          from("data-done"); f.reset(); boxes.forEach(good); open(0, false); f.classList.add("is-sent"); result.querySelector("[data-again]")!.addEventListener("click", () => { f.classList.remove("is-sent"); result.replaceChildren(); parts[0].querySelector<HTMLElement>("input,textarea")!.focus(); });
+        } catch { say("bad", text.failed); } finally { button.disabled = false; button.removeAttribute("aria-busy"); words.textContent = label; }
       } else if (email || whatsapp) {
         from("data-ways"); const message = `${text.title}\n\n${lines}`;
         const w = result.querySelector<HTMLAnchorElement>("[data-way=whatsapp]"), m = result.querySelector<HTMLAnchorElement>("[data-way=email]");

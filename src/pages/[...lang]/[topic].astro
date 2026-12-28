@@ -1,15 +1,17 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Ask from "../../components/Ask.astro"; import Blocks from "../../components/Blocks.astro"; import Intro from "../../components/Intro.astro"; import Next from "../../components/Next.astro";
+import Button from "../../components/Button.astro"; import Ask from "../../components/Ask.astro"; import Blocks from "../../components/Blocks.astro"; import Intro from "../../components/Intro.astro"; import Next from "../../components/Next.astro";
 import { form } from "../../content/form";
 import { topics } from "../../content/topics";
 import { langPaths, TOPICS, type Lang, type Topic } from "../../lib/lang";
 export const getStaticPaths = () => langPaths().flatMap(l => TOPICS.map(topic => ({ params: { ...l.params, topic }, props: { ...l.props, topic } })));
-const { lang, topic } = Astro.props as { lang: Lang; topic: Topic }, { text, img, form: kind, next, at } = topics[topic], t = text[lang];
+/** The shape of the opening: customers stand beside a picture, services have a large title above it, members a picture over the whole width. */
+const SHAPES: Partial<Record<Topic, "wide" | "side" | "above">> = { exporters: "side", importers: "side", "saudi-exporters": "side", "sea-freight": "wide", "road-freight": "wide", "air-freight": "wide", "customs-clearance": "side", storage: "above", "shared-containers": "above", carriers: "wide", warehouses: "above", agents: "side", "customs-brokers": "side", partners: "above" };
+const { lang, topic } = Astro.props as { lang: Lang; topic: Topic }, { text, img, form: kind, next, at } = topics[topic], t = text[lang], shape = SHAPES[topic] ?? "wide";
 ---
-<Base lang={lang} page={topic} title={t.title} description={t.lead}>
-  <Intro h1={t.h1} lead={t.lead} img={img} at={at}><a class="sc-btn hot" href="#form">{form[lang].send[kind]}</a></Intro>
-  <Blocks lang={lang} blocks={t.blocks} offer={kind === "carrier"} />
+<Base lang={lang} page={topic} title={t.title} description={t.lead} light={shape !== "wide"}>
+  <Intro h1={t.h1} lead={t.lead} img={img} at={at} shape={shape}><Button href="#form">{form[lang].send[kind]}</Button></Intro>
+  <Blocks lang={lang} blocks={t.blocks} offer={kind === "carrier"} turn={TOPICS.indexOf(topic) % 2 === 1} />
   <Ask lang={lang} h={t.formH} p={t.formP} kind={kind} img={img} at={at} />
   <div class="wrap"><Next lang={lang} pages={next} /></div>
 </Base>
