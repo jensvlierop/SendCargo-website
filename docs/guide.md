@@ -79,7 +79,7 @@ Use the controls that exist, so that the same thing looks and works the same on 
 | `data-line` | The line beside a list of steps fills |
 | `data-bars` | The bars of a figure grow once |
 
-The 3D container (`src/lib/box3d.ts`) and the movement load after the page itself, and the 3D only when somebody comes near it. After a change of the container, run `node scripts/box.mjs` to renew the picture that replaces it.
+The 3D container (`src/lib/box3d.ts`) and the movement load after the page itself, and the 3D only when somebody comes near it. A computer without a graphics card gets the picture, because 3D would make the page slow. Add `#3d` to the address to see it there too. After a change of the container, run `node scripts/box.mjs` to renew the picture that replaces it.
 
 ## Photos
 

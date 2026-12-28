@@ -47,7 +47,16 @@ export interface Stage {
 interface Options { /** The name on the side. */ name?: string; /** Keep the near wall, the roof and the doors. */ whole?: boolean }
 type Pallet = { x: number; y: number; z: number; l: number; w: number; now: number; to: number; wait: number };
 
+/** A computer without a graphics card draws 3D in software, which makes the whole page slow. It gets the picture. Tests and our own pictures ask for 3D with #3d in the address. */
+function slow(): boolean {
+  if (location.hash === "#3d") return false;
+  const gl = document.createElement("canvas").getContext("webgl2"), info = gl?.getExtension("WEBGL_debug_renderer_info"); if (!gl) return true;
+  const card = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); gl.getExtension("WEBGL_lose_context")?.loseContext();
+  return /swiftshader|llvmpipe|softpipe|basic render/i.test(card);
+}
+
 export function makeStage(canvas: HTMLCanvasElement, { name = "", whole = false }: Options = {}): Stage | null {
+  if (slow()) return null;
   let gl: WebGLRenderer; try { gl = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power", failIfMajorPerformanceCaveat: true }); } catch { return null; }
   const phone = matchMedia("(max-width: 760px)").matches, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   gl.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.6 : 2)); gl.toneMapping = NeutralToneMapping; gl.toneMappingExposure = 0.98; gl.shadowMap.enabled = true; gl.shadowMap.type = PCFShadowMap; gl.shadowMap.autoUpdate = false;
