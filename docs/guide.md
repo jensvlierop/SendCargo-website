@@ -51,7 +51,7 @@ The pages for customers, services, members and partners are built from blocks:
 
 One rule holds for everything: **what is still a plan is an outline, and what works is solid.** An empty field is a line and a filled one a block. The way ahead is dotted, the way that is done is a yellow line. The arrow of a button is an outline until you point at it. This look is for promotion: the website, presentations and posts. The platform keeps its own, calmer look.
 
-- `design-system.css` and `fonts` are copies: replace them as a whole. Put changes for the website in `controls.css` (what somebody can press or fill in), `site.css` (blocks and pages) and `plan.css` (blueprints, map, codes and flags).
+- `design-system.css` and `fonts` are copies: replace them as a whole. The design system has a part Promotion with the same elements and rules as this website. Change a rule in both. Put changes for the website in `controls.css` (what somebody can press or fill in), `site.css` (blocks and pages) and `plan.css` (blueprints, map, codes and flags).
 - White, near-black green (`--paper`) and thin lines. No pale washes, no haze over a photo, no gradients behind a text. A title never lies on a photo: it stands on white or on dark, and the photo is sharp beside it or below it.
 - Every corner is sharp and whole. No cut corners, no round ones. Only a radio button and a loading ring are round.
 - Readex Pro for all text, in English and Arabic. Large titles are thin (400), close together and not bold. Running text is 350, small titles 500.

@@ -277,6 +277,7 @@ img,canvas{display:block;max-width:100%}img{height:auto}[hidden]{display:none!im
 .sc-root .vista-sum{display:grid;align-content:end;gap:8px;padding:clamp(26px,3.4vw,56px);background:var(--accent);color:var(--on-accent)}.vista-sum strong,.dates dt{display:block;font:400 clamp(44px,5.4vw,88px)/1.05 var(--sc-f-display);letter-spacing:var(--tight);font-variant-numeric:tabular-nums}:lang(ar) :is(.vista-sum strong,.dates dt){line-height:1.35;font-size:clamp(38px,4.4vw,70px)}.vista-sum span{font:var(--lead)}
 .dates{display:grid;align-content:center;gap:28px;padding:clamp(26px,3.4vw,56px);background:var(--net),var(--paper)}.dates dt{font-size:clamp(32px,3.6vw,56px)}.dates dd{font:var(--lead)}
 @media(min-width:1000px){.vista-in{grid-template-columns:1.35fr 1fr}}
+@media(max-width:699px){.vista{min-height:0}.vista>.pic{bottom:auto;height:92vw}.vista-in{padding-block:66vw 0}}
 
 /* Saudi Arabia */
 .trade{display:grid;gap:clamp(36px,5vw,90px)}@media(min-width:1000px){.trade{grid-template-columns:1.2fr 1fr;align-items:end}}
