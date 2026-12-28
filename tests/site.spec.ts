@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { reachable } from "../src/lib/form";
 import { BOXES, charged, fits, floor, PACKS } from "../src/lib/load";
+import { flags, STEP_FLAGS } from "../src/content/flags";
+import { codes } from "../src/content/common";
 import { href, LANGS, PAGES } from "../src/lib/lang";
 
 /** Pages that were read before, so that the links of 48 pages are not fetched again and again. */
@@ -164,4 +166,19 @@ test("the contact form opens on the subject of the link", async ({ page }) => { 
 test("an email address or a phone number with country code can be reached", () => {
   for (const good of ["a@b.sa", "+966 50 123 4567", "0031 6 12345678", "+٩٦٦٥٠١٢٣٤٥٦٧"]) expect(reachable(good), good).toBe(true);
   for (const bad of ["", "a@b", "0501234567", "call me"]) expect(reachable(bad), bad).toBe(false);
+});
+
+test("each signal flag has one meaning, and it stands beside the flag on every page", async ({ page }) => {
+  expect(new Set(STEP_FLAGS).size).toBe(6); for (const lang of LANGS) expect(new Set(STEP_FLAGS.map(f => flags[lang].list[f].says)).size).toBe(6); expect(new Set(Object.values(codes)).size).toBe(Object.keys(codes).length);
+  for (const lang of LANGS) for (const p of PAGES) {
+    await page.goto(href(lang, p));
+    const alone = await page.locator("[data-flag]").evaluateAll(l => l.filter(f => !f.closest(".sign")).map(f => [f.getAttribute("data-flag")!, f.closest("li, .plan-head, .says, .step-flag")?.textContent ?? ""]));
+    for (const [flag, words] of alone) expect(words, `${lang} ${p}: ${flag}`).toContain(flags[lang].list[flag as "K"].says);
+    expect(await page.locator(".sign").count(), `${lang} ${p}`).toBeLessThanOrEqual(1);
+  }
+});
+
+test("the map on the home page runs in 3D, and is a picture without it", async ({ page }) => {
+  test.setTimeout(90_000); await page.goto("/"); await expect(page.locator(".hero-still.wide")).toBeVisible(); await expect(page.locator(".hero-tags")).toBeHidden();
+  await page.goto("/ar/#3d"); await page.reload(); await expect(page.locator(".hero")).toHaveClass(/live/, { timeout: 45_000 }); await expect(page.locator("[data-at=rotterdam]")).toHaveClass(/on/); await expect(page.locator("[data-at=riyadh]")).toBeInViewport();
 });
