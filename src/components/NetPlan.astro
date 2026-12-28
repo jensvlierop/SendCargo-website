@@ -1,0 +1,24 @@
+---
+/** A piece of the network as a plan: the coast without borders, stops with their codes, and the ways between them. A dotted way is a plan, a yellow one is done or is the subject of the page.
+    A way uses the lines of src/content/map.json when they know it, in both directions, and else a straight line. It shows as much of the map as the stops need. The map never turns round. */
+import coast from "../content/coast.json"; import map from "../content/map.json";
+import { codes, places, type Place } from "../content/common";
+import type { Lang } from "../lib/lang";
+export interface Way { from: Place; to: Place; /** Yellow and solid. Else it is dotted. */ done?: boolean; /** How thick, 1 is usual. */ wide?: number; /** Moves the line aside, so that two directions can lie next to each other. */ aside?: number }
+interface Props { lang: Lang; stops: readonly Place[]; ways: readonly Way[]; /** Describes the plan for somebody who can't see it. */ alt: string; /** Width divided by height. */ shape?: number; /** On which side of its stop a name stands. */ sides?: Partial<Record<Place, "up" | "down" | "east" | "west">>; class?: string }
+const { lang, stops, ways, alt, shape = 1.6, sides = {}, class: more } = Astro.props;
+const at = map.places as unknown as Record<Place, [number, number]>, side = { rotterdam: "up", antwerp: "west", jeddah: "west", riyadh: "down", dammam: "up", jubail: "up", milan: "up", genoa: "down", frankfurt: "east", munich: "east", ...sides };
+const legs = map.routes.flatMap(r => r.legs.map((l, i) => ({ a: r.stops[i], b: r.stops[i + 1], ...l })));
+const line = (w: Way) => legs.find(l => (l.a === w.from && l.b === w.to) || (l.a === w.to && l.b === w.from))?.d ?? `M${at[w.from].join(" ")}L${at[w.to].join(" ")}`;
+/** Every point that has to be seen: the stops and the numbers in the lines. */
+const seen = [...stops.map(s => at[s]), ...ways.flatMap(w => { const n = line(w).match(/-?[\d.]+/g)!.map(Number); return n.flatMap((x, i) => (i % 2 ? [] : [[x, n[i + 1]] as [number, number]])); })];
+const xs = seen.map(p => p[0]), ys = seen.map(p => p[1]), mid = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2], need = Math.max(Math.max(...xs) - Math.min(...xs), (Math.max(...ys) - Math.min(...ys)) * shape, 60) * 1.42, w = need, h = need / shape, x0 = mid[0] - w / 2, y0 = mid[1] - h / 2, k = w / 900;
+const near = (r: number[]) => r.some((v, i) => i % 2 === 0 && v > x0 - 20 && v < x0 + w + 20 && r[i + 1] > y0 - 20 && r[i + 1] < y0 + h + 20);
+const shore = (coast as number[][]).filter(near).map(r => `M${r[0]} ${r[1]}L${r.slice(2).join(" ")}`).join(""), step = w / 12, first = (v: number) => Math.ceil(v / step) * step;
+const net = Array.from({ length: 12 }, (_, i) => `M${first(x0) + i * step} ${y0}v${h}`).join("") + Array.from({ length: Math.ceil(12 / shape) }, (_, i) => `M${x0} ${first(y0) + i * step}h${w}`).join("");
+const lit = new Set(ways.filter(x => x.done).flatMap(x => [x.from, x.to]));
+---
+<div class:list={["net-plan", more]} dir="ltr" style={`aspect-ratio:${shape}`} role="img" aria-label={alt}>
+  <svg viewBox={`${x0} ${y0} ${w} ${h}`} aria-hidden="true"><path class="np-net" d={net} /><path class="np-coast" d={shore} />{ways.map(x => <path class:list={["np-way", { done: x.done }]} d={line(x)} style={`stroke-width:${(x.done ? 3.4 : 1.7) * k * (x.wide ?? 1)};${x.done ? "" : `stroke-dasharray:${5 * k} ${5.5 * k};`}`} transform={x.aside ? `translate(${x.aside * k} ${-x.aside * k})` : undefined} />)}</svg>
+  {stops.map(s => <span class:list={["np-stop", side[s], { done: lit.has(s) }]} style={`left:${((at[s][0] - x0) / w) * 100}%;top:${((at[s][1] - y0) / h) * 100}%`} aria-hidden="true"><b><i>{codes[s]}</i><span lang={lang}>{places[lang][s]}</span></b></span>)}
+</div>

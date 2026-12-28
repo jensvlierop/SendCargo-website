@@ -32,7 +32,7 @@
 @media(max-width:999px){.days i{height:56px;padding:8px}.days .cells{width:calc(var(--n)*20%)}}
 
 /* a plan that is read from the end */
-.back ol{border-top:1px solid var(--rule-dark)}.back li{display:grid;gap:12px 28px;padding-block:14px;border-bottom:1px solid var(--rule-dark)}.back-name{display:flex;align-items:center;gap:16px}.back .flag,.no-flag{width:40px;height:40px}.no-flag{flex:none}
+.back ol{border-top:1px solid var(--rule-dark)}.back li{display:grid;gap:12px 28px;padding-block:14px;border-bottom:1px solid var(--rule-dark)}.back-name{display:flex;align-items:center;gap:16px}.back .flag,.no-flag{width:40px;height:40px}.no-flag{flex:none}.back q{display:block;font:350 14px/20px var(--sc-f-text);color:var(--pale)}
 .lane{position:relative;display:grid;grid-template-columns:repeat(12,1fr);align-items:center;min-height:48px;background:repeating-linear-gradient(90deg,var(--rule-dark) 0 1px,#0000 1px calc(100%/12))}.lane>*{grid-row:1}.bar{grid-column:var(--from)/var(--to);height:48px;box-shadow:inset 0 0 0 1.5px var(--mint);background:var(--paper)}.bar.last{background:var(--accent);box-shadow:none}.back li:first-child p{color:#fff;font:var(--sc-strong)}
 .lane p{padding-inline:18px;color:var(--pale);z-index:1}
 @media(min-width:1000px){.back li{grid-template-columns:minmax(230px,1fr) 3.4fr;align-items:center}.lane .before{grid-column:1/var(--from);justify-self:end}.lane .in{grid-column:var(--from)/-1}.lane .after{grid-column:var(--to)/-1}}

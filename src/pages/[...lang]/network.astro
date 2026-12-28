@@ -10,7 +10,7 @@ const { lang } = Astro.props as { lang: Lang }, t = network[lang];
   <Intro lang={lang} drawing="port" h1={t.h1} lead={t.lead} img="yard"><Button href="#who">{t.who.h}</Button></Intro>
   <section class="band who" id="who"><div class="wrap"><div class="duo"><h2>{t.who.h}</h2><p>{t.who.p}</p></div><Choose lang={lang} pages={MEMBERS} /></div></section>
   <section class="band panel sheet"><div class="wrap"><div class="duo"><h2>{t.plan.h}</h2><p>{t.plan.p}</p></div><Plan lang={lang} /></div></section>
-  <Steps h={t.check.h} p={t.check.p} list={t.check.list as [string, string][]} img="sign" />
+  <Steps lang={lang} h={t.check.h} p={t.check.p} list={t.check.list as [string, string][]} img="sign" />
   <section class="band"><div class="wrap phone-split"><div><h2>{t.phone.h}</h2><p>{t.phone.p}</p></div><Shot lang={lang} name="phonecarrier" alt={t.phone.alt} phone /></div></section>
   <div class="wrap"><Next lang={lang} pages={MEMBERS} /></div>
 </Base>
