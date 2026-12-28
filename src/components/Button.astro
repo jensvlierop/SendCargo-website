@@ -1,0 +1,7 @@
+---
+/** The button of the website: a load and the cab that pulls it. The cab holds the icon and shows the state: ready, busy, done.
+    `hot` is the one button that matters most on a page. The others are plain, without a cab. */
+interface Props { href?: string; kind?: "hot" | "dark" | "light" | "line"; icon?: string; type?: "button" | "submit"; small?: boolean; class?: string; [more: `data-${string}`]: string | boolean | undefined; hidden?: boolean }
+const { href, kind = "hot", icon = "arrow-right", type = "button", small, class: more, ...rest } = Astro.props, Tag = href ? "a" : "button", cab = kind === "hot";
+---
+<Tag class:list={["btn", kind, { cab, small }, more]} {href} type={href ? undefined : type} {...rest}><span class="btn-load"><slot /></span>{cab && <span class="btn-cab" aria-hidden="true"><i class={`sc-ic sc-ic-${icon}`}></i><i class={`sc-ic sc-ic-${icon}`}></i></span>}</Tag>

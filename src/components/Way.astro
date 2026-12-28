@@ -1,0 +1,41 @@
+---
+/** From and to: two fields that belong together, with a button that turns them round. They suggest places, and take every other answer too. */
+import { countries, place, places } from "../content/common";
+import { form } from "../content/form";
+import type { Lang } from "../lib/lang";
+interface Props { lang: Lang; /** Goes before the names, so that ids stay unique on a page. */ id: string; flat?: boolean; asked?: boolean; hints?: [string, string] }
+const { lang, id, flat, asked, hints } = Astro.props, t = form[lang], list = Object.entries(places[lang]).map(([k, v]) => [v, countries[lang][place[k as keyof typeof place]]]);
+---
+<div class:list={["way-pair", { flat }]} data-way-pair data-places={JSON.stringify(list)}>
+  {(["from", "to"] as const).map((n, i) => { const key = `${id}-${n}`, hint = t.fields[n].hint; return (
+    <div class="sc-field"><div class="field"><i class="sc-ic sc-ic-pin" aria-hidden="true"></i><label for={key}>{t.fields[n].label}</label>
+      <input id={key} name={n} type="text" maxlength="300" autocomplete="off" required={asked} placeholder={hints?.[i] ?? hint} role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls={`${key}-list`} />
+      <span class="field-state" aria-hidden="true"><i class="sc-ic sc-ic-check"></i></span>
+      <ul class="places" id={`${key}-list`} role="listbox" aria-label={t.suggest} hidden></ul></div></div>
+  ); })}
+  <button class="knob turn-way" type="button" data-turn aria-label={t.swap} title={t.swap} hidden><i class="sc-ic sc-ic-swap" aria-hidden="true"></i></button>
+</div>
+<script>
+  for (const pair of document.querySelectorAll<HTMLElement>("[data-way-pair]")) {
+    const all = JSON.parse(pair.dataset.places!) as [string, string][], inputs = [...pair.querySelectorAll<HTMLInputElement>("input")], turn = pair.querySelector<HTMLButtonElement>("[data-turn]")!, told = (i: HTMLInputElement) => i.dispatchEvent(new Event("input", { bubbles: true }));
+    turn.hidden = false; turn.addEventListener("click", () => { const [a, b] = inputs; [a.value, b.value] = [b.value, a.value]; quiet = true; told(a); told(b); quiet = false; if (!matchMedia("(prefers-reduced-motion: reduce)").matches) turn.firstElementChild!.animate([{ rotate: "0deg" }, { rotate: "180deg" }], { duration: 380, easing: "cubic-bezier(.23,1,.32,1)" }); });
+    let quiet = false;
+    for (const input of inputs) {
+      const list = input.parentElement!.querySelector<HTMLElement>("[role=listbox]")!, other = inputs.find(x => x !== input)!; let at = -1;
+      const close = () => { list.hidden = true; at = -1; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); };
+      const point = (i: number) => { const rows = [...list.children]; at = (i + rows.length) % rows.length; rows.forEach((r, n) => r.setAttribute("aria-selected", String(n === at))); input.setAttribute("aria-activedescendant", rows[at].id); rows[at].scrollIntoView({ block: "nearest" }); };
+      const take = (name: string) => { input.value = name; quiet = true; told(input); quiet = false; close(); };
+      const open = () => {
+        const typed = input.value.trim().toLocaleLowerCase(), fit = all.filter(([n, c]) => n !== other.value.trim() && (n.toLocaleLowerCase().includes(typed) || c.toLocaleLowerCase().startsWith(typed)));
+        if (!fit.length || fit.some(([n]) => n.toLocaleLowerCase() === typed)) return close();
+        list.replaceChildren(...fit.map(([n, c], i) => { const li = document.createElement("li"), pin = document.createElement("i"), land = document.createElement("small"); li.role = "option"; li.id = `${list.id}-${i}`; li.ariaSelected = "false"; pin.className = "sc-ic sc-ic-pin"; land.textContent = c; li.append(pin, n, land); li.addEventListener("pointerdown", e => e.preventDefault()); li.addEventListener("click", () => take(n)); return li; }));
+        at = -1; list.hidden = false; input.setAttribute("aria-expanded", "true"); input.removeAttribute("aria-activedescendant");
+      };
+      input.addEventListener("input", () => { if (!quiet) open(); }); input.addEventListener("click", open); input.addEventListener("blur", close);
+      input.addEventListener("keydown", e => {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (list.hidden) open(); if (!list.hidden) point(e.key === "ArrowDown" ? at + 1 : at < 0 ? -1 : at - 1); }
+        else if (e.key === "Enter" && at >= 0) { e.preventDefault(); take(all.find(([n]) => list.children[at].childNodes[1].textContent === n)![0]); } else if (e.key === "Escape" && !list.hidden) { e.stopPropagation(); close(); }
+      });
+    }
+  }
+</script>

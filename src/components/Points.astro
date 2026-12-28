@@ -1,0 +1,10 @@
+---
+/** A few things to say about one subject: as large lines beside a title that stays, or as tiles of different sizes. */
+interface Props { h: string; p?: string; list: readonly (readonly [string, string])[]; tiles?: boolean; dark?: boolean }
+const { h, p, list, tiles, dark } = Astro.props;
+---
+{tiles ? (
+  <section class="band"><div class="wrap"><div class="duo"><h2>{h}</h2>{p && <p>{p}</p>}</div><ul class:list={["tiles", `of${list.length}`]}>{list.map(([a, b]) => <li><h3>{a}</h3><p>{b}</p></li>)}</ul></div></section>
+) : (
+  <section class:list={["band", "lines", { "panel deep": dark }]}><div class="wrap lines-in"><div class="stays"><h2>{h}</h2>{p && <p>{p}</p>}</div><ul>{list.map(([a, b]) => <li><h3>{a}</h3><p>{b}</p></li>)}</ul></div></section>
+)}

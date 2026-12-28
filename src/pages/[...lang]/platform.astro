@@ -1,5 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
+import Points from "../../components/Points.astro";
 import End from "../../components/End.astro";
 import Plan from "../../components/Plan.astro"; import Tour from "../../components/Tour.astro";
 import { home } from "../../content/home";
@@ -10,11 +11,11 @@ export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang }, t = platform[lang];
 ---
 <Base lang={lang} page="platform" title={t.title} description={t.lead}>
-  <section class="intro app"><div class="wrap app-in"><div class="intro-text"><h1>{t.h1}</h1><p>{t.lead}</p></div><Shot lang={lang} name="shipment" alt={home[lang].platform.alt} eager sizes="(max-width: 999px) 94vw, 900px" /></div></section>
+  <section class="intro app panel first"><div class="wrap app-in"><div class="intro-in"><h1>{t.h1}</h1><p>{t.lead}</p></div><Shot lang={lang} name="shipment" alt={home[lang].platform.alt} eager sizes="(max-width: 999px) 94vw, 900px" /></div></section>
   <section class="band"><div class="wrap"><Tour lang={lang} /></div></section>
-  <section class="band sand"><div class="wrap"><div class="duo"><h2>{home[lang].plan.h}</h2><p>{home[lang].plan.p}</p></div><Plan lang={lang} /></div></section>
+  <section class="band panel sheet"><div class="wrap"><div class="duo"><h2>{home[lang].plan.h}</h2><p>{home[lang].plan.p}</p></div><Plan lang={lang} /></div></section>
   <section class="band"><div class="wrap phone-split"><div><h2>{t.phone.h}</h2><p>{t.phone.p}</p></div><Shot lang={lang} inside="ar" name="phone" alt={t.phone.alt} phone /></div></section>
-  <section class="band points deep"><div class="wrap"><div class="duo"><h2>{t.factsH}</h2></div><ul class="stack of4">{t.facts.map(([a, b]) => <li><h3>{a}</h3><p>{b}</p></li>)}</ul></div></section>
-  <section class="band"><div class="wrap duo rows-in"><h2>{t.trust.h}</h2><dl class="rows">{t.trust.list.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl></div></section>
+  <Points h={t.factsH} list={t.facts as [string, string][]} dark />
+  <Points h={t.trust.h} list={t.trust.list as [string, string][]} tiles />
   <End lang={lang} />
 </Base>

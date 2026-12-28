@@ -1,0 +1,33 @@
+---
+/** One container that opens, fills and closes while the page scrolls: the opening of the story that Journey.astro goes on with.
+    Without a script, with less motion or on a computer without fast graphics, a picture of the loaded container stands beside the texts. */
+import { Image } from "astro:assets";
+import { inside } from "../content/interactive";
+import type { Lang } from "../lib/lang";
+import still from "../assets/box.webp";
+const { lang } = Astro.props as { lang: Lang }, t = inside[lang];
+---
+<section class="inside" data-inside><div class="inside-stage panel">
+  <h2>{t.h}</h2>
+  <div class="inside-view"><Image src={still} alt={t.alt} widths={[700, 1400]} sizes="(max-width: 999px) 94vw, 62vw" quality={84} /><canvas aria-hidden="true" data-name="SendCargo"></canvas></div>
+  <ol>{t.list.map(([h, p], i) => <li class:list={{ now: i === 0 }}><h3>{h}</h3><p>{p}</p></li>)}</ol>
+</div></section>
+<script>
+  import { near } from "../lib/near";
+  const root = document.querySelector<HTMLElement>("[data-inside]"), calm = matchMedia("(prefers-reduced-motion: reduce)");
+  if (root && !calm.matches) near(root, async () => {
+    const [{ makeStage }, { gsap, ScrollTrigger }] = await Promise.all([import("../lib/box3d"), import("../lib/gsap")]);
+    await document.fonts.load('600 40px "Readex Pro"'); const canvas = root.querySelector("canvas")!, after = root.nextElementSibling!, was = after.getBoundingClientRect().top; root.classList.add("live"); const stage = makeStage(canvas, { name: canvas.dataset.name, whole: true }); if (!stage) { root.classList.remove("live"); return; }
+    // The story makes the page longer. Whoever is already past it stays at the same place.
+    if (was <= innerHeight / 2) scrollBy({ top: after.getBoundingClientRect().top - was, behavior: "instant" });
+    const list = [...root.querySelectorAll("li")], starts = [0, 0.25, 0.54, 0.8], s = { round: -34, above: 9, far: 12.4, doors: 0, skin: 1, loaded: 0, x: 0 };
+    stage.fill("c20", { count: 10, kind: "euro", height: 170, weight: 500, stack: false }); stage.loaded(0);
+    const show = () => { stage.look({ round: s.round, above: s.above, far: s.far, x: s.x, y: 1.2 }); stage.doors(s.doors); stage.skin(s.skin); stage.loaded(s.loaded); };
+    // One line of time, from 0 to 1, that the scroll moves back and forth.
+    const line = gsap.timeline({ defaults: { ease: "power2.inOut" }, onUpdate: show, scrollTrigger: { trigger: root, start: "top top", end: "bottom bottom", scrub: 0.6, onUpdate: q => { const at = starts.filter(x => q.progress >= x).length - 1; list.forEach((l, i) => { l.classList.toggle("now", i === at); l.classList.toggle("past", i < at); }); } } });
+    line.to(s, { round: 58, above: 12, duration: 0.24 }, 0).to(s, { doors: 1, duration: 0.16, ease: "power1.inOut" }, 0.14).to(s, { x: 0.6, far: 12.6, duration: 0.2 }, 0.14)
+      .to(s, { loaded: 1, duration: 0.24, ease: "none" }, 0.28).to(s, { round: 22, above: 22, x: 0, far: 11.4, duration: 0.18 }, 0.52).to(s, { doors: 0, duration: 0.1 }, 0.54).to(s, { skin: 0, duration: 0.07, ease: "none" }, 0.57)
+      .to(s, { round: 38, duration: 0.14, ease: "none" }, 0.7).to(s, { skin: 1, duration: 0.07, ease: "none" }, 0.8).to(s, { round: 26, above: 8, far: 12.4, duration: 0.16 }, 0.84);
+    show(); ScrollTrigger.refresh();
+  });
+</script>

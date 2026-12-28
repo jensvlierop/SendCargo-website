@@ -6,13 +6,18 @@ const company: Field = { name: "company", auto: "organization" }, you: Field[] =
 /** The steps of each form, with the fields of each step. */
 export const FORMS: Record<FormKind, { step: keyof (typeof form)["en"]["steps"]; fields: Field[] }[]> = {
   quote: [{ step: "route", fields: [{ name: "from" }, { name: "to" }, { name: "mode", type: "one" }] }, { step: "goods", fields: [{ name: "goods", type: "area" }, { name: "date", type: "date", optional: true }] }, { step: "you", fields: [{ ...company, optional: true, full: true }, ...you] }],
-  project: [{ step: "project", fields: [{ name: "site" }, { name: "day", type: "date" }, { name: "parts", type: "area" }] }, { step: "you", fields: [{ ...company, full: true }, ...you] }],
+  project: [{ step: "project", fields: [{ name: "site", full: true }, { name: "day", type: "date", full: true }, { name: "parts", type: "area" }] }, { step: "you", fields: [{ ...company, full: true }, ...you] }],
   carrier: [{ step: "work", fields: [{ name: "does", type: "some" }, { name: "routes", full: true }, { name: "fleet", optional: true, full: true }] }, { step: "company", fields: [company, { name: "country", auto: "country-name" }, ...you] }],
   warehouse: [{ step: "space", fields: [{ name: "place", full: true }, { name: "jobs", type: "some" }, { name: "room", optional: true, full: true }] }, { step: "company", fields: [{ ...company, full: true }, ...you] }],
   agent: [{ step: "country", fields: [{ name: "countries", full: true }, { name: "knows", type: "some" }, { name: "languages", optional: true, full: true }] }, { step: "company", fields: [{ ...company, full: true }, ...you] }],
   broker: [{ step: "licence", fields: [{ name: "licensed", full: true }, { name: "best", optional: true, full: true }] }, { step: "company", fields: [{ ...company, full: true }, ...you] }],
   partner: [{ step: "idea", fields: [{ name: "organisation" }, { name: "country", auto: "country-name" }, { name: "idea", type: "area" }, ...you] }],
   contact: [{ step: "message", fields: [{ name: "subject", type: "one" }, { name: "message", type: "area" }, ...you] }],
+};
+/** The sign in front of each field and choice. */
+export const ICONS = {
+  fields: { goods: "package", date: "calendar", site: "pin", day: "calendar", parts: "boxes", routes: "globe", fleet: "truck", place: "warehouse", room: "boxes", countries: "globe", languages: "languages", licensed: "done", best: "package", organisation: "building", idea: "message", company: "building", country: "globe", message: "message", name: "user", reach: "mail" } as Record<string, string>,
+  options: { advise: "compass", sea: "ship", road: "truck", air: "plane", combine: "combine", store: "boxes", pack: "open", cool: "cold", bonded: "lock", ports: "anchor", airports: "flight", borders: "truck", offices: "bank", ship: "package", join: "hands", partnership: "building", press: "news" } as Record<string, string>,
 };
 type Ask = { label: string; hint?: string; options?: Record<string, string> };
 const asks = <T extends Record<string, Ask>>(x: T): { [K in keyof T]: Ask } => x;
@@ -32,7 +37,7 @@ export const form = both(
       name: { label: "Your name" }, reach: { label: "Email or phone", hint: "A phone number with country code" },
     }),
     send: { quote: "Request a quote", project: "Request a plan", carrier: "Join as a carrier", warehouse: "Offer your space", agent: "Become an agent", broker: "Join as a customs broker", partner: "Start the conversation", contact: "Send your message" },
-    next: "Next", back: "Back", optional: "optional", progress: "Steps of the form",
+    next: "Next", back: "Back", swap: "Swap from and to", suggest: "Places", again: "Fill in another one", soon: [[7, "In a week"], [14, "In two weeks"], [30, "In a month"]] as [number, string][], optional: "optional", progress: "Steps of the form",
     privacy: "We use your details only to answer you.", privacyLink: "Read the privacy notice",
     missing: "Fill in this field.", missingKind: "Choose at least one.", badReach: "Fill in an email address, or a phone number with country code.",
     sending: "Sending", sent: "Thank you. We received it.", sentText: "Someone from SendCargo will contact you.", failed: "It was not sent. Your answers are still here, so you can try again.",
@@ -42,7 +47,7 @@ export const form = both(
   {
     steps: { route: "المسار", goods: "البضاعة", you: "بياناتكم", project: "المشروع", work: "عملكم", company: "شركتكم", space: "مساحتكم", country: "بلدكم", licence: "ترخيصكم", idea: "فكرتكم", message: "رسالتكم" },
     fields: asks({
-      from: { label: "من", hint: "المدينة أو الميناء أو عنوان المصنع" }, to: { label: "إلى", hint: "المدينة أو الميناء أو العنوان" }, mode: { label: "كيف تُنقل؟", options: { advise: "انصحوني", sea: "بحرًا", road: "برًا", air: "جوًا" } },
+      from: { label: "من", hint: "مدينة أو ميناء أو مصنع" }, to: { label: "إلى", hint: "مدينة أو ميناء أو عنوان" }, mode: { label: "كيف تُنقل؟", options: { advise: "انصحوني", sea: "بحرًا", road: "برًا", air: "جوًا" } },
       goods: { label: "ما الذي تريدون شحنه؟", hint: "البضاعة، والوزن أو عدد المنصات إن كان معروفًا" }, date: { label: "تاريخ جاهزية البضاعة" },
       site: { label: "أين الموقع؟", hint: "المدينة أو العنوان" }, day: { label: "في أي يوم يجب أن تصل؟" }, parts: { label: "ما الذي يجب أن يصل؟", hint: "البضاعة، وبلدان المنشأ، ومقاس أكبر قطعة ووزنها" },
       does: { label: "ما نشاطكم؟", options: { road: "نقل بري", sea: "نقل بحري", air: "نقل جوي", combine: "تجميع الحمولات" } }, routes: { label: "أين تعملون؟", hint: "البلدان أو المسارات، مثل جدة إلى الرياض" }, fleet: { label: "ما حجم أسطولكم؟", hint: "مثل: 10 شاحنات، 4 منها مبرّدة" },
@@ -54,7 +59,7 @@ export const form = both(
       name: { label: "الاسم" }, reach: { label: "البريد الإلكتروني أو الهاتف", hint: "رقم الهاتف مع رمز الدولة" },
     }),
     send: { quote: "طلب عرض سعر", project: "طلب خطة", carrier: "الانضمام كناقل", warehouse: "عرض مساحتكم", agent: "العمل كوكيل", broker: "الانضمام كمخلّص جمركي", partner: "بدء الحديث", contact: "إرسال الرسالة" },
-    next: "التالي", back: "السابق", optional: "اختياري", progress: "خطوات النموذج",
+    next: "التالي", back: "السابق", swap: "تبديل نقطة الانطلاق والوجهة", suggest: "أماكن", again: "تعبئة نموذج آخر", soon: [[7, "بعد أسبوع"], [14, "بعد أسبوعين"], [30, "بعد شهر"]] as [number, string][], optional: "اختياري", progress: "خطوات النموذج",
     privacy: "نستخدم بياناتكم للرد عليكم فقط.", privacyLink: "قراءة إشعار الخصوصية",
     missing: "يرجى تعبئة هذا الحقل.", missingKind: "يرجى اختيار خيار واحد على الأقل.", badReach: "يرجى كتابة بريد إلكتروني، أو رقم هاتف مع رمز الدولة.",
     sending: "جارٍ الإرسال", sent: "شكرًا لكم، وصلنا طلبكم.", sentText: "سيتواصل معكم أحد أفراد فريق سند كارجو.", failed: "لم يتم الإرسال. ما زالت إجاباتكم هنا، ويمكنكم المحاولة مرة أخرى.",

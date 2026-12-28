@@ -27,21 +27,43 @@ export const journey = both(
   },
 );
 
+/** The box that opens and fills while the page scrolls. The shares at which each text starts are in src/components/Box.astro. */
+export const inside = both(
+  {
+    h: "Look inside one shipment", alt: "An orange container with its near side open. Ten pallets with boxes stand on the wooden floor.",
+    list: [
+      ["It starts empty", "You tell us what you send, what it weighs and when it is ready. That is enough to begin."],
+      ["Your pallets find their place", "Do they fill a container, or a part of one? You pay for the way that fits what you send."],
+      ["The papers match the pallets", "The invoice and the packing list have to say exactly what is inside. We compare them before the doors close."],
+      ["Doors closed, plan open", "The carrier, the customs broker and you now read the same plan. The container can leave."],
+    ],
+  },
+  {
+    h: "نظرة داخل شحنة واحدة", alt: "حاوية برتقالية جانبها القريب مفتوح، وعلى أرضيتها الخشبية عشر منصات تحمل صناديق.",
+    list: [
+      ["البداية حاوية فارغة", "أخبرونا بما ترسلونه ووزنه وموعد جاهزيته. هذا يكفي للبدء."],
+      ["لكل منصة مكانها", "هل تملأ بضاعتكم حاوية أم جزءًا منها؟ تدفعون مقابل الطريقة التي تناسب ما ترسلونه."],
+      ["المستندات تطابق المنصات", "يجب أن تذكر الفاتورة وقائمة التعبئة ما في الداخل تمامًا. نقارنها قبل إغلاق الأبواب."],
+      ["الأبواب مغلقة والخطة مفتوحة", "يقرأ الناقل والمخلّص الجمركي وأنتم الخطة نفسها الآن. الحاوية جاهزة للمغادرة."],
+    ],
+  },
+);
+
 export const load = both(
   {
     h: "How much room do you need?", p: "Set your pallets and see what they fill. Then ask a price for exactly that load.",
-    kind: "Pallet", kinds: { euro: "Euro, 120 × 80 cm", block: "Block, 120 × 100 cm" }, count: "Number of pallets", height: "Height of a pallet", weight: "Weight of a pallet", stack: "Another pallet may stand on top",
+    kind: "Pallet", kinds: { euro: "Euro, 120\u00a0×\u00a080\u00a0cm", block: "Block, 120\u00a0×\u00a0100\u00a0cm" }, count: "Number of pallets", height: "Height of a pallet", weight: "Weight of a pallet", stack: "Another pallet may stand on top",
     boxes: { c20: "20 ft container", c40: "40 ft container", truck: "European trailer" }, floor: "of the floor", used: "loaded", tonnes: "t", metres: "m³", kilos: "kg", cm: "cm",
     fits: "It fits in one.", more: "You need {n}.", heavy: "The weight decides here, not the room.", small: "You use less than half. A shared container or a part load is probably cheaper.", tall: "Too high for this one.",
-    ask: "Ask a price for this load", note: "This is a first guide. The exact limits depend on the carrier, the roads and how the load is packed.",
+    ask: "Ask a price for this load", drag: "Drag to turn it", less: "Less", moreOf: "More", alt: "A drawing of the load in the container", note: "This is a first guide. The exact limits depend on the carrier, the roads and how the load is packed.",
     text: "{n} pallets ({kind}), {h} cm high, {w} kg each, {t} tonnes in total. Chosen: {box}.", stackText: "Can be stacked.",
   },
   {
     h: "كم من المساحة تحتاجون؟", p: "حددوا منصاتكم لتروا ما تشغله، ثم اطلبوا سعرًا لهذه الحمولة تمامًا.",
-    kind: "المنصة", kinds: { euro: "أوروبية، 120 × 80 سم", block: "قياسية، 120 × 100 سم" }, count: "عدد المنصات", height: "ارتفاع المنصة", weight: "وزن المنصة", stack: "يمكن رص منصة أخرى فوقها",
+    kind: "المنصة", kinds: { euro: "أوروبية، 120\u00a0×\u00a080\u00a0سم", block: "قياسية، 120\u00a0×\u00a0100\u00a0سم" }, count: "عدد المنصات", height: "ارتفاع المنصة", weight: "وزن المنصة", stack: "يمكن رص منصة أخرى فوقها",
     boxes: { c20: "حاوية 20 قدمًا", c40: "حاوية 40 قدمًا", truck: "مقطورة أوروبية" }, floor: "من الأرضية", used: "الحمولة", tonnes: "طن", metres: "م³", kilos: "كغ", cm: "سم",
     fits: "تكفي واحدة.", more: "تحتاجون إلى {n}.", heavy: "الوزن هو الذي يحدد هنا، لا المساحة.", small: "تستخدمون أقل من النصف. الحاوية المشتركة أو الحمولة الجزئية أوفر على الأرجح.", tall: "الارتفاع أكبر من المتاح هنا.",
-    ask: "طلب سعر لهذه الحمولة", note: "هذا تقدير أولي. تتوقف الحدود الدقيقة على الناقل والطرق وطريقة التعبئة.",
+    ask: "طلب سعر لهذه الحمولة", drag: "اسحبوا لتدويرها", less: "أقل", moreOf: "أكثر", alt: "رسم للحمولة داخل الحاوية", note: "هذا تقدير أولي. تتوقف الحدود الدقيقة على الناقل والطرق وطريقة التعبئة.",
     text: "{n} منصة ({kind})، بارتفاع {h} سم، ووزن {w} كغ لكل منها، والمجموع {t} طن. الاختيار: {box}.", stackText: "يمكن رصها.",
   },
 );

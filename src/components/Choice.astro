@@ -1,0 +1,6 @@
+---
+/** One answer out of a few, or more than one. */
+interface Props { name: string; id: string; options: Record<string, string>; icons?: Record<string, string>; many?: boolean; first?: string }
+const { name, id, options, icons, many, first } = Astro.props, all = Object.entries(options);
+---
+<div class={many ? "pick-some" : `pick-one of${all.length}`} style={many ? undefined : `--n:${all.length}`}>{all.map(([k, v], i) => <label><input type={many ? "checkbox" : "radio"} name={name} value={k} id={`${id}-${k}`} checked={!many && (first ? first === k : i === 0)} />{icons?.[k] && <i class={`sc-ic sc-ic-${icons[k]}`} aria-hidden="true"></i>}{v}{many && <span class="mark" aria-hidden="true"><svg viewBox="0 0 26 26"><path d="M7.5 13.4l3.8 3.8 7.4-8" /></svg></span>}</label>)}</div>

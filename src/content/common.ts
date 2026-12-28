@@ -52,3 +52,6 @@ export const places = both(
   { rotterdam: "روتردام", jeddah: "جدة", riyadh: "الرياض", milan: "ميلانو", genoa: "جنوة", dammam: "الدمام", frankfurt: "فرانكفورت", antwerp: "أنتويرب", jubail: "الجبيل", munich: "ميونخ" },
 );
 export const modes = both({ sea: "Sea", road: "Road", air: "Air" }, { sea: "بحري", road: "بري", air: "جوي" });
+/** The country of each place, for the list under a field. */
+export const place = { rotterdam: "nl", jeddah: "sa", riyadh: "sa", milan: "it", genoa: "it", dammam: "sa", frankfurt: "de", antwerp: "be", jubail: "sa", munich: "de" } as const;
+export const countries = both({ nl: "Netherlands", sa: "Saudi Arabia", it: "Italy", de: "Germany", be: "Belgium" }, { nl: "هولندا", sa: "السعودية", it: "إيطاليا", de: "ألمانيا", be: "بلجيكا" });

@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Intro from "../../components/Intro.astro"; import Photo from "../../components/Photo.astro"; import Next from "../../components/Next.astro";
+import Button from "../../components/Button.astro"; import Points from "../../components/Points.astro"; import Intro from "../../components/Intro.astro"; import Photo from "../../components/Photo.astro"; import Next from "../../components/Next.astro";
 import { common } from "../../content/common";
 import { EXPORTS, saudi, SOURCES } from "../../content/saudi";
 import { topics } from "../../content/topics";
@@ -10,15 +10,15 @@ const { lang } = Astro.props as { lang: Lang }, t = saudi[lang], most = EXPORTS[
 const sources: [string, string][] = [["European Commission, 2026", SOURCES.eu], ["Arab News", SOURCES.gdp], ["Asharq Al-Awsat", SOURCES.centres], ["Vision 2030, annual report 2024", SOURCES.vision], ["AGBI", SOURCES.expo], ["Olympics.com", SOURCES.cup]];
 ---
 <Base lang={lang} page="saudi-arabia" title={t.title} description={t.lead}>
-  <Intro h1={t.h1} lead={t.lead} img="city" at="60%"><a class="sc-btn hot" href={href(lang, "partners", "#form")}>{t.partner.button}</a></Intro>
-  <section class="band"><div class="wrap"><h2>{t.trade.h}</h2><div class="trade">
+  <Intro h1={t.h1} lead={t.lead} img="city" at="60%"><Button href={href(lang, "partners", "#form")}>{t.partner.button}</Button></Intro>
+  <section class="band"><div class="wrap"><div class="duo"><h2>{t.trade.h}</h2></div><div class="trade">
     <div class="sums"><p class="big"><strong>{t.trade.total}</strong><span>{t.trade.totalText}</span></p><p class="mid"><strong>{t.trade.out}</strong><span>{t.trade.outText}</span></p><p class="mid"><strong>{t.trade.back}</strong><span>{t.trade.backText}</span></p></div>
-    <figure class="bars"><figcaption>{t.trade.chart}</figcaption><ul>{EXPORTS.map(([k, n]) => <li><span>{t.trade.names[k]}</span><span class="bar"><i style={`width:${(n / most) * 100}%`}></i><b>{n}</b></span></li>)}</ul></figure>
+    <figure class="bars" data-bars><figcaption>{t.trade.chart}</figcaption><ul>{EXPORTS.map(([k, n]) => <li><span>{t.trade.names[k]}</span><span class="bar"><i style={`width:${(n / most) * 100}%`}></i><b>{n}</b></span></li>)}</ul></figure>
   </div></div></section>
-  <section class="band sand"><div class="wrap"><h2>{t.goals.h}</h2><div class="goals">{t.goals.list.map(([a, b, c]) => <article><h3><span class="lab">{t.goals.goal}</span>{a}</h3><div class="now"><span class="lab">{t.goals.now}</span><p>{b}</p></div><div class="part"><span class="lab">{t.goals.part}</span><p>{c}</p></div></article>)}</div><p class="small">{t.goals.note}</p></div></section>
-  <section class="vista dates-in"><div class="vista-pic" data-slow><Photo name="site" at="55%" /></div><div class="wrap vista-in"><div><h2>{t.dates.h}</h2><p>{t.dates.p}</p><a class="sc-btn on-dark" href={href(lang, "projects")}>{topics.projects.text[lang].nav}</a></div><dl class="dates">{t.dates.list.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl></div></section>
-  <section class="band points"><div class="wrap"><div class="duo"><h2>{t.local.h}</h2></div><ul class="stack of4">{t.local.list.map(([a, b]) => <li><h3>{a}</h3><p>{b}</p></li>)}</ul></div></section>
-  <section class="end plain"><div class="wrap"><h2>{t.partner.h}</h2><p>{t.partner.p}</p><a class="sc-btn hot" href={href(lang, "partners", "#form")}>{t.partner.button}</a></div></section>
+  <section class="band panel sheet"><div class="wrap"><div class="duo"><h2>{t.goals.h}</h2></div><div class="goals">{t.goals.list.map(([a, b, c]) => <article><h3><span class="lab">{t.goals.goal}</span>{a}</h3><div class="now"><span class="lab">{t.goals.now}</span><p>{b}</p></div><div class="part"><span class="lab">{t.goals.part}</span><p>{c}</p></div></article>)}</div><p class="small">{t.goals.note}</p></div></section>
+  <section class="vista panel" data-grow><div class="pic" data-slow><Photo name="site" at="55%" /></div><div class="wrap vista-in"><div><h2>{t.dates.h}</h2><p>{t.dates.p}</p><Button kind="light" href={href(lang, "projects")}>{topics.projects.text[lang].nav}</Button></div><dl class="dates">{t.dates.list.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl></div></section>
+  <Points h={t.local.h} list={t.local.list as [string, string][]} tiles />
+  <section class="end plain panel"><div class="wrap"><h2>{t.partner.h}</h2><p>{t.partner.p}</p><Button href={href(lang, "partners", "#form")}>{t.partner.button}</Button></div></section>
   <div class="wrap"><Next lang={lang} pages={["importers", "saudi-exporters", "carriers"]} /></div>
   <aside class="sources"><div class="wrap"><h2>{common[lang].sources}</h2><ul dir="ltr">{sources.map(([n, u]) => <li><a href={u} rel="noopener">{n}</a></li>)}</ul></div></aside>
 </Base>

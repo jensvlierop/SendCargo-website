@@ -5,9 +5,9 @@ import { href, type Lang } from "../lib/lang";
 interface Props { lang: Lang; h: string; p: string; list: [string, string, string][] }
 const { lang, h, p, list } = Astro.props, t = papers[lang], count = (n: number) => t.ready.replace("{n}", String(n)).replace("{all}", String(list.length));
 ---
-<section class="papers" data-papers={t.ready} data-done={t.done}><div class="wrap papers-in">
+<section class="papers panel" data-papers={t.ready} data-done={t.done}><div class="wrap papers-in">
   <div class="papers-text"><h2>{h}</h2><p>{p}</p><p class="papers-count" role="status" data-count>{count(0)}</p><div class="papers-bar" aria-hidden="true">{list.map(() => <i></i>)}</div><a class="more" href={href(lang, "contact")}>{t.ask}</a></div>
-  <ul>{list.map(([a, b, who]) => <li><label><input type="checkbox" /><span class="paper"><strong>{a}</strong><span>{b}</span><em>{t.from} {who}</em></span></label></li>)}</ul>
+  <ul>{list.map(([a, b, who]) => <li><label><input type="checkbox" /><span class="mark" aria-hidden="true"><svg viewBox="0 0 26 26"><path d="M7.5 13.4l3.8 3.8 7.4-8" /></svg></span><span class="paper"><strong>{a}</strong><span>{b}</span><em>{t.from} {who.replace(/^(The|Your?)\b/, w => w.toLowerCase())}</em></span></label></li>)}</ul>
 </div></section>
 <script>
   for (const r of document.querySelectorAll<HTMLElement>("[data-papers]")) r.addEventListener("change", () => { const all = r.querySelectorAll<HTMLInputElement>("input"), n = [...all].filter(x => x.checked).length; r.querySelector("[data-count]")!.textContent = r.dataset.papers!.replace("{n}", String(n)).replace("{all}", String(all.length)) + (n === all.length ? `. ${r.dataset.done}` : ""); r.querySelectorAll(".papers-bar i").forEach((x, i) => x.classList.toggle("on", i < n)); });

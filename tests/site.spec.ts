@@ -7,7 +7,7 @@ import { href, LANGS, PAGES } from "../src/lib/lang";
 const read = new Map<string, string>();
 for (const lang of LANGS) for (const page of PAGES) test(`${lang} ${page || "home"} is complete`, async ({ page: p }) => {
   const problems: string[] = []; p.on("pageerror", e => problems.push(e.message)); p.on("response", r => { if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`); });
-  for (const width of [360, 768, 1024, 1440]) {
+  for (const width of [360, 768, 1024, 1250, 1440]) {
     await p.setViewportSize({ width, height: 800 }); await p.goto(href(lang, page));
     expect(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), `wider than ${width}`).toBeLessThanOrEqual(0);
   }
@@ -26,7 +26,7 @@ test("a visitor chooses another route on the map", async ({ page }) => {
   await page.goto("/"); await expect(page.locator("[data-route=rotterdam-riyadh]")).toBeVisible();
   await page.getByRole("button", { name: /Riyadh Munich/ }).click();
   await expect(page.locator("[data-route=riyadh-munich]")).toBeVisible(); await expect(page.locator("[data-route=rotterdam-riyadh]")).toBeHidden(); await expect(page.locator("[data-legs=riyadh-munich]")).toBeVisible();
-  await page.locator("[data-legs=riyadh-munich] .sc-btn").click(); await expect(page.locator("#quote-from")).toHaveValue("Riyadh"); await expect(page.locator("#quote-to")).toHaveValue("Munich");
+  await page.locator("[data-legs=riyadh-munich] .btn").click(); await expect(page.locator("#quote-from")).toHaveValue("Riyadh"); await expect(page.locator("#quote-to")).toHaveValue("Munich");
 });
 
 test("a carrier offers to do one part of a route", async ({ page }) => {
@@ -40,8 +40,8 @@ test("the menu opens on a phone and closes with Escape", async ({ page }) => {
 });
 
 test("the menu is closed when a page opens, at every width", async ({ page }) => {
-  for (const width of [390, 768, 1024, 1110]) { await page.setViewportSize({ width, height: 800 }); await page.goto("/"); await expect(page.locator(".menu > summary")).toBeVisible(); await expect(page.locator(".drop").first()).toBeHidden(); }
-  await page.setViewportSize({ width: 1130, height: 800 }); await page.goto("/"); await expect(page.locator(".drop summary").first()).toBeVisible();
+  for (const width of [390, 768, 1024, 1230]) { await page.setViewportSize({ width, height: 800 }); await page.goto("/"); await expect(page.locator(".menu > summary")).toBeVisible(); await expect(page.locator(".drop").first()).toBeHidden(); }
+  await page.setViewportSize({ width: 1250, height: 800 }); await page.goto("/"); await expect(page.locator(".drop summary").first()).toBeVisible();
 });
 
 test("the menu leads to the page of each kind of visitor", async ({ page }) => {
@@ -51,6 +51,7 @@ test("the menu leads to the page of each kind of visitor", async ({ page }) => {
 
 test("the container travels while the page scrolls", async ({ page }) => {
   await page.goto("/"); const now = page.locator(".journey-list .now h3"); const to = (share: number) => page.evaluate(s => { const j = document.querySelector<HTMLElement>(".journey")!; scrollTo({ top: j.offsetTop + (j.offsetHeight - innerHeight) * s, behavior: "instant" }); }, share);
+  await to(0.05); await expect(page.locator(".inside")).toHaveClass(/live/); await page.waitForTimeout(300);
   for (const [share, name] of [[0.05, "Collection"], [0.45, "At sea"], [0.8, "Customs"], [0.98, "Delivery"]] as const) { await to(share); await expect(now).toHaveText(name); }
   await page.emulateMedia({ reducedMotion: "reduce" }); await page.reload(); for (const h of await page.locator(".journey-list h3").all()) await expect(h).toBeVisible();
 });
@@ -75,6 +76,27 @@ test("the paper check counts what is ready", async ({ page }) => {
 
 test("the delivery terms show who arranges which part", async ({ page }) => {
   await page.goto("/exporters/"); await page.getByRole("button", { name: "EXW" }).click(); await expect(page.locator(".term:visible .buyer")).toHaveCount(6); await page.getByRole("button", { name: "DDP" }).click(); await expect(page.locator(".term:visible .seller")).toHaveCount(6);
+});
+
+test("somebody who offers work finds the pages for companies in logistics on the home page", async ({ page }) => {
+  await page.goto("/"); const carriers = page.locator("#main").getByRole("link", { name: /^Carriers/ }); await expect(carriers).toBeHidden(); await page.getByRole("radio", { name: "For companies in logistics" }).check({ force: true }); await expect(carriers).toBeVisible();
+});
+
+test("a place can be picked from the list, and from and to can change places", async ({ page }) => {
+  await page.goto("/ship/"); const from = page.locator("#quote-from"), to = page.locator("#quote-to"), list = page.getByRole("listbox"), swap = page.getByRole("button", { name: "Swap from and to" }).last();
+  await from.click(); await expect(list).toBeVisible(); await from.pressSequentially("jed"); await expect(list.getByRole("option")).toHaveCount(1); await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter"); await expect(from).toHaveValue("Jeddah"); await expect(list).toBeHidden();
+  await to.fill("Milan"); await page.keyboard.press("Escape"); await swap.click(); await expect(from).toHaveValue("Milan"); await expect(to).toHaveValue("Jeddah");
+});
+
+test("the plus and the minus beside a slider move it by one step", async ({ page }) => {
+  await page.goto("/shared-containers/"); const count = page.locator(".load [name=count]"), knobs = page.locator(".load .knob"), before = Number(await count.inputValue());
+  await knobs.nth(1).click(); await expect(count).toHaveValue(String(before + 1)); await knobs.nth(0).click(); await expect(count).toHaveValue(String(before));
+});
+
+test("without 3D the load is drawn, and the story of the container has a picture", async ({ page }) => {
+  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; }); const problems: string[] = []; page.on("pageerror", e => problems.push(e.message));
+  await page.goto("/shared-containers/"); await page.locator(".load").scrollIntoViewIfNeeded(); await page.waitForTimeout(800); await expect(page.locator(".load-view svg").first()).toBeVisible();
+  await page.goto("/"); const img = page.locator(".inside img").first(); await img.scrollIntoViewIfNeeded(); await expect(img).toBeVisible(); expect(problems).toEqual([]);
 });
 
 const step = (p: Page) => p.locator("[data-form] [data-next]").click();

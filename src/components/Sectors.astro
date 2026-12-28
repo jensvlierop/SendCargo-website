@@ -5,4 +5,4 @@ import { href, type Lang } from "../lib/lang";
 import Photo from "./Photo.astro";
 const { lang } = Astro.props as { lang: Lang }, t = industries[lang];
 ---
-<ul class="sectors">{SECTORS.map(s => <li><a href={href(lang, "industries", `#${s}`)}><Photo name={SECTOR_PHOTOS[s]} sizes="(max-width: 999px) 48vw, 260px" /><strong>{t.list[s].h}</strong></a></li>)}</ul>
+<ul class="sectors">{SECTORS.map(s => <li><a href={href(lang, "industries", `#${s}`)}><span class="frame"><Photo name={SECTOR_PHOTOS[s]} sizes="(max-width: 999px) 60vw, 420px" /></span><strong>{t.list[s].h}</strong></a></li>)}</ul>
