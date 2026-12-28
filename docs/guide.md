@@ -36,6 +36,12 @@ The pages for customers, services, members and partners are built from blocks:
 | Boxes packed loosely or tightly | Air freight | `src/lib/scenes/air.ts`, with the sizes in `PACKS` and the rule of 167 kilos in `src/lib/load.ts`. It packs itself once, then the visitor chooses |
 | A pallet in the warehouse | Storage | `src/lib/scenes/storage.ts`. It follows the five steps beside it |
 | A steel building that goes back to the factory | Projects | `src/lib/scenes/building.ts`. It follows the five steps of the plan, from the last day to the first |
+| Containers and trucks at one scale | Sea, road | `Scale.astro`, drawn in metres in `src/lib/draw/side.ts`. A row with figures shows its load when you read it or point at it |
+| What your boxes count as | Air freight | `Weigh.astro`, with the texts in `src/content/weigh.ts` and the rule of 167 kilos in `src/lib/load.ts` |
+| Six places in a container | Shared containers | `Share.astro`. The places come from `src/lib/load.ts`, so they are the same as in the load planner |
+| Three papers, one mistake | Customs | `Compare.astro`. The papers are an example, and say so |
+| Free and agreed days | Storage | `Days.astro`. An example, not a promise of a number of free days |
+| A plan that is read back | Projects | `Back.astro`. The order is fixed, the lengths are an example. Don’t write weeks beside it without a confirmation |
 | Papers to tick | Importers, exporters, customs, brokers | A list in the text of the page. Nothing is kept or sent |
 
 ## Texts
@@ -51,7 +57,7 @@ The pages for customers, services, members and partners are built from blocks:
 
 One rule holds for everything: **what is still a plan is an outline, and what works is solid.** An empty field is a line and a filled one a block. The way ahead is dotted, the way that is done is a yellow line. The arrow of a button is an outline until you point at it. This look is for promotion: the website, presentations and posts. The platform keeps its own, calmer look.
 
-- `design-system.css` and `fonts` are copies: replace them as a whole. Put changes for the website in `controls.css` (what somebody can press or fill in), `site.css` (blocks and pages) and `plan.css` (blueprints, map, codes and flags).
+- `design-system.css` and `fonts` are copies: replace them as a whole. Put changes for the website in `controls.css` (what somebody can press or fill in), `site.css` (blocks and pages), `services.css` (the parts that explain a service) and `plan.css` (blueprints, map, codes and flags).
 - White, near-black green (`--paper`) and thin lines. No pale washes, no haze over a photo, no gradients behind a text. A title never lies on a photo: it stands on white or on dark, and the photo is sharp beside it or below it.
 - Every corner is sharp and whole. No cut corners, no round ones. Only a radio button and a loading ring are round.
 - Readex Pro for all text, in English and Arabic. Large titles are thin (400), close together and not bold. Running text is 350, small titles 500.

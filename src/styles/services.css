@@ -45,3 +45,6 @@
 .weigh-end{display:grid;gap:16px 28px;align-items:center;padding:clamp(18px,2vw,30px);background:var(--sheet);color:var(--ink);--sc-focus:var(--focus)}.weigh-end p{font:var(--h3);min-height:2.7em;display:grid;align-content:center}@media(min-width:760px){.weigh-end{grid-template-columns:1fr auto}}
 @media(max-width:760px){.weigh-steps ol{grid-template-columns:repeat(3,1fr)}.weigh-steps li{padding:10px 8px;font-size:14px;white-space:nowrap}.weigh .load-in{margin-inline:-8px}.weigh-end .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){.weigh-out dl div::after,.side .goods{transition:none}}
+
+/* on a phone Riyadh stands so close to Jeddah that its name moves aside */
+@media(max-width:699px){.net-block .np-stop.to-down b{transform:translateX(-20%)}}

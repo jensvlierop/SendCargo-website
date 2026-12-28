@@ -63,7 +63,7 @@ test("the container opens in 3D while the page scrolls", async ({ page }) => {
 });
 
 test("the load planner shows what fits and fills in the form", async ({ page }) => {
-  await page.goto("/shared-containers/"); const set = (n: string, v: number) => page.locator(`.load [name=${n}]`).fill(String(v)), says = page.locator("[data-answer]");
+  await page.goto("/sea-freight/"); const set = (n: string, v: number) => page.locator(`.load [name=${n}]`).fill(String(v)), says = page.locator("[data-answer]");
   await set("count", 4); await expect(says).toContainText("less than half"); await set("count", 30); await expect(says).toContainText("You need 3."); await set("height", 240); await expect(says).toContainText("Too high");
   await set("height", 100); await set("count", 12); await page.locator("[data-ask]").click(); await expect(page.locator("#quote-goods")).toHaveValue(/^12 pallets .*100 cm high.*6 tonnes/);
 });
