@@ -20,7 +20,7 @@ export interface Net { still(share: number): void; stop(): void }
 interface View { round: number; above: number; x: [number, number]; y: [number, number] }
 const VIEWS: Record<"ltr" | "rtl" | "tall" | "tallRtl", View> = {
   ltr: { round: 15, above: 44, x: [0.42, 0.95], y: [0.2, 0.86] }, rtl: { round: 66, above: 44, x: [0.06, 0.56], y: [0.18, 0.8] },
-  tall: { round: 18, above: 52, x: [0.05, 0.9], y: [0.13, 0.38] }, tallRtl: { round: 62, above: 52, x: [0.07, 0.94], y: [0.13, 0.38] },
+  tall: { round: 18, above: 52, x: [0.05, 0.9], y: [0.13, 0.38] }, tallRtl: { round: 62, above: 52, x: [0.07, 0.94], y: [0.17, 0.39] },
 };
 
 export function network(root: HTMLElement, canvas: HTMLCanvasElement, rtl: boolean): Net | null {
