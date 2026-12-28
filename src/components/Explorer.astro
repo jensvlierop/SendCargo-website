@@ -32,7 +32,7 @@ const say = (n: number) => t.part.replace("{n}", String(n)), arrow = "sc-ic sc-i
             <defs><mask id={`m-${r.id}`} maskUnits="userSpaceOnUse" x="0" y="0" width={w} height={h}>{r.legs.map(l => <path d={l.d} class="veil" data-veil />)}</mask></defs>
             {r.legs.map(l => <path d={l.d} class={`way under ${l.mode}`} />)}<g mask={`url(#m-${r.id})`}>{r.legs.map((l, n) => <path d={l.d} class={`way ${l.mode}`} data-line={n} />)}</g>
           </svg>
-          {r.stops.map((s, n) => <span class={`stop ${side[s]}`} data-stop={n} style={`left:${(at[s][0] / w) * 100}%;top:${(at[s][1] / h) * 100}%`}><b lang={lang}><i dir="ltr">{code(s)}</i><span>{name[s]}</span></b></span>)}
+          {r.stops.map((s, n) => <span class={`stop to-${side[s]}`} data-stop={n} style={`left:${(at[s][0] / w) * 100}%;top:${(at[s][1] / h) * 100}%`}><b lang={lang}><i dir="ltr">{code(s)}</i><span>{name[s]}</span></b></span>)}
           <span class="cargo" data-cargo style={`left:${(at[r.stops.at(-1)!][0] / w) * 100}%;top:${(at[r.stops.at(-1)!][1] / h) * 100}%`} aria-hidden="true">{r.legs.map((l, n) => <i class={`sc-ic sc-ic-${icon[l.mode]}`} data-leg={n} hidden={n !== r.legs.length - 1}></i>)}</span>
         </div>
       ))}
