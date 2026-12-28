@@ -51,9 +51,13 @@ test("the menu leads to the page of each kind of visitor", async ({ page }) => {
 
 test("the container travels while the page scrolls", async ({ page }) => {
   await page.goto("/"); const now = page.locator(".journey-list .now h3"); const to = (share: number) => page.evaluate(s => { const j = document.querySelector<HTMLElement>(".journey")!; scrollTo({ top: j.offsetTop + (j.offsetHeight - innerHeight) * s, behavior: "instant" }); }, share);
-  await to(0.05); await expect(page.locator(".inside")).toHaveClass(/live/); await page.waitForTimeout(300);
   for (const [share, name] of [[0.05, "Collection"], [0.45, "At sea"], [0.8, "Customs"], [0.98, "Delivery"]] as const) { await to(share); await expect(now).toHaveText(name); }
   await page.emulateMedia({ reducedMotion: "reduce" }); await page.reload(); for (const h of await page.locator(".journey-list h3").all()) await expect(h).toBeVisible();
+});
+
+test("the container opens in 3D while the page scrolls", async ({ page }) => {
+  test.setTimeout(90_000); await page.goto("/#3d"); const story = page.locator(".inside"); await story.scrollIntoViewIfNeeded(); await expect(story).toHaveClass(/live/, { timeout: 45_000 });
+  await page.evaluate(() => { const e = document.querySelector<HTMLElement>(".inside")!; scrollTo({ top: e.offsetTop + (e.offsetHeight - innerHeight) * 0.4, behavior: "instant" }); }); await expect(story.locator("li").nth(1)).toHaveClass(/now/, { timeout: 30_000 });
 });
 
 test("the load planner shows what fits and fills in the form", async ({ page }) => {
