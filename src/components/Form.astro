@@ -26,7 +26,7 @@ const text = { missing: t.missing, missingKind: t.missingKind, badReach: t.badRe
     <p>{t.privacy} <a href={href(lang, "privacy")}>{t.privacyLink}</a></p>
   </div>
   <div class="result" role="status" tabindex="-1" data-result></div>
-  <template data-done><div class="sent"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" /><path d="M25 41.5l10.5 10.5L56 29.5" /></svg><strong>{t.sent}</strong><p>{t.sentText}</p><Button kind="line" data-again>{t.again}</Button></div></template>
+  <template data-done><div class="sent"><svg viewBox="0 0 80 80" aria-hidden="true"><path class="stamp" d="M4 4H76V62L62 76H4Z" /><path d="M25 41.5l10.5 10.5L56 29.5" /></svg><strong>{t.sent}</strong><p>{t.sentText}</p><Button kind="line" data-again>{t.again}</Button></div></template>
   <template data-ways><div class="ways"><strong>{t.compose}</strong><div class="acts">{c.whatsapp && <a class="btn dark" data-way="whatsapp" target="_blank" rel="noopener"><span class="btn-load">{t.whatsapp}</span></a>}{c.email && <a class="btn line" data-way="email"><span class="btn-load">{t.email}</span></a>}</div></div></template>
 </form>
 <script>

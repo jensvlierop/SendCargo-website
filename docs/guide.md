@@ -28,7 +28,7 @@ The pages for customers, services, members and partners are built from blocks:
 
 | Part | Where | What it needs |
 |---|---|---|
-| Look inside one shipment | Home | The 3D container in `src/lib/box3d.ts`. It turns, opens and fills while the page scrolls. Without 3D, or for somebody who asked for less motion, it is a picture with four texts |
+| Look inside one shipment | Home | The 3D container in `src/lib/box3d.ts`. It starts as a drawing in lines, turns into steel, opens and fills while the page scrolls. Without 3D, or for somebody who asked for less motion, it is a picture with four texts |
 | Follow one container | Home | `src/lib/journey.ts` says where the truck, the crane and the ship are at each moment. Without a script, or for somebody who asked for less motion, it is a picture with six texts |
 | Route explorer | Home, Carriers | `src/content/map.json`. For carriers, each part has a button that fills in the form |
 | Load planner | Ship, sea, road, shared containers, exporters | `src/lib/load.ts` holds the sizes and the most pallets for each container. It is a first guide, and says so. The load is shown in 3D and can be turned by hand. Without 3D it is a drawing |
@@ -47,9 +47,12 @@ The pages for customers, services, members and partners are built from blocks:
 ## Look
 
 - The website goes further than the platform. It uses the same colours, type and controls, and adds pictures over the whole width, very large titles and calm greys and greens around them. `design-system.css` and `fonts` are copies: replace them as a whole, and put changes for the website in `controls.css` and `site.css`.
-- A page is a yard: large blocks with round corners stand on a light ground, with a small gap between them, like containers. Titles are large, close together and not bold.
-- Orange is what moves the load: the container, the truck and the steps of a form, and the one button that matters most on a page. Don’t use it for anything else.
-- The photos bring the colour. Keep what stands around them quiet: white, grey-green and dark green, no drawings or patterns.
+- A page is a stowed ship: large blocks fill the whole width and stand close together, with only a thin seam between them. Titles are large, close together and not bold.
+- Every corner is sharp. Only a radio button, a loading ring and a dot on a map are round.
+- A block that stands on its own, such as a picture, a form or a button, may have one corner cut off, always the lower one at the end of the line. The size is `--cut-l`, and `--cut-s` for a button. One cut for each thing, and none on a block that fills the width.
+- Yellow (`--accent`) is what moves the load: the container, the truck, the steps of a form, what you have chosen, and the one button that matters most. Use it for one or two things in a view. On white, yellow is a surface with dark words on it, never a word or a thin line.
+- Yellow is not the colour of a place. Each place has a colour of its own in the design system, such as Rotterdam, Casablanca and Hamburg. A colour of a place doesn’t say that SendCargo has an office there, so don’t suggest that.
+- The photos bring the other colours. Keep what stands around them quiet: white, grey-green and dark green. The only pattern is the thin grid (`--net`) on dark blocks that show a model or the platform.
 - Movement shows something: the journey, a route, a load, what a button does. A text that is not read yet is never hidden to make it appear. Everything stands still for somebody who asked their computer for less motion.
 - Use start and end in the styles, never left and right. Only the map and the journey keep their direction. Some photos behind a title are mirrored in Arabic, so that the title stays on the calm side.
 - Look at each change at 1440 and 390 pixels, in both languages: `node scripts/look.mjs`.
@@ -60,7 +63,7 @@ Use the controls that exist, so that the same thing looks and works the same on 
 
 | Control | Use it for | How it works |
 |---|---|---|
-| `Button.astro` | An action or the next page | A load with a cab: the words and the arrow are two parts, and the arrow pulls when you point at it. It turns into a wheel while something is sent. One orange button for each view, the others are green, white or a line |
+| `Button.astro` | An action or the next page | A load with a cab: the words and the arrow are two parts. When you point at it, the load fills with dark green and the arrow pulls. It turns into a wheel while something is sent. One yellow button for each view, the others are green, white or a line |
 | A field, in `Form.astro` | Something to write | The question stands large in the empty field and moves up when you start. It gets a tick when the answer is good, and says below it what is wrong. An icon goes with each question, in `ICONS` in `src/content/form.ts` |
 | `Way.astro` | From and to | Two fields that belong together, with a button that swaps them and a list of places. Other places can be written too |
 | `Choice.astro` | One of a few, or several | One of a few is a bar with a part that slides. Several are tiles to tick |
@@ -79,7 +82,9 @@ Use the controls that exist, so that the same thing looks and works the same on 
 | `data-line` | The line beside a list of steps fills |
 | `data-bars` | The bars of a figure grow once |
 
-The 3D container (`src/lib/box3d.ts`) and the movement load after the page itself, and the 3D only when somebody comes near it. A computer without a graphics card gets the picture, because 3D would make the page slow. Add `#3d` to the address to see it there too. After a change of the container, run `node scripts/box.mjs` to renew the picture that replaces it.
+The picture at the top of the home page opens like the slats of a shutter. That is a style, without a script, and happens once.
+
+The 3D container (`src/lib/box3d.ts`) and the movement load after the page itself, and the 3D only when somebody comes near it. A computer without a graphics card gets the picture, because 3D would make the page slow. Add `#3d` to the address to see it there too. After a change of the container, run `node scripts/box.mjs` to renew the picture that replaces it. It uses `#box`, which leaves out the floor.
 
 ## Photos
 
@@ -152,4 +157,5 @@ A hidden field and a wait of two seconds stop simple robots.
 | English at `/`, Arabic at `/ar/` | Each page has its own address in each language, so search engines and shared links find the right one |
 | Real photos, and one 3D scene that looks real | The first drawn pictures looked like a cartoon, which doesn’t fit a company that carries expensive goods. The journey stays a 3D model, because a photo can’t show one container from door to door |
 | Three.js for the container, GSAP for movement while scrolling | A container that opens and fills as you scroll can’t be done well with styles only. Both are free for this use. Small things, such as a button, move with styles |
+| Sharp corners, one cut corner and yellow, since December 2026 | The round corners and the orange felt soft and usual. Steel, seams and a safety colour fit freight better, and yellow stays apart from the colours of the places |
 | Forms on the website instead of signing up in the platform | The platform can’t send emails to new companies yet. When it can, the buttons can lead there |
