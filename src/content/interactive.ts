@@ -30,7 +30,7 @@ export const journey = both(
 /** The box that opens and fills while the page scrolls. The shares at which each text starts are in src/components/Box.astro. */
 export const inside = both(
   {
-    h: "Look inside one shipment", alt: "An orange container with its near side open. Ten pallets with boxes stand on the wooden floor.",
+    h: "Look inside one shipment", alt: "A yellow container with its near side open. Ten pallets with boxes stand on the wooden floor.",
     list: [
       ["It starts empty", "You tell us what you send, what it weighs and when it is ready. That is enough to begin."],
       ["Your pallets find their place", "Do they fill a container, or a part of one? You pay for the way that fits what you send."],
@@ -39,7 +39,7 @@ export const inside = both(
     ],
   },
   {
-    h: "نظرة داخل شحنة واحدة", alt: "حاوية برتقالية جانبها القريب مفتوح، وعلى أرضيتها الخشبية عشر منصات تحمل صناديق.",
+    h: "نظرة داخل شحنة واحدة", alt: "حاوية صفراء جانبها القريب مفتوح، وعلى أرضيتها الخشبية عشر منصات تحمل صناديق.",
     list: [
       ["البداية حاوية فارغة", "أخبرونا بما ترسلونه ووزنه وموعد جاهزيته. هذا يكفي للبدء."],
       ["لكل منصة مكانها", "هل تملأ بضاعتكم حاوية أم جزءًا منها؟ تدفعون مقابل الطريقة التي تناسب ما ترسلونه."],

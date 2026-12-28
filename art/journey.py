@@ -72,7 +72,7 @@ def scenery():
     # Saudi Arabia
     o = terrain(330, 190, '#c79a66', (690, 175, -.4), 22, .018, 260, flat=lambda x, y: min(1, max(0, (y+75)/60))*min(1, max(0, (x+150)/70)), seed=5); o.material_slots[0].material = desert()
     for i in range(170): x, y = R.uniform(556, 700), R.choice((R.uniform(-60, -11), R.uniform(3, 8), R.uniform(46, 90))); bush(x, y, 0, R.uniform(.3, .9))
-    flat([(572, 0), (640, 0), (640, 50), (572, 50)], .03, asphalt('#77716a')); group(lambda: shed(54, 24, 10, '#dad6cb', '#d9cfbb', docks=6, stripe=ORANGE), (606, 32, 0)); rig(583.5, 11.4, math.pi/2, WHITE); rig(610.5, 11.4, math.pi/2, '#8a3a29'); rig(628.5, 11.4, math.pi/2, '#a9adab', '#23364d')
+    flat([(572, 0), (640, 0), (640, 50), (572, 50)], .03, asphalt('#77716a')); group(lambda: shed(54, 24, 10, '#dad6cb', '#d9cfbb', docks=6, stripe=YELLOW), (606, 32, 0)); rig(583.5, 11.4, math.pi/2, WHITE); rig(610.5, 11.4, math.pi/2, '#8a3a29'); rig(628.5, 11.4, math.pi/2, '#a9adab', '#23364d')
     for x in frange(556, 700, 9.5): palm(x+R.random(), -10.6, 0, 7+R.random()*2); (x < 572 or x > 640) and palm(x+R.random(), 3, 0, 7+R.random()*2)
     for i in range(9): R.random() < .8 and car(575+i*2.9, 3.4, .05, math.pi/2)
     for x, y, w, h in ((560, 26, 13, 14), (560, 45, 14, 22), (650, 16, 14, 18), (668, 14, 13, 12), (652, 38, 15, 26), (670, 36, 13, 16)):
@@ -83,7 +83,7 @@ def feeder(L=78, B=15):
     """The ship in the story: the bridge is in front, so that the cranes reach the containers."""
     n = hull(L, B, .2); side, deck = paint('#123c35'), plain('#6b4035', .85, 0, .9)
     prism(n, 6, side, (0, 0, -.5)); prism([(x*1.002, y*1.008) for x, y in n], 1.4, plain('#712a1e'), (0, 0, -1)); prism([(x*.985, y*.95) for x, y in n], .08, deck, (0, 0, 5.5)); prism([(x*1.003, y*1.008) for x, y in n], .22, plain('#dcd9d0'), (0, 0, 4.5)); rail(n, 5.5)
-    bridge(L*.285, 5.5, B*.94, 7, 3, '#123c35', ORANGE); [(cyl(L*.42, s*1.8, 5.6, .5, 1.2, plain('#3b4a46'), (math.pi/2, 0, 0)), cyl(L*.45, s*1.2, 5.6, .16, .6, plain('#2a2c2c'))) for s in (-1, 1)]; box(L*.42, 0, 5.6, 1.6, 1.4, 1.1, '#3b4a46')
+    bridge(L*.285, 5.5, B*.94, 7, 3, '#123c35', YELLOW); [(cyl(L*.42, s*1.8, 5.6, .5, 1.2, plain('#3b4a46'), (math.pi/2, 0, 0)), cyl(L*.45, s*1.2, 5.6, .16, .6, plain('#2a2c2c'))) for s in (-1, 1)]; box(L*.42, 0, 5.6, 1.6, 1.4, 1.1, '#3b4a46')
     for b in range(4):
         box(-L/2+8.6+b*12.9, 0, 5.4, 12.3, B*.93, .5, plain('#5e4138'), bev=.05); [box(-L/2+2.1+b*12.9, y, 5.6, .35, .35, 3.4, plain('#8b8e8a'), bev=0) for y in (-6.6, -2.2, 2.2, 6.6)]
         for r in range(5):
@@ -96,5 +96,5 @@ def shot(name, fn, cx, cz, w, h, scale, alpha=True, samples=40, floor=False):
     t = time.time(); kit.R.seed(11); reset(); light(); fn(); floor and catcher(); cam(cx, cz, w); render(kit.out(name), round(w*PX), round(h*PX), samples, scale, .32, alpha=alpha); print(name, round(time.time()-t), flush=True)
 if __name__ == '__main__':
     s = float(sys.argv[1]); only = sys.argv[2:]
-    for n, a in dict(journey=(scenery, LEN/2, TOP-HIGH/2, LEN, HIGH, s, False), rig=(lambda: truck(ORANGE, WHITE, False), 1, 1, 24, 10, s, True, 40, True), load=(lambda: container(0, 0, 0, ORANGE), 0, 1, 14, 6, s), feeder=(feeder, 0, 4, 84, 44, s), wake=(lambda: wake(0, 0, .1, 0, 78, 7.4, .2, 1.8), -22, 4, 140, 44, s), over1=(lambda: cranes(0), 128, TOP-HIGH/2, 90, HIGH, s), over2=(lambda: (cranes(1), customs()), 500, TOP-HIGH/2, 104, HIGH, s), look=(scenery, float(sys.argv[3]) if only[:1] == ['look'] else 0, TOP-HIGH/2, 153, HIGH, s, False)).items():
+    for n, a in dict(journey=(scenery, LEN/2, TOP-HIGH/2, LEN, HIGH, s, False), rig=(lambda: truck(YELLOW, WHITE, False), 1, 1, 24, 10, s, True, 40, True), load=(lambda: container(0, 0, 0, YELLOW), 0, 1, 14, 6, s), feeder=(feeder, 0, 4, 84, 44, s), wake=(lambda: wake(0, 0, .1, 0, 78, 7.4, .2, 1.8), -22, 4, 140, 44, s), over1=(lambda: cranes(0), 128, TOP-HIGH/2, 90, HIGH, s), over2=(lambda: (cranes(1), customs()), 500, TOP-HIGH/2, 104, HIGH, s), look=(scenery, float(sys.argv[3]) if only[:1] == ['look'] else 0, TOP-HIGH/2, 153, HIGH, s, False)).items():
         if (not only and n != 'look') or n in only: shot(n, *a)

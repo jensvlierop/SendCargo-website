@@ -4,7 +4,7 @@
 import { gsap, ScrollTrigger } from "./gsap";
 gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
   for (const el of gsap.utils.toArray<HTMLElement>("[data-slow]")) gsap.fromTo(el.firstElementChild, { yPercent: 0 }, { yPercent: el.dataset.slow === "first" ? 11 : -11, ease: "none", scrollTrigger: { trigger: el, start: el.dataset.slow === "first" ? "top top" : "top bottom", end: "bottom top", scrub: true } });
-  for (const el of gsap.utils.toArray<HTMLElement>("[data-grow]")) gsap.fromTo(el, { clipPath: "inset(6% 9% 0% 9% round 48px)" }, { clipPath: "inset(0% 0% 0% 0% round 36px)", ease: "none", scrollTrigger: { trigger: el, start: "top 95%", end: "top 25%", scrub: 0.4 }, clearProps: "" });
+  for (const el of gsap.utils.toArray<HTMLElement>("[data-grow]")) gsap.fromTo(el, { clipPath: "inset(6% 9% 0% 9%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger: { trigger: el, start: "top 95%", end: "top 25%", scrub: 0.4 }, clearProps: "" });
   for (const el of gsap.utils.toArray<HTMLElement>("[data-words]")) {
     // Whole words only: Arabic letters must stay joined.
     const words = el.textContent!.trim().split(/\s+/).map(w => { const s = document.createElement("span"); s.textContent = w; return s; }); el.replaceChildren(...words.flatMap((w, i) => (i ? [" ", w] : [w])));

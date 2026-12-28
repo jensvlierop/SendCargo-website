@@ -6,7 +6,7 @@ def out(name): d = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out
 def rgb(h, a=1):
     h = h.lstrip('#'); c = [int(h[i:i+2], 16)/255 for i in (0, 2, 4)]
     return tuple((x/12.92 if x <= .04045 else ((x+.055)/1.055)**2.4) for x in c) + (a,)
-GREEN, DEEP, MINT, ORANGE, SAND, WHITE, STEEL, BLUE, OCHRE, RED = '#1d5a49', '#0f4238', '#9fc4b6', '#dd4710', '#cdb083', '#dcd9d0', '#84898a', '#2f6690', '#b98a35', '#7e2f20'
+GREEN, DEEP, MINT, YELLOW, SAND, WHITE, STEEL, BLUE, OCHRE, RED = '#1d5a49', '#0f4238', '#9fc4b6', '#f2cc00', '#cdb083', '#dcd9d0', '#84898a', '#2f6690', '#b98a35', '#7e2f20'; ORANGE = '#dd4710'
 BOXES = ['#1d5a49', '#0f4238', '#8a3a29', '#6e2f24', '#234466', '#2f6690', '#a9adab', '#cfccc3', '#b5873c', '#17564a', '#5b6266', '#7d3527']
 _m = {}
 def mat(color, rough=.55, metal=0, emit=0, bump=None, glass=False):
@@ -92,7 +92,7 @@ def cont_mesh(L, open_side=False):
         for sy in (-1, 1): cb(sx*(L/2-.09), sy*(CW/2-.08), CH-.02, .2, .18, .1)
     b.normal_update(); b.to_mesh(me); _mesh[k] = me; return me
 def container(x, y, z, color=None, rot=0, L=L40, open_side=False):
-    return obj(cont_mesh(L, open_side), (x, y, z), rot, __import__('real').steel(color or R.choice(BOXES), color == ORANGE))
+    return obj(cont_mesh(L, open_side), (x, y, z), rot, __import__('real').steel(color or R.choice(BOXES), color == YELLOW))
 def stack(x, y, z, nx, ny, nz, rot=0, colors=None, gap=.35, thin=.25):
     c, s = math.cos(rot), math.sin(rot)
     for i in range(nx):
@@ -110,7 +110,7 @@ def wheels(xs, half, r=.5):
     for x in xs:
         for s in (-1, 1):
             cyl(x, s*half, r, r, .34, '#17201f', (math.pi/2, 0, 0), .8); cyl(x, s*(half+.12), r, r*.5, .16, '#c9cfcd', (math.pi/2, 0, 0), .35, metal=.8)
-def truck(color=ORANGE, cab=WHITE, load=True):
+def truck(color=YELLOW, cab=WHITE, load=True):
     """Drives towards +x. The cab is in front."""
     from real import soft, glass, paint, plain
     dark, p, g = plain('#1c1e1f', .7), paint(cab), glass()
@@ -123,7 +123,7 @@ def truck(color=ORANGE, cab=WHITE, load=True):
     for s in (-1, 1):
         soft(7.95, s*1.2, 2.1, 1.05, .1, .85, g, .04, taper=(.2, 0, .05)); box(9.02, s*1.42, 2.2, .14, .26, .75, dark, bev=.03); soft(6.45, s*1.12, .9, .5, .2, 2.5, p, .06); soft(8.95, s*.86, .92, .1, .42, .22, plain('#e9ebe8', .1), .04)
     soft(8.9, 0, .45, .24, 2.4, .8, plain('#2a2d2e', .6), .1); box(8.93, 0, 1.35, .06, 1.6, .5, dark, bev=0); [cyl(6.35, s*.75, 1.5, .07, 2.3, plain('#c5c8c8', .25, .9), seg=10) for s in (1,)]; box(5.6, 0, 1.15, 1.6, .9, .08, plain('#8a8d8c', .4, .8), bev=0)
-def crane(h=30, reach=34, back=14, color=GREEN, span=16, trolley=.35, drop=12, load=ORANGE, wide=15):
+def crane(h=30, reach=34, back=14, color=GREEN, span=16, trolley=.35, drop=12, load=YELLOW, wide=15):
     """Ship-to-shore crane. The sea is towards -y, the quay towards +y."""
     t = 1.05
     for x in (-wide/2, wide/2):
@@ -155,7 +155,7 @@ def bridge(x, z, w, depth, floors, color, funnel, face=1):
     [soft(x-face*depth*.1, s*(w*.8/2+1), z+h*.45, depth*.7, 1.7, 1.7, plain(ORANGE), .6) for s in (-1, 1)]
     f = x-face*(depth/2+3.6); fw = min(w*.3, 6.5); soft(f, 0, z, 4.6, fw, h*1.12, paintof(funnel), .5); soft(f, 0, z+h*.92, 4.66, fw+.06, h*.09, plain('#dcd9d0'), .1); box(f, 0, z+h*.55, 5.4, fw+1, .15, white, bev=0); [cyl(f+a, b*fw*.24, z+h*1.1, .36, 1.7, plain('#191a1a')) for a in (-.9, .9) for b in (-1, 1)]; box(f, 0, z, 7, w*.55, 3.2, white, bev=0)
 def paintof(c): from_real = __import__('real'); return from_real.paint(c)
-def ship(L=150, B=24, tiers=5, bays=9, color='#16324a', mark=ORANGE):
+def ship(L=150, B=24, tiers=5, bays=9, color='#16324a', mark=YELLOW):
     """Bow towards +x, water at z=0."""
     from real import plain, paint
     h = 9; n = hull(L, B); side = paint(color); prism(n, h, side, (0, 0, 0)); prism([(x*1.001, y*1.004) for x, y in n], 1.7, plain('#712a1e', .7), (0, 0, -.6)); prism([(x*.985, y*.96) for x, y in n], .12, plain('#6b4035', .85, 0, .9), (0, 0, h))
@@ -178,10 +178,10 @@ def plane(color=WHITE):
         for i in range(N): b.faces.new((p[i], p[(i+1) % N], q[(i+1) % N], q[i])).smooth = True
     b.faces.new(rings[-1]); b.faces.new(rings[0][::-1]); bmesh.ops.recalc_face_normals(b, faces=b.faces); b.to_mesh(me); obj(me, (0,0,0), 0, mat(color, .22))
     for s in (-1, 1):
-        prism([(6, s*2.6), (-5, s*2.6), (-15.5, s*31), (-12, s*31.4)], .55, '#e4e9e6', (0, 0, -1.6), rough=.25); prism([(-15.5, s*31), (-12, s*31.4), (-13.8, s*32.6), (-16.2, s*32.4)], 2.4, ORANGE, (0, 0, -1.2))
+        prism([(6, s*2.6), (-5, s*2.6), (-15.5, s*31), (-12, s*31.4)], .55, '#e4e9e6', (0, 0, -1.6), rough=.25); prism([(-15.5, s*31), (-12, s*31.4), (-13.8, s*32.6), (-16.2, s*32.4)], 2.4, YELLOW, (0, 0, -1.2))
         prism([(-24, s*1), (-29.5, s*1), (-33.5, s*11), (-31, s*11.2)], .35, '#e4e9e6', (0, 0, 1.7), rough=.25)
         for y, x in ((10.5, 1.5), (20, -5)): cyl(x, s*y, -3.4, 1.45, 5.6, DEEP, (0, math.pi/2, 0), .25); cyl(x+2.85, s*y, -3.4, 1.15, .2, '#1b2523', (0, math.pi/2, 0), .3); box(x-2, s*y, -2.6, 4.5, .5, 1.2, '#e4e9e6')
-    t = prism([(-21, 0), (-29, 11.5), (-33.6, 11.5), (-31, 0)], .6, DEEP, (0, .3, 2.2)); t.rotation_euler = (math.pi/2, 0, 0); q = prism([(-27.6, 9.4), (-29, 11.5), (-33.6, 11.5), (-33.1, 9.4)], .7, ORANGE, (0, .35, 2.2)); q.rotation_euler = (math.pi/2, 0, 0)
+    t = prism([(-21, 0), (-29, 11.5), (-33.6, 11.5), (-31, 0)], .6, DEEP, (0, .3, 2.2)); t.rotation_euler = (math.pi/2, 0, 0); q = prism([(-27.6, 9.4), (-29, 11.5), (-33.6, 11.5), (-33.1, 9.4)], .7, YELLOW, (0, .35, 2.2)); q.rotation_euler = (math.pi/2, 0, 0)
     box(29, 0, .55, 1.6, 2.9, .75, '#10262a', .06, bev=0); [box(9, s*3.02, -.5, 4.4, .12, 3.2, '#cfd9d5', bev=0) for s in (1, -1)]
 def palm(x, y, z, h=7):
     cyl(x, y, z, .22, h, '#7a5a3c', seg=8, rough=.9)
