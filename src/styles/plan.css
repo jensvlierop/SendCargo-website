@@ -1,7 +1,5 @@
-/* The marks of the brand: the blueprint, the network plan with the codes of places, and the strip of signal flags. See "Look" in docs/guide.md. */
+/* The marks of the brand: the network plan with the codes of places, and the plan of the platform. See "Look" in docs/guide.md. */
 
-/* the signal flags: one small strip in the footer of every page, only as a style element */
-.sign{display:flex;gap:1px;width:fit-content;padding:1px;margin-block:12px 18px;background:rgb(143 224 200/.45)}.sign svg{width:28px;height:28px}
 .plan-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 @media(min-width:1000px){.plan-head{height:84px;margin:0;flex-direction:column;align-items:flex-start;gap:10px;padding-inline-end:10px}.plan-head h3{font-size:17px;line-height:22px;white-space:nowrap}}
 

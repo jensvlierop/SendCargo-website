@@ -57,7 +57,6 @@ test("every page has the same shape: one opening, a few parts, one tool and one 
     expect(await parts.count(), at).toBeLessThanOrEqual(p === "industries" ? 8 : 7);
     for (const one of [".load, .terms, .routes, .papers", ".load, [data-story]"]) expect(await page.locator(`#main :is(${one})`).count(), at).toBeLessThanOrEqual(1);
     if (!["contact", "privacy"].includes(p)) await expect(parts.last(), at).toHaveClass(/ask|end/); expect(await page.locator("#main [data-form]").count(), at).toBeLessThanOrEqual(1);
-    await expect(page.locator(".foot .sign")).toHaveCount(1); await expect(page.locator(".sign")).toHaveAttribute("aria-hidden", "true"); await expect(page.locator("#main .sign")).toHaveCount(0);
   }
 });
 

@@ -1,5 +1,0 @@
----
-/** Nine square signal flags in a row, a small mark of the brand in the footer. Only a style element: no words beside it, and nothing for a screen reader. */
-import { SHAPES, type Letter } from "../lib/flags";
----
-<div class="sign" dir="ltr" aria-hidden="true">{([..."SENDCARGO"] as Letter[]).map(l => <svg viewBox="0 0 48 48" shape-rendering={l === "A" || l === "O" ? undefined : "crispEdges"} set:html={SHAPES[l]} />)}</div>
