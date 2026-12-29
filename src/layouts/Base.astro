@@ -5,7 +5,7 @@ import "../styles/controls.css";
 import "../styles/site.css";
 import "../styles/plan.css";
 import Button from "../components/Button.astro";
-import Photo from "../components/Photo.astro"; import Sign from "../components/Sign.astro";
+import Photo from "../components/Photo.astro";
 import { common } from "../content/common";
 import { contact as contactText } from "../content/form";
 import { topics } from "../content/topics";
@@ -60,7 +60,7 @@ const year = new Date().getFullYear();
     <main id="main"><slot /></main>
     <footer class="foot">
       <div class="wrap foot-in">
-        <div class="foot-first"><span class="sc-logo sc-on-dark"></span><p>{t.footLine}</p><Sign />
+        <div class="foot-first"><span class="sc-logo sc-on-dark"></span><p>{t.footLine}</p>
           {c.phone && <a href={`tel:${c.phone.replace(/[^+\d]/g, "")}`}>{contactText[lang].phone} <bdi class="sc-ltr">{c.phone}</bdi></a>}
           {c.email && <a href={`mailto:${c.email}`}><bdi class="sc-ltr">{c.email}</bdi></a>}</div>
         <nav aria-label={t.groups.customers}><h2>{t.groups.customers}</h2>{CUSTOMERS.map(x => <a href={href(lang, x)}>{topics[x].text[lang].nav}</a>)}<a href={href(lang, "industries")}>{t.industries}</a></nav>

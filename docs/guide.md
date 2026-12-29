@@ -71,7 +71,7 @@ The pages for customers, services, members and partners are built from these par
 
 This look is for promotion: the website, presentations and posts. The platform keeps its own, calmer look.
 
-- `design-system.css` and `fonts` are copies: replace them as a whole. The design system has a part Promotion with the same elements and rules as this website. Change a rule in both. Put changes for the website in `controls.css` (what somebody can press or fill in), `site.css` (the parts of a page) and `plan.css` (blueprints, maps, codes, flags and the plan). Do not add a style for one page: use a part that exists.
+- `design-system.css` and `fonts` are copies: replace them as a whole. The design system has a part Promotion with the same elements and rules as this website. Change a rule in both. Put changes for the website in `controls.css` (what somebody can press or fill in), `site.css` (the parts of a page) and `plan.css` (blueprints, maps, codes and the plan). Do not add a style for one page: use a part that exists.
 - **One idea: a green world in which the load is yellow.** Photos are colored green and dark, and keep only their yellow. In 3D the plan is a thin mint line and the load is yellow steel.
 - Photos go to the edge of the screen, large and without a frame. White words on a photo are for the opening, the links to other pages and the last step. There the whole photo lies half clear over dark green (`veil`), never in a gradient, so that the words have enough contrast. A test measures it.
 - White for reading. Near-black green (`--paper`) with its fine grid for 3D, maps, tools and the bottom of the page. No other colored grounds.
@@ -83,14 +83,13 @@ This look is for promotion: the website, presentations and posts. The platform k
 - Use start and end in the styles, never left and right. Only maps keep their direction. Some photos are mirrored in Arabic.
 - Look at each change at 1440 and 390 pixels, in both languages: `node scripts/look.mjs`.
 
-## Blueprints, maps, codes and flags
+## Blueprints, maps and codes
 
 | Part | Use it for | How |
 |---|---|---|
 | Blueprint | The plan of a container that becomes a real one. It lives in the 3D stories and nowhere else on this website | `src/lib/scenes/container.ts` |
 | Network plan | Saudi Arabia. Coast lines without borders, square stops, dotted for what can come, yellow for what is done | `NetPlan.astro`. `ways` go from place to place, dotted, or yellow with `done` |
 | Code of a place | A small mark on a map, beside the name and never without it: RTM Rotterdam | `codes` in `src/content/common.ts`: the last three letters of the official UN/LOCODE |
-| Signal flags | A small strip of nine square flags, only as a style element. It stands in the bottom of every page and nowhere else | `Sign.astro`, with the shapes in `src/lib/flags.ts`. Don’t explain the flags, don’t use one as an icon, and hide them from screen readers |
 
 ## Controls
 
@@ -193,6 +192,7 @@ A hidden field and a wait of two seconds stop simple robots.
 | Real photos, and 3D that looks real | The first drawn pictures looked like a cartoon, which doesn’t fit a company that carries expensive goods |
 | One container in 3D through the whole website, since 29 December 2026 | It shows in one picture what SendCargo does: a plan that becomes a real load at the door. Before that each page had another drawing or map, and nothing was remembered |
 | Titles on photos, since 29 December 2026 | White pages with a small drawing looked empty. A large photo shows at once what a page is about. The measured `veil` keeps the words clear |
+| No signal flags, since 29 December 2026 | The strip of flags at the bottom of each page had nothing to do with the rest and felt out of place |
 | One shape for every page, since 29 December 2026 | Four kinds of openings and about 25 kinds of parts made the pages long and hard to read |
 | Three.js for 3D, GSAP for the movement inside a 3D story | Both are free for this use. Small things, such as a button, move with styles |
 | Sharp corners and yellow, since December 2026 | The round corners and the orange felt soft and usual. Steel and a safety color fit freight better, and yellow stays apart from the colors of the places |

@@ -29,6 +29,6 @@ You need Node.js 22.23.4 or newer.
 | `src/lib` | The languages and pages, the rules behind the load planner, the 3D load and the 3D stories (`scenes`) |
 | `src/assets/photos` | The photos. `src/lib/images.ts` says who made them |
 | `art` | Scripts that give a photo our colors and work out how clear it may be behind words |
-| `src/styles/design-system.css` | An unchanged copy of the SendCargo design system. `controls.css` holds everything somebody can press, fill in or choose, `icons.css` the extra icons, `plan.css` the maps and flags, and `site.css` the rest |
+| `src/styles/design-system.css` | An unchanged copy of the SendCargo design system. `controls.css` holds everything somebody can press, fill in or choose, `icons.css` the extra icons, `plan.css` the maps, and `site.css` the rest |
 
 Read [docs/guide.md](docs/guide.md) before you change a text, a figure or a picture, and before the launch.
