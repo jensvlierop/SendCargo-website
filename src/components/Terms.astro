@@ -8,14 +8,23 @@ const data = { says: t.says, who: Object.fromEntries(TERMS), seller: t.seller, b
 <section class="terms panel" data-terms={JSON.stringify(data)}><div class="wrap">
   <div class="head"><h2>{t.h}</h2><p>{t.p}</p></div>
   <div class="term-pick" role="group" aria-label={t.label} style={`--n:${TERMS.length};--at:${TERMS.findIndex(x => x[0] === first)}`}>{TERMS.map(([k]) => <button type="button" data-term={k} aria-pressed={k === first ? "true" : "false"}>{k}</button>)}</div>
+  <div class="chain" data-story="chain" aria-hidden="true"><canvas></canvas></div>
   <div class="term">
     <ol>{t.parts.map((p, i) => <li class={who[i] ? "seller" : "buyer"} style={`--i:${i}`}><i class={`sc-ic sc-ic-${icons[i]}`} aria-hidden="true"></i><strong>{p}</strong><span>{who[i] ? t.seller : t.buyer}</span></li>)}</ol>
     <p role="status">{t.says[first]}</p>
   </div>
 </div></section>
 <script>
+  import { near } from "../lib/near";
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
   for (const r of document.querySelectorAll<HTMLElement>("[data-terms]")) {
     const t = JSON.parse(r.dataset.terms!), all = [...r.querySelectorAll<HTMLElement>("[data-term]")], parts = [...r.querySelectorAll("li")];
-    r.addEventListener("click", e => { const b = (e.target as Element).closest<HTMLElement>("[data-term]"); if (!b) return; b.parentElement!.style.setProperty("--at", String(all.indexOf(b))); for (const x of all) x.setAttribute("aria-pressed", String(x === b)); parts.forEach((p, i) => { const mine = !!t.who[b.dataset.term!][i]; p.className = mine ? "seller" : "buyer"; p.querySelector("span")!.textContent = mine ? t.seller : t.buyer; }); r.querySelector("[role=status]")!.textContent = t.says[b.dataset.term!]; });
+    // The six parts of the way stand above their words. What the seller arranges is real, the rest is a plan.
+    const stage = r.querySelector<HTMLElement>(".chain")!, first = all.find(x => x.getAttribute("aria-pressed") === "true")!.dataset.term!; let hands = { from: [0, 0, 0, 0, 0, 0], to: [...t.who[first]] as number[] }, tell = () => {};
+    if (!calm.matches) near(r, async () => {
+      const [{ play }, { chain }] = await Promise.all([import("../lib/scenes/show"), import("../lib/scenes/world")]); stage.classList.add("live"); const show = play(stage.querySelector("canvas")!, chain(() => hands, document.documentElement.dir === "rtl")); if (!show) { stage.classList.remove("live"); return; }
+      tell = () => { show.jump(0); show.to(1); }; new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); tell(); } }, { threshold: 0.5 }).observe(stage);
+    });
+    r.addEventListener("click", e => { const b = (e.target as Element).closest<HTMLElement>("[data-term]"); if (!b) return; hands = { from: hands.to, to: [...t.who[b.dataset.term!]] }; tell(); b.parentElement!.style.setProperty("--at", String(all.indexOf(b))); for (const x of all) x.setAttribute("aria-pressed", String(x === b)); parts.forEach((p, i) => { const mine = !!t.who[b.dataset.term!][i]; p.className = mine ? "seller" : "buyer"; p.querySelector("span")!.textContent = mine ? t.seller : t.buyer; }); r.querySelector("[role=status]")!.textContent = t.says[b.dataset.term!]; });
   }
 </script>

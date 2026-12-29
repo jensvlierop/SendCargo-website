@@ -16,7 +16,7 @@ export const saudi = both(
     h1: "European freight for a Saudi logistics hub",
     lead: "Saudi Arabia has built ports, roads and logistics zones to connect Asia, Europe and Africa. The next years are about filling them with trade. SendCargo connects them to customers and carriers in Europe.",
     net: "A plan of the network: from Rotterdam by sea to Jeddah and on to Riyadh, with other ways to Genoa and Dammam.",
-    trade: { eu: "European Union", sa: "Saudi Arabia", h: "A route with trade in both directions", total: "€66.3 billion", totalText: "of goods between the European Union and Saudi Arabia in 2025", out: "€38.0 billion", outText: "from the European Union to Saudi Arabia", back: "€28.3 billion", backText: "from Saudi Arabia to the European Union" },
+    trade: { h: "A route with trade in both directions", total: "€66.3 billion", totalText: "of goods between the European Union and Saudi Arabia in 2025", out: "€38.0 billion", outText: "from the European Union to Saudi Arabia", back: "€28.3 billion", backText: "from Saudi Arabia to the European Union", each: "Each container in the picture stands for one billion euros." },
     goals: {
       h: "The goals of Vision 2030, and the part that SendCargo plays",
       goal: "The goal", now: "Where it stands", part: "What SendCargo adds",
@@ -36,7 +36,7 @@ export const saudi = both(
     h1: "شحن أوروبي لمركز لوجستي سعودي",
     lead: "بنت السعودية موانئ وطرقًا ومناطق لوجستية تربط آسيا وأوروبا وأفريقيا. والسنوات القادمة هي سنوات تشغيلها بحركة التجارة. تربطها سند كارجو بالعملاء والناقلين في أوروبا.",
     net: "مخطط للشبكة: من روتردام بحرًا إلى جدة ثم إلى الرياض، مع طرق أخرى إلى جنوة والدمام.",
-    trade: { eu: "الاتحاد الأوروبي", sa: "السعودية", h: "مسار تجاري في الاتجاهين", total: "66.3 مليار يورو", totalText: "قيمة تجارة السلع بين الاتحاد الأوروبي والسعودية في 2025", out: "38.0 مليار يورو", outText: "من الاتحاد الأوروبي إلى السعودية", back: "28.3 مليار يورو", backText: "من السعودية إلى الاتحاد الأوروبي" },
+    trade: { h: "مسار تجاري في الاتجاهين", total: "66.3 مليار يورو", totalText: "قيمة تجارة السلع بين الاتحاد الأوروبي والسعودية في 2025", out: "38.0 مليار يورو", outText: "من الاتحاد الأوروبي إلى السعودية", back: "28.3 مليار يورو", backText: "من السعودية إلى الاتحاد الأوروبي", each: "تمثل كل حاوية في الصورة مليار يورو." },
     goals: {
       h: "أهداف رؤية 2030 ودور سند كارجو فيها",
       goal: "الهدف", now: "الوضع الحالي", part: "ما تضيفه سند كارجو",
