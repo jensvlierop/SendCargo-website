@@ -189,9 +189,32 @@ Which questions each form asks is in `src/content/form.ts`. Ask only what somebo
 
 A hidden field and a wait of two seconds stop simple robots.
 
+## The hosting
+
+The website goes online with a button on GitHub: **Actions**, **Upload website**, **Run workflow**. Nothing is uploaded by itself, also not after a change on `main`. Files travel over SFTP, which is encrypted.
+
+### Set it up once
+
+1. In the control panel of the hosting, turn on SSH and SFTP and set a password.
+2. On GitHub, open **Settings**, **Secrets and variables**, **Actions**, and add three secrets: `HOSTING_HOST` (the SSH hostname), `HOSTING_USER` and `HOSTING_PASSWORD`. Never write these in a file, because this repository is public.
+3. Press the button with **Only check**. It stops and shows the fingerprint of the server, before it sends the password. Put it in `hosting.json`. From then on, the upload stops when another server answers.
+4. Press it again. It says which usual folders exist. Put the folder of the website in `hosting.json`. The control panel shows it next to the domain.
+5. Press it once more. It now says how many files it would send and whether old files are in the way.
+
+### Each upload
+
+Press the button with **Upload the website**. It says what `npm run check:launch` still misses, but does not stop for it, so that the website can be tried on the hosting before the launch. Search engines stay away while `launched` is false in `src/site.config.ts`.
+
+- It sends only files that changed, and pages last.
+- It keeps a list of its own files on the hosting, in `.sendcargo-files.json`. It replaces and deletes only files on that list.
+- Other files that are in the way stop the upload. Tick the box to move them to a folder `sendcargo-old-files-…` beside the website first. Nothing of somebody else is deleted.
+- When an upload breaks off, press the button again. It finishes the work.
+- The logs are public. `scripts/hosting.mjs` must not print names of files on the hosting that are not part of the website.
+
 ## Before the launch
 
 - [ ] `npm run check:launch` finds nothing
+- [ ] The button **Upload website** with **Only check** finds the hosting and the right folder
 - [ ] Each form was sent once and arrived
 - [ ] A native speaker who works in freight read the Arabic
 - [ ] Somebody who works in customs read the pages about papers and delivery terms
@@ -214,4 +237,5 @@ A hidden field and a wait of two seconds stop simple robots.
 | One shape for every page, since 29 December 2026 | Four kinds of openings and about 25 kinds of parts made the pages long and hard to read |
 | Three.js for 3D, GSAP for the movement inside a 3D story | Both are free for this use. Small things, such as a button, move with styles |
 | Sharp corners and yellow, since December 2026 | The round corners and the orange felt soft and usual. Steel and a safety color fit freight better, and yellow stays apart from the colors of the places |
+| Uploading with a button, not after each change | The owner decides when visitors see a change |
 | Forms on the website instead of signing up in the platform | The platform can’t send emails to new companies yet. When it can, the buttons can lead there |
