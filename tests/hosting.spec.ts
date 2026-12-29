@@ -62,6 +62,7 @@ test("the password is not sent to a server that we don't know", async () => {
 });
 test("a wrong password and a wrong folder say what to do", async () => {
   await expect(go("upload", { password: "wrong" })).rejects.toThrow("HOSTING_PASSWORD"); await expect(go("upload", { folder: "nowhere" })).rejects.toThrow("does not exist"); await expect(go("upload", { folder: null })).rejects.toThrow("hosting.json");
+  mkdirSync(join(home, "webroots/5dfa"), { recursive: true }); writeFileSync(join(home, "webroots/5dfa/index.html"), "old"); await expect(go("check", { folder: null })).rejects.toThrow("- webroots/5dfa: 1 item(s), with a home page");
 });
 test("a second upload sends only what changed and removes only what we put there", async () => {
   writeFileSync(web("mine.pdf"), "keep"); mkdirSync(web("_astro")); writeFileSync(web("_astro/other.css"), "keep");

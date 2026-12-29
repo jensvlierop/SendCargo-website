@@ -54,9 +54,11 @@ async function connect({ host, port = 22, user, password, fingerprint }) {
 
 /** Says which of the usual folders for a website exist, for when hosting.json has no folder yet. */
 async function suggest(sftp) {
-  const lines = [];
-  for (const name of ["httpd.www", "webroots/www", "public_html", "www"]) if (await sftp.exists(name) === "d") lines.push(`- ${name}`);
-  if (await sftp.exists("webroots") === "d") lines.push(`- webroots holds ${(await sftp.list("webroots")).length} folder(s)`);
+  const lines = [], names = ["httpd.www", "public_html", "www"];
+  if (await sftp.exists("webroots")) for (const item of (await sftp.list("webroots")).slice(0, 10)) if (item.type !== "-") names.push(`webroots/${item.name}`);
+  for (const name of names) if (await sftp.exists(name)) {
+    const items = await sftp.list(name); lines.push(`- ${name}: ${items.length} item(s)${items.some(item => FRONT.includes(item.name)) ? ", with a home page" : ""}`);
+  }
   return lines.length ? `Found:\n${lines.join("\n")}` : "None of the usual folders were found.";
 }
 
@@ -91,7 +93,7 @@ export async function run({ mode, moveOld = false, dist = "dist", folder, log = 
   try {
     log("Signed in to the hosting.");
     if (!folder) throw new Stop(`Put the folder of the website in hosting.json as "folder". ${await suggest(sftp)}`);
-    if (await sftp.exists(folder) !== "d") throw new Stop(`The folder in hosting.json does not exist on the hosting. ${await suggest(sftp)}`);
+    if (!["d", "l"].includes(await sftp.exists(folder))) throw new Stop(`The folder in hosting.json does not exist on the hosting. ${await suggest(sftp)}`);
     const root = await sftp.realPath(folder), at = name => posix.join(root, name);
     if (root === "/") throw new Stop("The folder in hosting.json is the top of the hosting. Choose the folder of the website.");
 
