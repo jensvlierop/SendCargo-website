@@ -3,10 +3,10 @@ import type { ImageMetadata } from "astro";
 const files = import.meta.glob<{ default: ImageMetadata }>("../assets/photos/*.webp", { eager: true });
 interface One { by: string; /** How clear the photo may be behind white words, from `python art/veil.py`. */ veil: number; /** It may be mirrored on an Arabic page: no words, no place that people know. */ turns?: boolean }
 export const PHOTOS = {
-  tugs: { by: "william william", veil: 0.54, turns: true },
+  tugs: { by: "william william", veil: 0.48, turns: true },
   lifted: { by: "Rook of Arts", veil: 0.4, turns: true },
   ship: { by: "Venti Views", veil: 0.62, turns: true },
-  truck: { by: "Vitalii Onyshchuk", veil: 0.52, turns: true },
+  truck: { by: "Vitalii Onyshchuk", veil: 0.46, turns: true },
   plane: { by: "Josue Isai Ramos Figueroa", veil: 0.46, turns: true },
   racks: { by: "AFINIS Group", veil: 0.4, turns: true },
   crane: { by: "Heye Jensen", veil: 0.58, turns: true },

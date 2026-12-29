@@ -72,11 +72,11 @@ test("the container follows the page, and each step can be chosen", async ({ pag
 
 test("words on a photo can be read", async ({ page }) => {
   // Each photo lies half clear over the dark green. Its bright parts keep a contrast of 4.5 with white, as `python art/veil.py` works out.
-  test.setTimeout(90_000); for (const p of PAGES) { await page.goto(href("en", p)); for (const [name, contrast] of await page.locator("#main .sc-photo.sc-veil img").evaluateAll(l => Promise.all(l.map(async e => {
-    const i = e as HTMLImageElement; i.loading = "eager"; await i.decode(); const c = document.createElement("canvas"); c.width = 48; c.height = 32; const x = c.getContext("2d")!; x.fillStyle = getComputedStyle(i.parentElement!).backgroundColor; x.fillRect(0, 0, 48, 32); x.globalAlpha = Number(getComputedStyle(i).opacity); x.imageSmoothingQuality = "high"; x.drawImage(i, 0, 0, 48, 32);
+  test.setTimeout(120_000); for (const width of [390, 1440]) for (const p of PAGES) { await page.setViewportSize({ width, height: 844 }); await page.goto(href("en", p)); for (const [name, contrast] of await page.locator("#main .sc-photo.sc-veil img").evaluateAll(l => Promise.all(l.map(async e => {
+    const i = e as HTMLImageElement; i.loading = "eager"; await i.decode(); const c = document.createElement("canvas"); c.width = 48; c.height = 32; const x = c.getContext("2d")!; x.fillStyle = getComputedStyle(i.parentElement!).backgroundColor; x.fillRect(0, 0, 48, 32); x.globalAlpha = Number(getComputedStyle(i).opacity); x.imageSmoothingQuality = "high"; const box = i.getBoundingClientRect(), k = Math.max(box.width / i.naturalWidth, box.height / i.naturalHeight), w = box.width / k, h = box.height / k, [ax, ay] = getComputedStyle(i).objectPosition.split(" ").map(v => parseFloat(v) / 100); x.drawImage(i, (i.naturalWidth - w) * ax, (i.naturalHeight - h) * ay, w, h, 0, 0, 48, 32);
     const d = x.getImageData(0, 0, 48, 32).data, lin = (v: number) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4), light: number[] = []; for (let n = 0; n < d.length; n += 4) light.push(0.2126 * lin(d[n]) + 0.7152 * lin(d[n + 1]) + 0.0722 * lin(d[n + 2]));
     return [i.currentSrc, 1.05 / (light.sort((a, b) => a - b)[Math.floor(light.length * 0.95)] + 0.05)] as const;
-  })))) expect(contrast, `${p || "home"} ${name}`).toBeGreaterThan(4.3); }
+  })))) expect(contrast, `${p || "home"} ${width} ${name}`).toBeGreaterThan(4.3); }
 });
 
 test("the load planner shows what fits and fills in the form", async ({ page }) => {
@@ -132,7 +132,7 @@ test("boxes that are packed tightly cost less to fly", async ({ page }) => {
 });
 
 for (const path of ["/storage/", "/ar/projects/"]) test(`the story in 3D on ${path} stays in view beside its steps`, async ({ page }) => {
-  test.setTimeout(90_000); for (const width of [390, 1280]) {
+  test.setTimeout(120_000); for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 800 }); await page.goto(`${path}#3d`); await page.reload(); const story = page.locator("[data-story]"), last = story.locator("li").last(); await story.scrollIntoViewIfNeeded(); await expect(story).toHaveClass(/live/, { timeout: 45_000 });
     await last.evaluate(e => { e.scrollIntoView({ block: "end", behavior: "instant" }); scrollBy({ top: 90, behavior: "instant" }); }); await expect(story.locator("canvas")).toBeInViewport({ ratio: 0.6 }); await expect(last).toHaveClass(/now/); await expect(last).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
