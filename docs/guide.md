@@ -37,6 +37,12 @@ The pages for customers, services, members and partners are built from blocks:
 | A pallet in the warehouse | Storage | `src/lib/scenes/storage.ts`. It follows the five steps beside it |
 | A steel building that goes back to the factory | Projects | `src/lib/scenes/building.ts`. It follows the five steps of the plan, from the last day to the first |
 | The plan for one company | The platform | `PlanFor.astro`. Choose a company: its own work stays solid and the rest becomes an outline. It works without a script |
+| Containers and trucks at one scale | Sea, road | `Scale.astro`, drawn in metres in `src/lib/draw/side.ts`. A row with figures shows its load when you read it or point at it |
+| What your boxes count as | Air freight | `Weigh.astro`, with the texts in `src/content/weigh.ts` and the rule of 167 kilos in `src/lib/load.ts` |
+| Six places in a container | Shared containers | `Share.astro`. The places come from `src/lib/load.ts`, so they are the same as in the load planner |
+| Three papers, one mistake | Customs | `Compare.astro`. The papers are an example, and say so |
+| Free and agreed days | Storage | `Days.astro`. An example, not a promise of a number of free days |
+| A plan that is read back | Projects | `Back.astro`. The order is fixed, the lengths are an example. Don’t write weeks beside it without a confirmation |
 | Papers to tick | Importers, exporters, customs, brokers | A list in the text of the page. Nothing is kept or sent |
 
 ## Texts

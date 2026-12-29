@@ -1,0 +1,42 @@
+---
+/** What an airline counts for the visitor's own boxes: their weight or their size, whichever is more. The answer goes into the form on the same page. */
+import "../styles/services.css";
+import { weigh } from "../content/weigh";
+import { digits } from "../lib/form";
+import type { Lang } from "../lib/lang";
+import { charged } from "../lib/load";
+import Button from "./Button.astro";
+const { lang } = Astro.props as { lang: Lang }, t = weigh[lang], start = { count: 2, l: 120, w: 80, h: 100, kilos: 90 };
+const slides = [["count", t.count, 1, 20, 1, ""], ["l", t.l, 20, 240, 10, ` ${t.cm}`], ["w", t.w, 20, 200, 10, ` ${t.cm}`], ["h", t.h, 20, 160, 10, ` ${t.cm}`], ["kilos", t.kilos, 5, 500, 5, ` ${t.kg}`]] as const;
+const size = start.count * charged(start.l / 100, start.h / 100, start.w / 100, 0), weight = start.count * start.kilos, STEPS = [0, 45, 100, 300, 500, 1000], counts = Math.max(size, weight), at = STEPS.findLastIndex(s => counts >= s);
+---
+<section class="band weigh"><div class="wrap"><div class="duo"><h2>{t.title}</h2><p>{t.p}</p></div>
+  <form class="load-in" data-weigh={JSON.stringify(t)}>
+    <div class="load-ask">{slides.map(([name, label, min, max, step, unit]) => <div class="slide"><div class="slide-top"><label for={`weigh-${name}`}>{label}</label><output name={`o-${name}`} for={`weigh-${name}`} data-unit={unit}>{start[name]}{unit}</output></div><div class="slide-row"><button class="knob" type="button" data-by={-step} data-of={name} aria-label={`${label}: ${t.less}`} hidden><i class="sc-ic sc-ic-minus" aria-hidden="true"></i></button><input type="range" id={`weigh-${name}`} name={name} min={min} max={max} step={step} value={start[name]} style={`--p:${((start[name] - min) / (max - min)) * 100}%`} /><button class="knob" type="button" data-by={step} data-of={name} aria-label={`${label}: ${t.more}`} hidden><i class="sc-ic sc-ic-plus" aria-hidden="true"></i></button></div></div>)}</div>
+    <div class="weigh-out">
+      <dl>{([["weight", t.scale, weight], ["size", t.size, size]] as const).map(([is, name, v]) => <div data-bar={is} class={v >= counts ? "counts" : undefined} style={`--s:${v / counts}`}><dt>{name}</dt><dd><bdi><span>{digits(v)}</span> {t.kg}</bdi></dd></div>)}</dl>
+      <div class="weigh-steps"><p>{t.steps}</p><ol>{STEPS.map((s, i) => <li class={i === at ? "on" : undefined}><bdi>{i ? t.from.replace("{n}", digits(s)) : t.below}</bdi></li>)}</ol></div>
+      <div class="weigh-end"><p role="status" data-answer>{(size > weight ? t.bySize : t.byWeight).replace("{n}", digits(counts))}</p><Button data-ask>{t.ask}</Button></div>
+    </div>
+  </form>
+</div></section>
+<script>
+  import { digits } from "../lib/form";
+  import { charged } from "../lib/load";
+  for (const f of document.querySelectorAll<HTMLFormElement>("[data-weigh]")) {
+    const t = JSON.parse(f.dataset.weigh!), STEPS = [0, 45, 100, 300, 500, 1000], field = (n: string) => f.elements.namedItem(n) as HTMLInputElement, read = () => ({ count: +field("count").value, l: +field("l").value, w: +field("w").value, h: +field("h").value, kilos: +field("kilos").value });
+    const show = () => {
+      const v = read(), weight = v.count * v.kilos, size = v.count * charged(v.l / 100, v.h / 100, v.w / 100, 0), counts = Math.max(weight, size);
+      for (const [k, x] of Object.entries(v)) { const o = f.elements.namedItem(`o-${k}`) as HTMLOutputElement, r = field(k); o.value = `${x}${o.dataset.unit}`; r.style.setProperty("--p", `${((x - +r.min) / (+r.max - +r.min)) * 100}%`); }
+      for (const [k, x] of [["weight", weight], ["size", size]] as const) { const b = f.querySelector<HTMLElement>(`[data-bar=${k}]`)!; b.style.setProperty("--s", String(x / counts)); b.classList.toggle("counts", x === counts); b.querySelector("dd span")!.textContent = digits(x); }
+      const at = STEPS.findLastIndex(s => counts >= s); f.querySelectorAll(".weigh-steps li").forEach((x, i) => x.classList.toggle("on", i === at));
+      const says = (size > weight ? t.bySize : t.byWeight).replace("{n}", digits(counts)), a = f.querySelector("[data-answer]")!; if (a.textContent !== says) a.textContent = says;
+    };
+    f.addEventListener("input", show); f.addEventListener("submit", e => e.preventDefault()); show();
+    for (const b of f.querySelectorAll<HTMLElement>("[data-by]")) { b.hidden = false; b.addEventListener("click", () => { const r = field(b.dataset.of!); r.value = String(+r.value + Number(b.dataset.by)); show(); }); }
+    f.querySelector("[data-ask]")!.addEventListener("click", () => {
+      const v = read(), goods = document.querySelector<HTMLTextAreaElement>("[data-form] [name=goods]"); if (goods) { goods.value = Object.entries(v).reduce((s, [k, x]) => s.replace(`{${k}}`, String(x)), t.text as string); goods.dispatchEvent(new Event("input", { bubbles: true })); }
+      const form = document.getElementById("form")!; form.scrollIntoView(); form.querySelector<HTMLElement>("input:not([type=hidden])")?.focus({ preventScroll: true });
+    });
+  }
+</script>

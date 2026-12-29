@@ -5,7 +5,9 @@ import { load as texts } from "../content/interactive";
 import type { Lang } from "../lib/lang";
 import { draw, fits, view, type Box, type Load } from "../lib/load";
 import Button from "./Button.astro"; import Choice from "./Choice.astro";
-const { lang } = Astro.props as { lang: Lang }, t = texts[lang], start: Load = { count: 10, kind: "euro", height: 150, weight: 500, stack: false };
+/** `first` and `count`: what is chosen when the page opens. */
+interface Props { lang: Lang; first?: Box; count?: number }
+const { lang, first = "c20", count = 10 } = Astro.props, t = texts[lang], start: Load = { count, kind: "euro", height: 150, weight: 500, stack: false };
 const boxes = Object.entries(t.boxes) as [Box, string][];
 const slides = [["count", t.count, 1, 66, 1, ""], ["height", t.height, 40, 240, 10, ` ${t.cm}`], ["weight", t.weight, 50, 1500, 50, ` ${t.kilos}`]] as const;
 ---
@@ -18,8 +20,8 @@ const slides = [["count", t.count, 1, 66, 1, ""], ["height", t.height, 40, 240, 
       <label class="switch"><input type="checkbox" role="switch" name="stack" />{t.stack}</label>
     </div>
     <div class="load-out">
-      <div class="load-pick">{boxes.map(([k, v], i) => { const f = fits(k, start); return <label><input type="radio" name="box" value={k} checked={i === 0} /><strong>{v}</strong><span class="gauge" style={`--s:${f.share}`} data-gauge={k}></span><span data-says={k}><b>{Math.round(f.share * 100)}%</b> {t.used}</span></label>; })}</div>
-      <div class="load-view" role="img" aria-label={t.alt} aria-describedby="load-says" data-view><svg viewBox={view("c20")} aria-hidden="true" data-draw set:html={draw("c20", start)} /><canvas data-name="SendCargo"></canvas><span class="load-drag" aria-hidden="true"><i class="sc-ic sc-ic-turn"></i>{t.drag}</span></div>
+      <div class="load-pick">{boxes.map(([k, v]) => { const f = fits(k, start); return <label><input type="radio" name="box" value={k} checked={k === first} /><strong>{v}</strong><span class="gauge" style={`--s:${f.share}`} data-gauge={k}></span><span data-says={k}><b>{Math.round(f.share * 100)}%</b> {t.used}</span></label>; })}</div>
+      <div class="load-view" role="img" aria-label={t.alt} aria-describedby="load-says" data-view><svg viewBox={view(first)} aria-hidden="true" data-draw set:html={draw(first, start)} /><canvas data-name="SendCargo"></canvas><span class="load-drag" aria-hidden="true"><i class="sc-ic sc-ic-turn"></i>{t.drag}</span></div>
       <div class="load-end"><p class="load-says" id="load-says" role="status" data-answer>{t.fits}</p><Button data-ask>{t.ask}</Button><p class="load-note">{t.note}</p></div>
     </div>
   </form>
