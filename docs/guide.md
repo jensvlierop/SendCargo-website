@@ -178,7 +178,7 @@ Photos of our own work are better than any of these. Replace them as soon as the
 
 ## Pictures of the platform
 
-They are in `src/assets/screens`, one for each language, and show the demo of the platform with sample data. To renew them: start the platform with `npm run try`, take the page at 1180 pixels wide (390 for a phone) and double sharpness, and save it as WebP under the same name. Never use a picture with details of a real customer.
+They are in `src/assets/screens`, one for each language, and show the demo of the platform with sample data. To renew them: start the platform with `npm run try`, take the page at 1180 pixels wide (390 for a phone) and double sharpness, close an announcement at the top first, and save it as WebP under the same name. Never use a picture with details of a real customer.
 
 `node scripts/share.mjs` draws the pictures that show when somebody shares a link.
 
