@@ -77,7 +77,7 @@ This look is for promotion: the website, presentations and posts. The platform k
 - Photos go to the edge of the screen, large and without a frame. White words on a photo are for the opening, the links to other pages and the last step. There the whole photo lies half clear over dark green (`veil`), never in a gradient, so that the words have enough contrast. A test measures it.
 - White for reading. Near-black green (`--paper`) with its fine grid for 3D, maps, tools and the bottom of the page. No other colored grounds.
 - Every corner is sharp and whole. Only a radio button and a loading ring are round.
-- Readex Pro for all text, in eight roles: display, title, heading, lead, body, strong, label and caption. Write `font: var(--sc-title)`, never a size of your own. The class `sc-promo` on the page chooses the sizes for promotion, and Arabic gets its own. The names on a small map are the one exception. A test checks it. No outlined words, no text that stands on its side.
+- Readex Pro for titles (display, title and heading) and IBM Plex Sans Arabic for all other text (lead, body, strong, label and caption), in both languages. These eight roles are all there is. Write `font: var(--sc-title)`, never a size of your own. The class `sc-promo` on the page chooses the sizes for promotion, and Arabic gets its own. The names on a small map are the one exception. A test checks it. No outlined words, no text that stands on its side.
 - Thin lines of one pixel (`--rule`, `--edge`) separate things that belong together. No shadows and no loose cards.
 - Yellow (`--accent`) is for the one button that matters most, what you have chosen, and the load or the route in a picture. On white, yellow is a surface with dark words on it, never a word or a thin line. It is not the color of a place.
 - Movement answers something that the visitor does, brings a new part of the page in quietly, or shows a route or a load. The page always scrolls as usual, and 3D follows it. Everything stands still for somebody who asked their computer for less motion.
@@ -239,7 +239,8 @@ Press the button with **Upload the website**. It says what `npm run check:launch
 | One container in 3D through the whole website, since 29 December 2026 | It shows in one picture what SendCargo does: a plan that becomes a real load at the door. Before that each page had another drawing or map, and nothing was remembered |
 | Titles on photos, since 29 December 2026 | White pages with a small drawing looked empty. A large photo shows at once what a page is about. The measured `veil` keeps the words clear |
 | No signal flags, since 29 December 2026 | The strip of flags at the bottom of each page had nothing to do with the rest and felt out of place |
-| Eight sizes of text, one family, since 29 December 2026 | There were about 25 loose sizes. The design system has one set for the platform and one for promotion |
+| Eight sizes of text, since 29 December 2026 | There were about 25 loose sizes. The design system has one set for the platform and one for promotion |
+| Readex Pro with IBM Plex Sans Arabic, since 29 December 2026 | One family for everything was tried for a day. The owner chose the pairing again |
 | The route line instead of flags and roads, since 29 December 2026 | One quiet sign that says what SendCargo does: a way with stops |
 | Titles, texts and photos move in, since 29 December 2026 | The owner asked for subtle animations. One title leads in each part, so that a page doesn’t become restless |
 | One shape for every page, since 29 December 2026 | Four kinds of openings and about 25 kinds of parts made the pages long and hard to read |

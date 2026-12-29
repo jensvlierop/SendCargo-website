@@ -161,12 +161,12 @@ test("the six parts of the way stand above the delivery terms, but not without 3
   await page.emulateMedia({ reducedMotion: "no-preference" }); await page.goto("/ar/exporters/#3d"); await page.reload(); await page.locator(".terms").scrollIntoViewIfNeeded(); await expect(chain).toBeVisible({ timeout: 60_000 }); await page.getByRole("button", { name: "DDP" }).click(); await expect(page.locator(".term:visible .seller")).toHaveCount(6);
 });
 
-test("all text uses one type family in the eight sizes of the design system", async ({ page }) => {
-  // The names on a small map are the only text outside them.
+test("all text uses the two type families in the eight sizes of the design system", async ({ page }) => {
+  // Left out: the names on a small map, and a link in the other language, which has the sizes of that language.
   for (const width of [390, 1440]) for (const lang of LANGS) for (const p of PAGES) {
     await page.setViewportSize({ width, height: 800 }); await page.goto(href(lang, p)); const odd = await page.evaluate(() => {
-      const roles = ["display", "title", "heading", "lead", "body", "strong", "label", "caption"], probe = document.body.appendChild(document.createElement("p")), key = (e: Element) => { const s = getComputedStyle(e); return `${parseFloat(s.fontSize).toFixed(1)} ${s.fontWeight}`; }, good = new Set(roles.map(r => { probe.style.font = `var(--sc-${r})`; return key(probe); })); probe.remove(); const bad = new Set<string>();
-      for (const e of document.querySelectorAll("body *:not(script,style,svg *,option)")) { if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent!.trim()) || e.closest(".stop, .np-stop")) continue; if (!getComputedStyle(e).fontFamily.startsWith('"Readex Pro')) bad.add(`${e.className} family`); const k = key(e), size = k.split(" ")[0]; if (!good.has(k) && !(e.matches("b, strong, .sc-strong, [aria-current]") && [...good].some(g => g.startsWith(`${size} `)))) bad.add(`${e.tagName}.${e.className} in .${e.parentElement!.className}: ${k}`); } return [...bad];
+      const roles = ["display", "title", "heading", "lead", "body", "strong", "label", "caption"], probe = document.body.appendChild(document.createElement("p")), key = (e: Element) => { const s = getComputedStyle(e); return `${parseFloat(s.fontSize).toFixed(1)} ${s.fontFamily.split(",")[0]} ${s.fontWeight}`; }, good = new Set(roles.map(r => { probe.style.font = `var(--sc-${r})`; return key(probe); })); probe.remove(); const bad = new Set<string>();
+      for (const e of document.querySelectorAll("body *:not(script,style,svg *,option)")) { if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent!.trim()) || e.closest(".stop, .np-stop, body [lang]")) continue; const k = key(e), size = k.slice(0, k.lastIndexOf(" ")); if (!good.has(k) && !(e.matches("b, strong, .sc-strong, [aria-current]") && [...good].some(g => g.startsWith(`${size} `)))) bad.add(`${e.tagName}.${e.className} in .${e.parentElement!.className}: ${k}`); } return [...bad];
     }); expect.soft(odd, `${lang} ${p || "home"} ${width}`).toEqual([]);
   }
 });
