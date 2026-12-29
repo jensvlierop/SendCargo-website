@@ -198,7 +198,7 @@ The website goes online with a button on GitHub: **Actions**, **Upload website**
 1. In the control panel of the hosting, turn on SSH and SFTP and set a password.
 2. On GitHub, open **Settings**, **Secrets and variables**, **Actions**, and add three secrets: `HOSTING_HOST` (the SSH hostname), `HOSTING_USER` and `HOSTING_PASSWORD`. Never write these in a file, because this repository is public.
 3. Press the button with **Only check**. It stops and shows the fingerprint of the server, before it sends the password. Put it in `hosting.json`. From then on, the upload stops when another server answers.
-4. Press it again. It says which usual folders exist. Put the folder of the website in `hosting.json`. The control panel shows it next to the domain.
+4. Press it again. It names the usual folders for a website, with how much is in them. Put the folder of the website in `hosting.json`. The control panel shows it next to the domain.
 5. Press it once more. It now says how many files it would send and whether old files are in the way.
 
 ### Each upload
