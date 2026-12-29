@@ -1,9 +1,10 @@
 ---
 import Base from "../layouts/Base.astro";
-import Button from "../components/Button.astro";
+import Drawing from "../components/Drawing.astro"; import Button from "../components/Button.astro";
 import { common } from "../content/common";
 import { href, LANGS } from "../lib/lang";
+import "../styles/company.css";
 ---
-<Base lang="en" page="404" title={common.en.notFound.title} light>
-  <section class="band first"><div class="wrap two">{LANGS.map(l => <div lang={l} dir={l === "ar" ? "rtl" : "ltr"}>{l === "en" ? <h1>{common[l].notFound.title}</h1> : <h2>{common[l].notFound.title}</h2>}<p>{common[l].notFound.text}</p><Button kind="dark" href={href(l, "")}>{common[l].notFound.home}</Button></div>)}</div></section>
+<Base lang="en" page="404" title={common.en.notFound.title}>
+  <section class="intro lost panel first"><div class="wrap"><div class="print"><Drawing name="empty" lang="en" sizes={false} /></div><div class="lost-text">{LANGS.map(l => <div lang={l} dir={l === "ar" ? "rtl" : "ltr"}>{l === "en" ? <h1>{common[l].notFound.title}</h1> : <h2>{common[l].notFound.title}</h2>}<p>{common[l].notFound.text}</p><Button kind="light" href={href(l, "")}>{common[l].notFound.home}</Button></div>)}</div></div></section>
 </Base>

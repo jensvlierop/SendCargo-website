@@ -2,6 +2,7 @@
     It looks from one corner, at the same angle for every drawing, and leaves out each line that something stands in front of. The result is src/content/drawings.json. Add `--look` for a page with all of them in test-results. */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { across, box, container, crane, factory, frame, gate, hall, lifter, move, pallet, plane, racks, ship, truck } from "../src/lib/draw/solids.ts";
+import { empty, hold, machine, reefer, steel, tank } from "../src/lib/draw/goods.ts";
 
 const C = Math.cos(Math.PI / 6), S = 0.5, flat = ([x, y, z]) => [(x - y) * C, (x + y) * S - z, (x + y + z)];
 const load = [[4, 4, 5, 5, 4, 4, 3], [5, 5, 5, 5, 5, 4, 4], [5, 5, 4, 5, 5, 5, 4], [4, 5, 5, 5, 4, 4, 3], [4, 4, 5, 4, 4, 4, 3], [3, 4, 4, 4, 3, 3, 2], [2, 3, 3, 3, 2, 2, 1]];
@@ -20,6 +21,12 @@ const THINGS = {
   frame: { is: [...frame(), ...move(lifter(), 50, 6, 0), { ...box(43.75, 1, 14.5, 0.42, 12, 0.6), hot: true }, ...ground([[[44, 7, 25], [44, 1.4, 15.1]], [[44, 7, 25], [44, 12.6, 15.1]], ...[4, 5].map(i => [[i * 8, 0, 0], [i * 8, 24, 0]]), [[0, 24.6, 0], [41, 24.6, 0]]])], sizes: [] },
   pallet: { is: [...pallet(0, 0, 0, 0.9, false, 1.2, 0.8, true), box(0, 0, 1.044, 0.6, 0.8, 0.3, [[[0, 0.8, 1.044], [0, 0.8, 1.344]]]), box(0.6, 0, 1.044, 0.6, 0.4, 0.3), { ...box(0.6, 0.4, 1.044, 0.6, 0.4, 0.3), hot: true }], sizes: [[[0, 1.08, 0], [1.2, 1.08, 0], 1.2], [[1.48, 0, 0], [1.48, 0.8, 0], 0.8], [[-0.12, 0.9, 0], [-0.12, 0.9, 1.344], 1.34]] },
   port: { is: port(), sizes: [] },
+  machine: { is: machine(), sizes: [[[0, 3.1, 0], [6.06, 3.1, 0], 6.06]] },
+  steel: { is: steel(), sizes: [[[0, 3.4, 0], [12.19, 3.4, 0], 12.19]] },
+  tank: { is: tank(), sizes: [[[0, 3.2, 0], [6.06, 3.2, 0], 6.06]] },
+  reefer: { is: reefer(), sizes: [[[0, 3.6, 0], [12.19, 3.6, 0], 12.19]] },
+  hold: { is: hold(), sizes: [[[-0.2, 2.01, 0.1], [-0.2, 2.01, 1.73], 1.63]] },
+  empty: { is: empty(), sizes: [] },
 };
 /** The near side of this container is left out, so that the load can be seen. */
 function open() {
