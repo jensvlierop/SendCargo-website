@@ -36,6 +36,13 @@ The pages for customers, services, members and partners are built from blocks:
 | Boxes packed loosely or tightly | Air freight | `src/lib/scenes/air.ts`, with the sizes in `PACKS` and the rule of 167 kilos in `src/lib/load.ts`. It packs itself once, then the visitor chooses |
 | A pallet in the warehouse | Storage | `src/lib/scenes/storage.ts`. It follows the five steps beside it |
 | A steel building that goes back to the factory | Projects | `src/lib/scenes/building.ts`. It follows the five steps of the plan, from the last day to the first |
+| The plan for one company | The platform | `PlanFor.astro`. Choose a company: its own work stays solid and the rest becomes an outline. It works without a script |
+| Containers and trucks at one scale | Sea, road | `Scale.astro`, drawn in metres in `src/lib/draw/side.ts`. A row with figures shows its load when you read it or point at it |
+| What your boxes count as | Air freight | `Weigh.astro`, with the texts in `src/content/weigh.ts` and the rule of 167 kilos in `src/lib/load.ts` |
+| Six places in a container | Shared containers | `Share.astro`. The places come from `src/lib/load.ts`, so they are the same as in the load planner |
+| Three papers, one mistake | Customs | `Compare.astro`. The papers are an example, and say so |
+| Free and agreed days | Storage | `Days.astro`. An example, not a promise of a number of free days |
+| A plan that is read back | Projects | `Back.astro`. The order is fixed, the lengths are an example. Don’t write weeks beside it without a confirmation |
 | Papers to tick | Importers, exporters, customs, brokers | A list in the text of the page. Nothing is kept or sent |
 
 ## Texts
@@ -45,13 +52,13 @@ The pages for customers, services, members and partners are built from blocks:
 - Write plain, short sentences. Use the words of the platform: carrier, customs broker, booking, quote.
 - Say only what is true and confirmed today. Numbers of customers, carriers, offices or shipments, payment terms and licences need a confirmation from the owner first.
 - The platform works out where a shipment probably is. Don’t call that live tracking.
-- Each figure about Saudi Arabia has a source in `src/content/saudi.ts`. Change the figure and the source together. SendCargo is independent of Vision 2030: keep the line that says so, and don’t use its logo.
+- Each figure about Saudi Arabia has a source in `src/content/saudi.ts`. Change the figure and the source together. The two lanes on that page are as thick as `FLOWS` in the same file. SendCargo is independent of Vision 2030: keep the line that says so, and don’t use its logo.
 
 ## Look
 
 One rule holds for everything: **what is still a plan is an outline, and what works is solid.** An empty field is a line and a filled one a block. The way ahead is dotted, the way that is done is a yellow line. The arrow of a button is an outline until you point at it. This look is for promotion: the website, presentations and posts. The platform keeps its own, calmer look.
 
-- `design-system.css` and `fonts` are copies: replace them as a whole. Put changes for the website in `controls.css` (what somebody can press or fill in), `site.css` (blocks and pages) and `plan.css` (blueprints, map, codes and flags).
+- `design-system.css` and `fonts` are copies: replace them as a whole. The design system has a part Promotion with the same elements and rules as this website. Change a rule in both. Put changes for the website in `controls.css` (what somebody can press or fill in), `site.css` (blocks and pages) and `plan.css` (blueprints, map, codes and flags). Three files hold what only some pages use: `services.css` (the services), `members.css` (customers, members and partners) and `company.css` (the platform, shipping, industries, Saudi Arabia and the company).
 - White, near-black green (`--paper`) and thin lines. No pale washes, no haze over a photo, no gradients behind a text. A title never lies on a photo: it stands on white or on dark, and the photo is sharp beside it or below it.
 - Every corner is sharp and whole. No cut corners, no round ones. Only a radio button and a loading ring are round.
 - Readex Pro for all text, in English and Arabic. Large titles are thin (400), close together and not bold. Running text is 350, small titles 500.
@@ -65,11 +72,12 @@ One rule holds for everything: **what is still a plan is an outline, and what wo
 
 | Part | Use it for | How |
 |---|---|---|
-| Blueprint | The real thing that a page is about, with one yellow load. One in the opening of a page, on dark (`--net`, `--paper`) | `<Drawing name="ship" lang={lang} />`. The names: truck, ship, plane, container, hall, racks, gate, factory, frame, pallet, port. They are real sizes. The shapes are in `src/lib/draw/solids.ts`. On a topic page, `drawing` takes the place of `img` in steps and split. After a change, run `node scripts/draw.mjs`, which leaves out every line that you could not see |
+| Blueprint | The real thing that a page is about, with one yellow load. One in the opening of a page, on dark (`--net`, `--paper`) | `<Drawing name="ship" lang={lang} />`. The names: truck, ship, plane, container, hall, racks, gate, factory, frame, pallet, port. They are real sizes. The shapes are in `src/lib/draw/solids.ts`. What the goods of a sector travel in is in `goods.ts` beside it: machine, steel, tank, reefer, hold, and empty for an address that does not exist. On a topic page, `drawing` takes the place of `img` in steps and split. After a change, run `node scripts/draw.mjs`, which leaves out every line that you could not see |
 | Network plan | A route. Coast lines without borders, square stops, dotted for what can come, yellow for what is done | `Explorer.astro`, and the opening of the home page (`Hero.astro`, `src/lib/scenes/network.ts`), which puts the blueprints on the map |
 | A piece of the network plan | Any page: the way back, suppliers that meet, trade in two directions | `NetPlan.astro`, or the block `{ is: "net" }` on a topic page. `ways` go from place to place, dotted, or yellow with `done`. `wide` makes a line thicker |
 | Code of a place | A small mark beside the name, never without it: RTM Rotterdam | `codes` in `src/content/common.ts`: the last three letters of the official UN/LOCODE. A new place gets its code from that list |
 | Signal flag | One of the six steps of a shipment | `<Flag of="Q" />`, with its meaning in words beside it, from `src/content/flags.ts`. The third value of a step on a topic page adds it |
+| Part in the plan | What one kind of company does in the six steps: a solid block where it acts, a dotted outline where it doesn’t | A block `{ is: "part", who: "carrier", … }` in the text of a page (`Part.astro`). The words come from `src/content/plan.ts`, so change them there |
 
 **The flags have a fixed meaning.** They are the flags of the International Code of Signals, in our colors. A flag that stands alone always means its own message and its own step:
 

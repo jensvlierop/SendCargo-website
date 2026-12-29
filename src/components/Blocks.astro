@@ -3,7 +3,8 @@
 import { common } from "../content/common";
 import type { Block } from "../content/topics/types";
 import type { Lang } from "../lib/lang";
-import Explorer from "./Explorer.astro"; import Journey from "./Journey.astro"; import LoadPlanner from "./Load.astro"; import Papers from "./Papers.astro"; import Drawing from "./Drawing.astro"; import NetPlan from "./NetPlan.astro"; import Points from "./Points.astro"; import Shot from "./Shot.astro"; import Photo from "./Photo.astro"; import Scene from "./Scene.astro"; import Steps from "./Steps.astro"; import Terms from "./Terms.astro";
+import Explorer from "./Explorer.astro"; import Journey from "./Journey.astro"; import LoadPlanner from "./Load.astro"; import Papers from "./Papers.astro"; import Drawing from "./Drawing.astro"; import NetPlan from "./NetPlan.astro"; import Part from "./Part.astro"; import Points from "./Points.astro"; import Shot from "./Shot.astro"; import Photo from "./Photo.astro"; import Scene from "./Scene.astro"; import Steps from "./Steps.astro"; import Terms from "./Terms.astro";
+import Back from "./Back.astro"; import Compare from "./Compare.astro"; import Days from "./Days.astro"; import Scale from "./Scale.astro"; import Share from "./Share.astro"; import Weigh from "./Weigh.astro";
 interface Props { lang: Lang; blocks: Block[]; offer?: boolean; turn?: boolean }
 const { lang, blocks, offer, turn } = Astro.props, faq = common[lang].faq;
 ---
@@ -16,7 +17,14 @@ const { lang, blocks, offer, turn } = Astro.props, faq = common[lang].faq;
   if (b.is === "table") return <section class="band"><div class="wrap"><div class="duo"><h2>{b.h}</h2>{b.p && <p>{b.p}</p>}</div><table class="sizes"><thead><tr>{b.head.map(x => <th scope="col">{x}</th>)}</tr></thead><tbody>{b.rows.map(r => <tr>{r.map((x, i) => i ? <td data-head={b.head[i]}>{x}</td> : <th scope="row">{x}</th>)}</tr>)}</tbody></table></div></section>;
   if (b.is === "faq") return <section class="band faq"><div class="wrap faq-in"><h2>{faq}</h2><div class="ask-list">{b.list.map(([q, a]) => <details name="faq"><summary>{q}<span class="plus" aria-hidden="true"></span></summary><p>{a}</p></details>)}</div></div></section>;
   if (b.is === "papers") return <Papers lang={lang} h={b.h} p={b.p} list={b.list} />;
-  if (b.is === "load") return <LoadPlanner lang={lang} />;
+  if (b.is === "load") return <LoadPlanner lang={lang} first={b.first} count={b.count} />;
+  if (b.is === "scale") return <Scale lang={lang} {...b} />;
+  if (b.is === "share") return <Share {...b} />;
+  if (b.is === "compare") return <Compare {...b} />;
+  if (b.is === "days") return <Days {...b} />;
+  if (b.is === "back") return <Back lang={lang} {...b} />;
+  if (b.is === "weigh") return <Weigh lang={lang} />;
+  if (b.is === "part") return <Part lang={lang} who={b.who} h={b.h} p={b.p} />;
   if (b.is === "terms") return <Terms lang={lang} />;
   if (b.is === "journey") return <Journey lang={lang} />;
   return <Explorer lang={lang} goal={offer ? "offer" : "ship"} />;

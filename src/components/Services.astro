@@ -1,0 +1,8 @@
+---
+/** The six services as blueprints on one sheet. Each leads to its own page. */
+import { topics } from "../content/topics";
+import { href, SERVICES, type Lang } from "../lib/lang";
+import Drawing, { type DrawingName } from "./Drawing.astro";
+const { lang } = Astro.props as { lang: Lang }, OF: Record<(typeof SERVICES)[number], DrawingName> = { "sea-freight": "ship", "road-freight": "truck", "air-freight": "plane", "customs-clearance": "gate", storage: "racks", "shared-containers": "container" };
+---
+<ul class="sheets">{SERVICES.map(s => <li><a href={href(lang, s)}><Drawing name={OF[s]} lang={lang} sizes={false} /><span class="sheets-text"><strong>{topics[s].text[lang].nav}</strong><span>{topics[s].text[lang].short}</span></span><span class="knob" aria-hidden="true"><i class="sc-ic sc-ic-arrow-right"></i></span></a></li>)}</ul>

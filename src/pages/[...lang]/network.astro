@@ -1,6 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import Button from "../../components/Button.astro"; import Choose from "../../components/Choose.astro"; import Intro from "../../components/Intro.astro"; import Plan from "../../components/Plan.astro"; import Steps from "../../components/Steps.astro"; import Shot from "../../components/Shot.astro"; import Next from "../../components/Next.astro";
+import "../../styles/members.css";
 import { network } from "../../content/network";
 import { langPaths, MEMBERS, type Lang } from "../../lib/lang";
 export const getStaticPaths = langPaths;
@@ -11,6 +12,6 @@ const { lang } = Astro.props as { lang: Lang }, t = network[lang];
   <section class="band who" id="who"><div class="wrap"><div class="duo"><h2>{t.who.h}</h2><p>{t.who.p}</p></div><Choose lang={lang} pages={MEMBERS} /></div></section>
   <section class="band panel sheet"><div class="wrap"><div class="duo"><h2>{t.plan.h}</h2><p>{t.plan.p}</p></div><Plan lang={lang} /></div></section>
   <Steps lang={lang} h={t.check.h} p={t.check.p} list={t.check.list as [string, string][]} img="sign" />
-  <section class="band"><div class="wrap phone-split"><div><h2>{t.phone.h}</h2><p>{t.phone.p}</p></div><Shot lang={lang} name="phonecarrier" alt={t.phone.alt} phone /></div></section>
+  <section class="band phone-dark"><div class="wrap phone-split"><div><h2>{t.phone.h}</h2><p>{t.phone.p}</p></div><Shot lang={lang} name="phonecarrier" alt={t.phone.alt} phone /></div></section>
   <div class="wrap"><Next lang={lang} pages={MEMBERS} /></div>
 </Base>
