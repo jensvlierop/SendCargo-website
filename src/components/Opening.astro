@@ -8,5 +8,5 @@ const { h1, lead, img, at, tall } = Astro.props;
 ---
 <section class:list={["sc-opening opening", { tall, long: h1.length > 42 }]}>
   <Photo name={img} at={at} eager veil class="sc-near" />
-  <div class="opening-in"><h1 class="sc-promo-hero">{h1}</h1><div class="opening-foot"><p class="sc-promo-lead">{lead}</p><slot /></div></div>
+  <div class="opening-in"><h1 class="sc-display">{h1}</h1><div class="opening-foot"><p class="sc-lead">{lead}</p><slot /></div></div>
 </section>

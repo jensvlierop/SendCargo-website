@@ -1,0 +1,21 @@
+---
+/** The trade in both directions, in containers: one for each billion euros. Europe stays on the left and the Kingdom on the right, as on a map. */
+import { Image } from "astro:assets";
+import still from "../assets/scenes/stacks-0.webp";
+import { FLOWS, saudi } from "../content/saudi";
+import { dirOf, type Lang } from "../lib/lang";
+const { lang } = Astro.props as { lang: Lang }, t = saudi[lang].trade, dir = dirOf(lang);
+---
+<div class="stacks" data-story="stacks" data-out={FLOWS.out} data-back={FLOWS.back}>
+  <div class="stacks-view" aria-hidden="true"><Image src={still} alt="" widths={[800, 1600]} sizes="100vw" loading="lazy" quality={82} /><canvas></canvas></div>
+  <ul dir="ltr">{([["out", t.out, t.outText], ["back", t.back, t.backText]] as const).map(([k, a, b]) => <li class={k} dir={dir}><strong>{a}</strong><span>{b}</span></li>)}</ul>
+  <p class="small">{t.each}</p>
+</div>
+<script>
+  import { near } from "../lib/near";
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  for (const root of document.querySelectorAll<HTMLElement>("[data-story=stacks]")) if (!calm.matches) near(root, async () => {
+    const [{ play }, { stacks }] = await Promise.all([import("../lib/scenes/show"), import("../lib/scenes/world")]), canvas = root.querySelector("canvas")!, show = play(canvas, stacks([Number(root.dataset.out), Number(root.dataset.back)])); if (!show) return; show.jump(0); root.classList.add("live"); (root as { show?: typeof show }).show = show;
+    new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); show.to(1); } }, { threshold: 0.45 }).observe(canvas);
+  });
+</script>

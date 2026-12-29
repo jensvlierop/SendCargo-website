@@ -130,7 +130,7 @@ test("boxes that are packed tightly cost less to fly", async ({ page }) => {
   await loose.check({ force: true }); await expect(counts).toHaveText("160", { timeout: 30_000 }); await expect(page.locator("[data-mark=height]")).toHaveText("1.0 m");
 });
 
-for (const path of ["/storage/", "/ar/projects/"]) test(`the story in 3D on ${path} stays in view beside its steps`, async ({ page }) => {
+for (const path of ["/storage/", "/ar/projects/", "/carriers/", "/ar/saudi-exporters/", "/importers/", "/warehouses/"]) test(`the story in 3D on ${path} stays in view beside its steps`, async ({ page }) => {
   test.setTimeout(120_000); for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 800 }); await page.goto(`${path}#3d`); await page.reload(); const story = page.locator("[data-story]"), last = story.locator("li").last(); await story.scrollIntoViewIfNeeded(); await expect(story).toHaveClass(/live/, { timeout: 45_000 });
     await last.evaluate(e => { e.scrollIntoView({ block: "end", behavior: "instant" }); scrollBy({ top: 90, behavior: "instant" }); }); await expect(story.locator("canvas")).toBeInViewport({ ratio: 0.6 }); await expect(last).toHaveClass(/now/); await expect(last).toBeInViewport({ ratio: 1 });
@@ -151,8 +151,24 @@ test("the plan of the platform shows the work of one company", async ({ page }) 
   }
 });
 
-test("the lanes of the trade are as thick as their value", async ({ page }) => {
-  for (const [lang, width] of [["en", 1280], ["ar", 390]] as const) { await page.setViewportSize({ width, height: 800 }); await page.goto(href(lang, "saudi-arabia")); const [out, back] = await page.locator(".flows .lane").evaluateAll(l => l.map(e => e.getBoundingClientRect().height)); expect(out / back).toBeCloseTo(FLOWS.out / FLOWS.back, 1); for (const l of LANGS) for (const k of ["out", "back"] as const) expect(saudi[l].trade[k]).toContain(FLOWS[k].toFixed(1)); }
+test("the trade in both directions stands there in containers, and the words say the same", async ({ page }) => {
+  test.setTimeout(90_000); await page.goto("/ar/saudi-arabia/#3d"); const stacks = page.locator("[data-story=stacks]"); await expect(stacks).toHaveAttribute("data-out", String(FLOWS.out)); await expect(stacks).toHaveAttribute("data-back", String(FLOWS.back)); await stacks.scrollIntoViewIfNeeded(); await expect(stacks).toHaveClass(/live/, { timeout: 60_000 });
+  for (const l of LANGS) for (const k of ["out", "back"] as const) expect(saudi[l].trade[k]).toContain(FLOWS[k].toFixed(1));
+});
+
+test("the six parts of the way stand above the delivery terms, but not without 3D or with less motion", async ({ page }) => {
+  test.setTimeout(90_000); const chain = page.locator("[data-story=chain]"); await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/exporters/#3d"); await page.locator(".terms").scrollIntoViewIfNeeded(); await page.waitForTimeout(500); await expect(chain).toBeHidden();
+  await page.emulateMedia({ reducedMotion: "no-preference" }); await page.goto("/ar/exporters/#3d"); await page.reload(); await page.locator(".terms").scrollIntoViewIfNeeded(); await expect(chain).toBeVisible({ timeout: 60_000 }); await page.getByRole("button", { name: "DDP" }).click(); await expect(page.locator(".term:visible .seller")).toHaveCount(6);
+});
+
+test("all text uses one type family in the eight sizes of the design system", async ({ page }) => {
+  // The names on a small map are the only text outside them.
+  for (const width of [390, 1440]) for (const lang of LANGS) for (const p of PAGES) {
+    await page.setViewportSize({ width, height: 800 }); await page.goto(href(lang, p)); const odd = await page.evaluate(() => {
+      const roles = ["display", "title", "heading", "lead", "body", "strong", "label", "caption"], probe = document.body.appendChild(document.createElement("p")), key = (e: Element) => { const s = getComputedStyle(e); return `${parseFloat(s.fontSize).toFixed(1)} ${s.fontWeight}`; }, good = new Set(roles.map(r => { probe.style.font = `var(--sc-${r})`; return key(probe); })); probe.remove(); const bad = new Set<string>();
+      for (const e of document.querySelectorAll("body *:not(script,style,svg *,option)")) { if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent!.trim()) || e.closest(".stop, .np-stop")) continue; if (!getComputedStyle(e).fontFamily.startsWith('"Readex Pro')) bad.add(`${e.className} family`); const k = key(e), size = k.split(" ")[0]; if (!good.has(k) && !(e.matches("b, strong, .sc-strong, [aria-current]") && [...good].some(g => g.startsWith(`${size} `)))) bad.add(`${e.tagName}.${e.className} in .${e.parentElement!.className}: ${k}`); } return [...bad];
+    }); expect.soft(odd, `${lang} ${p || "home"} ${width}`).toEqual([]);
+  }
 });
 
 test("a sector opens a quote with its goods filled in", async ({ page }) => {

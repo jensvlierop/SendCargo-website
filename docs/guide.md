@@ -50,11 +50,12 @@ The pages for customers, services, members and partners are built from these par
 | Follow one container | Home | `Steps.astro` with the story `journey`. The container goes from a plan in thin lines to real yellow steel while the visitor scrolls, and a row of links goes to each step. The page scrolls as usual. Without 3D there is a picture for each step |
 | Route map | Carriers | `Explorer.astro` with `src/content/map.json`. Each part has a button that fills in the form |
 | Load planner | Ship, sea, road, shared containers | `src/lib/load.ts` holds the sizes and the most pallets for each container. It is a first guide, and says so. The load is shown in 3D (`src/lib/box3d.ts`) and can be turned by hand. Without 3D it is a drawing |
-| Delivery terms | European exporters | Incoterms 2020, in `src/content/interactive.ts` |
+| Delivery terms | European exporters | Incoterms 2020, in `src/content/interactive.ts`. The six parts of the way stand above their words in 3D: what the seller arranges is real, the rest is a plan. Without 3D only the words are there |
 | Papers to tick | Importers, Saudi exporters, customs | A list in the text of the page. Nothing is kept or sent |
 | Boxes packed loosely or tightly | Air freight | `src/lib/scenes/air.ts`, with the sizes in `PACKS` and the rule of 167 kilos in `src/lib/load.ts`. It packs itself once, then the visitor chooses |
 | A pallet in the warehouse | Storage | `src/lib/scenes/storage.ts`. It follows the five steps beside it |
 | A steel building that goes back to the factory | Projects | `src/lib/scenes/building.ts`. It follows the five steps of the plan, from the last day to the first |
+| The trade in containers | Saudi Arabia | `Stacks.astro`. One container for each billion euros of `FLOWS` in `src/content/saudi.ts` |
 | Pictures of the platform | The platform | `Tour.astro`, one for each kind of user |
 | The plan for one company | The platform | `PlanFor.astro`. Choose a company: its own work stays solid and the rest becomes an outline. It works without a script. The words are in `src/content/plan.ts` |
 
@@ -65,7 +66,7 @@ The pages for customers, services, members and partners are built from these par
 - Write plain, short sentences. Use the words of the platform: carrier, customs broker, booking, quote.
 - Say only what is true and confirmed today. Numbers of customers, carriers, offices or shipments, payment terms and licences need a confirmation from the owner first.
 - The platform works out where a shipment probably is. Don’t call that live tracking.
-- Each figure about Saudi Arabia has a source in `src/content/saudi.ts`. Change the figure and the source together. The two lanes on that page are as thick as `FLOWS` in the same file. SendCargo is independent of Vision 2030: keep the line that says so, and don’t use its logo.
+- Each figure about Saudi Arabia has a source in `src/content/saudi.ts`. Change the figure and the source together. The containers on that page follow `FLOWS` in the same file. After a change, renew their picture. SendCargo is independent of Vision 2030: keep the line that says so, and don’t use its logo.
 
 ## Look
 
@@ -76,12 +77,20 @@ This look is for promotion: the website, presentations and posts. The platform k
 - Photos go to the edge of the screen, large and without a frame. White words on a photo are for the opening, the links to other pages and the last step. There the whole photo lies half clear over dark green (`veil`), never in a gradient, so that the words have enough contrast. A test measures it.
 - White for reading. Near-black green (`--paper`) with its fine grid for 3D, maps, tools and the bottom of the page. No other colored grounds.
 - Every corner is sharp and whole. Only a radio button and a loading ring are round.
-- Readex Pro for all text, in English and Arabic. Titles are thin (400), running text is 350, small titles 500. The sizes are in the first lines of `site.css`. No outlined words, no text that stands on its side.
+- Readex Pro for all text, in eight roles: display, title, heading, lead, body, strong, label and caption. Write `font: var(--sc-title)`, never a size of your own. The class `sc-promo` on the page chooses the sizes for promotion, and Arabic gets its own. The names on a small map are the one exception. A test checks it. No outlined words, no text that stands on its side.
 - Thin lines of one pixel (`--rule`, `--edge`) separate things that belong together. No shadows and no loose cards.
 - Yellow (`--accent`) is for the one button that matters most, what you have chosen, and the load or the route in a picture. On white, yellow is a surface with dark words on it, never a word or a thin line. It is not the color of a place.
 - Movement answers something that the visitor does, or shows a route or a load. The page always scrolls as usual, and 3D follows it. Everything stands still for somebody who asked their computer for less motion.
 - Use start and end in the styles, never left and right. Only maps keep their direction. Some photos are mirrored in Arabic.
 - Look at each change at 1440 and 390 pixels, in both languages: `node scripts/look.mjs`.
+
+## Recurring elements
+
+Three quiet things come back through the whole website. Don’t add others.
+
+- **The route line** (`sc-way` in the design system): a thin straight line with square stops. Solid is done, yellow is now, open is still to come. It stands beside the steps of a page, under the 3D story on the home page and the platform, above the questions of a form, and at the last step of a page with the codes of two places. Use it only for a real order or route, one in a view, and never through words.
+- **The fine grid** (`--net`): a quiet ground for dark parts only.
+- **Codes of places**: small names on a route or a map.
 
 ## Blueprints, maps and codes
 
@@ -89,7 +98,7 @@ This look is for promotion: the website, presentations and posts. The platform k
 |---|---|---|
 | Blueprint | The plan of a container that becomes a real one. It lives in the 3D stories and nowhere else on this website | `src/lib/scenes/container.ts` |
 | Network plan | Saudi Arabia. Coast lines without borders, square stops, dotted for what can come, yellow for what is done | `NetPlan.astro`. `ways` go from place to place, dotted, or yellow with `done` |
-| Code of a place | A small mark on a map, beside the name and never without it: RTM Rotterdam | `codes` in `src/content/common.ts`: the last three letters of the official UN/LOCODE |
+| Code of a place | A small mark on a map, beside the name: RTM Rotterdam. Without the name only at the ends of the route line in the last step, where it is decoration | `codes` in `src/content/common.ts`: the last three letters of the official UN/LOCODE |
 
 ## Controls
 
@@ -102,7 +111,7 @@ Use the controls that exist, so that the same thing looks and works the same on 
 | `Way.astro` | From and to | Two fields that belong together, with a button that swaps them and a list of places. Other places can be written too |
 | `Choice.astro` | One of a few, or several | One of a few is a bar with a part that slides. Several are cells to tick, which turn solid |
 | Slider and switch, in `Load.astro` | A number that needs no precision, on or off | The slider has a minus and a plus, because sliding is hard on a phone |
-| Steps of a form | Two or three steps | A road on which a truck drives along |
+| Steps of a form | Two or three steps | The route line, with a stop for each step |
 
 ## Movement and 3D
 
@@ -128,11 +137,18 @@ Rules for 3D on a page:
 | `grow` | Partners | A plan that is built part by part and goes to sea |
 | `storage` | Storage | A pallet in the warehouse |
 | `building` | Projects | A steel building that goes back to the factory |
+| `order` | Saudi importers | The goods, by sea or by air, loaded, seen through, and at the door |
+| `tank` | Saudi exporters | A tank container, from plan to steel, with the liquid inside |
+| `truck` | Carriers | A truck: the plan, the cab, the trailer, and with the load on the road |
+| `dock` | Warehouses | A truck at a dock, and the goods in the racks |
+| `yard` | Join the network | A warehouse, a gate, a truck, a crane and a ship become real one by one |
+| `chain` | European exporters | The six parts of the way, above the delivery terms |
+| `stacks` | Saudi Arabia | The trade in both directions, in containers |
 | `air` | Air freight | Boxes packed loosely or tightly, in `Scene.astro` |
 
-`src/lib/kit3d.ts` holds what all 3D shares: light, floor, paint, wood and pallets. The first six stories are in `src/lib/scenes/container.ts`, the others have a file of their own. A story says how everything stands at a moment `t`: 0 is the first step, 1 the second. `show.ts` plays it. To add one, write the scene, add its name to `Story` and give a block with steps `scene: "name"`.
+`src/lib/kit3d.ts` holds what all 3D shares: light, floor, paint, wood and pallets. `models.ts` holds the truck, warehouse, gate, crane, ship, plane and racks: each `Thing` can be a plan, real, or something in between. The stories about one container are in `src/lib/scenes/container.ts`, those with trucks and buildings in `world.ts`, and the others have a file of their own. A story says how everything stands at a moment `t`: 0 is the first step, 1 the second. `show.ts` plays it. To add one, write the scene, add its name to `src/lib/scenes/index.ts` and give a block with steps `scene: "name"`.
 
-After a change of a story, renew its pictures: build, start `npm run preview`, run `node scripts/scenes.mjs journey` and build again.
+After a change of a story, renew its pictures: build, start `npm run preview`, run `node scripts/scenes.mjs journey` and build again. `chain` has no picture.
 
 ## Photos
 
@@ -193,6 +209,8 @@ A hidden field and a wait of two seconds stop simple robots.
 | One container in 3D through the whole website, since 29 December 2026 | It shows in one picture what SendCargo does: a plan that becomes a real load at the door. Before that each page had another drawing or map, and nothing was remembered |
 | Titles on photos, since 29 December 2026 | White pages with a small drawing looked empty. A large photo shows at once what a page is about. The measured `veil` keeps the words clear |
 | No signal flags, since 29 December 2026 | The strip of flags at the bottom of each page had nothing to do with the rest and felt out of place |
+| Eight sizes of text, one family, since 29 December 2026 | There were about 25 loose sizes. The design system has one set for the platform and one for promotion |
+| The route line instead of flags and roads, since 29 December 2026 | One quiet sign that says what SendCargo does: a way with stops |
 | One shape for every page, since 29 December 2026 | Four kinds of openings and about 25 kinds of parts made the pages long and hard to read |
 | Three.js for 3D, GSAP for the movement inside a 3D story | Both are free for this use. Small things, such as a button, move with styles |
 | Sharp corners and yellow, since December 2026 | The round corners and the orange felt soft and usual. Steel and a safety color fit freight better, and yellow stays apart from the colors of the places |
