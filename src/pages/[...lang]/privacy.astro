@@ -4,10 +4,9 @@ import { common } from "../../content/common";
 import { privacy } from "../../content/form";
 import { href, langPaths, type Lang } from "../../lib/lang";
 import { site } from "../../site.config";
-import "../../styles/company.css";
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang }, t = privacy[lang], k = site.company;
 ---
 <Base lang={lang} page="privacy" title={t.title} description={t.lead} light>
-  <section class="band first"><div class="wrap notice"><div><h1>{t.h1}</h1><p>{t.lead}</p></div><dl class="rows read">{t.list.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}<div><dt>{t.who}</dt><dd>{[k.legalName ?? common[lang].name, k.address, k.registration].filter(Boolean).join(", ")}. <a href={href(lang, "contact")}>{t.ask}</a></dd></div></dl></div></section>
+  <section class="band"><div class="wrap notice"><div><h1>{t.h1}</h1><p class="lead">{t.lead}</p></div><dl class="rows read">{t.list.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}<div><dt>{t.who}</dt><dd>{[k.legalName ?? common[lang].name, k.address, k.registration].filter(Boolean).join(", ")}. <a href={href(lang, "contact")}>{t.ask}</a></dd></div></dl></div></section>
 </Base>

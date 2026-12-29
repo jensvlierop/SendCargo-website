@@ -43,12 +43,12 @@ export function goodsOf(l: number, w: number, high: number): BufferGeometry {
 }
 /** The wooden pallet itself. */
 export const palletOf = (l: number, w: number) => mergeGeometries([...[0, 1, 2, 3, 4].map(i => box(l, 0.022, w * 0.15, 0, 0.133, -w / 2 + w * (0.075 + i * 0.2125))), ...[-1, 0, 1].flatMap(i => [box(l, 0.022, w * 0.13, 0, 0.011, i * w * 0.435), ...[-1, 0, 1].map(j => box(0.12, 0.1, w * 0.13, j * (l / 2 - 0.07), 0.072, i * w * 0.435))])]);
-/** A canvas with a camera, daylight and shadows. `clip` allows a plane to cut through the scene. */
-export function open3d(canvas: HTMLCanvasElement, clip = false) {
+/** A canvas with a camera, daylight and shadows. */
+export function open3d(canvas: HTMLCanvasElement) {
   if (slow()) return null;
   let gl: WebGLRenderer; try { gl = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power", failIfMajorPerformanceCaveat: true }); } catch { return null; }
   const phone = matchMedia("(max-width: 760px)").matches, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  gl.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.6 : 2)); gl.toneMapping = NeutralToneMapping; gl.toneMappingExposure = 0.98; gl.shadowMap.enabled = true; gl.shadowMap.type = PCFShadowMap; gl.shadowMap.autoUpdate = false; gl.localClippingEnabled = clip;
+  gl.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.6 : 2)); gl.toneMapping = NeutralToneMapping; gl.toneMappingExposure = 0.98; gl.shadowMap.enabled = true; gl.shadowMap.type = PCFShadowMap; gl.shadowMap.autoUpdate = false;
   const scene = new Scene(), camera = new PerspectiveCamera(28, 1, 0.1, 120), pm = new PMREMGenerator(gl), room = new RoomEnvironment(); scene.environment = pm.fromScene(room, 0.03).texture; scene.environmentIntensity = 0.42; pm.dispose();
   const sun = new DirectionalLight(0xfff0dc, 2.9); sun.position.set(7, 9, 6); sun.castShadow = true; sun.shadow.mapSize.setScalar(phone ? 1024 : 2048); sun.shadow.normalBias = 0.03; sun.shadow.bias = -0.0002; sun.shadow.radius = 5; Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 7, bottom: -7, near: 1, far: 32 }); scene.add(sun, sun.target, new AmbientLight(0xcfe6dd, 0.12));
   return { gl, scene, camera, sun, phone, calm };

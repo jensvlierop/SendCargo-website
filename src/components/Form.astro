@@ -4,8 +4,7 @@
 import { form, FORMS, ICONS, type FormKind } from "../content/form";
 import { href, type Lang } from "../lib/lang";
 import { site } from "../site.config";
-import { flags } from "../content/flags";
-import Button from "./Button.astro"; import Flag from "./Flag.astro"; import Choice from "./Choice.astro"; import Way from "./Way.astro";
+import Button from "./Button.astro"; import Choice from "./Choice.astro"; import Way from "./Way.astro";
 interface Props { lang: Lang; kind: FormKind }
 const { lang, kind } = Astro.props, t = form[lang], c = site.contact, steps = FORMS[kind];
 const id = (n: string) => `${kind}-${n}`;
@@ -27,7 +26,7 @@ const text = { missing: t.missing, missingKind: t.missingKind, badReach: t.badRe
     <p>{t.privacy} <a href={href(lang, "privacy")}>{t.privacyLink}</a></p>
   </div>
   <div class="result" role="status" tabindex="-1" data-result></div>
-  <template data-done><div class="sent"><Flag of="C" label={`${flags[lang].says}: ${flags[lang].list.C.says}`} /><strong>{t.sent}</strong><p>{t.sentText}</p><Button kind="line" data-again>{t.again}</Button></div></template>
+  <template data-done><div class="sent"><svg viewBox="0 0 104 104" aria-hidden="true"><path class="stamp" d="M0 0h104v104H0z" /><path d="M32 54l14 14 28-32" /></svg><strong>{t.sent}</strong><p>{t.sentText}</p><Button kind="line" data-again>{t.again}</Button></div></template>
   <template data-ways><div class="ways"><strong>{t.compose}</strong><div class="acts">{c.whatsapp && <a class="btn dark" data-way="whatsapp" target="_blank" rel="noopener"><span class="btn-load">{t.whatsapp}</span></a>}{c.email && <a class="btn line" data-way="email"><span class="btn-load">{t.email}</span></a>}</div></div></template>
 </form>
 <script>

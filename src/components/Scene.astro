@@ -19,13 +19,13 @@ const { name, lang = "en" } = Astro.props, t = packing[lang], { loose } = PACKS;
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   for (const root of document.querySelectorAll<HTMLElement>("[data-story]")) if (!calm.matches) near(root, async () => {
     const name = root.dataset.story as "air" | "storage" | "building", canvas = root.querySelector<HTMLCanvasElement>(".scene canvas")!, load = { air: async () => (await import("../lib/scenes/air")).air, storage: async () => (await import("../lib/scenes/storage")).storage, building: async () => (await import("../lib/scenes/building")).building }[name];
-    const [build, { play }, { ScrollTrigger }] = await Promise.all([load(), import("../lib/scenes/show"), import("../lib/gsap")]);
+    const [build, { play }] = await Promise.all([load(), import("../lib/scenes/show")]);
     const after = root.nextElementSibling!, was = after.getBoundingClientRect().top, show = play(canvas, build); if (!show) return; root.classList.add("story");
-    // The steps get more room, so that each movement can be seen. Whoever is already past them stays at the same place.
-    if (was <= innerHeight / 2) scrollBy({ top: after.getBoundingClientRect().top - was, behavior: "instant" }); ScrollTrigger.refresh();
+    // The steps get a little more room, so that each movement can be seen. Whoever is already past them stays at the same place.
+    if (was <= innerHeight / 2) scrollBy({ top: after.getBoundingClientRect().top - was, behavior: "instant" });
     if (name !== "air") {
       const steps = [...root.querySelectorAll<HTMLElement>(".down li")]; let at = 0;
-      const follow = (first = false) => { const line = innerHeight * (innerWidth < 1000 ? 0.74 : 0.62), i = Math.max(0, steps.filter(s => s.getBoundingClientRect().top < line).length - 1); if (i !== at) { at = i; if (first) show.jump(i); else show.to(i); } };
+      const follow = (first = false) => { const line = innerHeight * 0.74, i = Math.max(0, steps.filter(s => s.getBoundingClientRect().top < line).length - 1); steps.forEach((s, n) => s.classList.toggle("now", n === i)); if (i !== at) { at = i; if (first) show.jump(i); else show.to(i); } };
       addEventListener("scroll", () => follow(), { passive: true }); addEventListener("resize", () => follow()); follow(true); return;
     }
     const form = root.querySelector<HTMLFormElement>("[data-packing]")!, counts = root.querySelector("[data-counts]")!, sizes = [...root.querySelectorAll<HTMLElement>("[data-mark]")], unit = form.dataset.packing!; let chosen = false;

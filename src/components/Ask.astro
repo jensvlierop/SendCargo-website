@@ -1,10 +1,9 @@
 ---
-/** The place on a page where a visitor becomes a contact: a title, one line and the form. The flag K says what the visitor does here: ask to talk. */
-import { flags } from "../content/flags";
+/** The place on a page where a visitor becomes a contact: a title, one line and the form. */
 import type { FormKind } from "../content/form";
 import type { Lang } from "../lib/lang";
-import Flag from "./Flag.astro"; import Form from "./Form.astro";
+import Form from "./Form.astro";
 interface Props { lang: Lang; h: string; p: string; kind: FormKind }
-const { lang, h, p, kind } = Astro.props, t = flags[lang];
+const { lang, h, p, kind } = Astro.props;
 ---
-<section class="ask panel" id="form"><div class="wrap ask-in"><div class="ask-text"><h2>{h}</h2><p>{p}</p><p class="says"><Flag of="K" /><span>{t.says}<q>{t.list.K.says}</q></span></p></div><Form lang={lang} kind={kind} /></div></section>
+<section class="ask panel" id="form"><div class="wrap ask-in"><div class="ask-text"><h2>{h}</h2><p>{p}</p></div><Form lang={lang} kind={kind} /></div></section>

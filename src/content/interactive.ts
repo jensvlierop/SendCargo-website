@@ -4,7 +4,7 @@ import { both } from "../lib/lang";
 /** The journey. `at` in src/lib/journey.ts says where in the scene each chapter plays. */
 export const journey = both(
   {
-    h: "Follow one container", p: "From a factory in Europe to a warehouse in Riyadh. Scroll, and see who does what.", hint: "Scroll to travel", who: "Who acts", skip: "Skip the journey", alt: "A long 3D view from above: a factory in Europe, a port, ships at sea, a Saudi port, a customs gate, a road and a warehouse in the desert.",
+    h: "Follow one container", p: "From a factory in Europe to a warehouse in Riyadh. Choose a step, and see who does what.", who: "Who acts", alt: "A long 3D view from above: a factory in Europe, a port, ships at sea, a Saudi port, a customs gate, a road and a warehouse in the desert.",
     list: [
       ["Collection", "The factory has packed the goods. A truck brings them to the port, with one plan that everybody already read.", "Carrier in Europe"],
       ["The port of departure", "The papers are checked and customs has cleared the export. The crane lifts the container on board.", "Customs broker and SendCargo"],
@@ -15,7 +15,7 @@ export const journey = both(
     ],
   },
   {
-    h: "تابعوا رحلة حاوية واحدة", p: "من مصنع في أوروبا إلى مستودع في الرياض. مرّروا الصفحة لتروا دور كل طرف.", hint: "مرّروا لتبدأ الرحلة", who: "على من الخطوة", skip: "تخطي الرحلة", alt: "مشهد ثلاثي الأبعاد طويل من الأعلى: مصنع في أوروبا، وميناء، وسفن في البحر، وميناء سعودي، وبوابة جمارك، وطريق، ومستودع في الصحراء.",
+    h: "تابعوا رحلة حاوية واحدة", p: "من مصنع في أوروبا إلى مستودع في الرياض. اختاروا خطوة لتروا دور كل طرف.", who: "على من الخطوة", alt: "مشهد ثلاثي الأبعاد طويل من الأعلى: مصنع في أوروبا، وميناء، وسفن في البحر، وميناء سعودي، وبوابة جمارك، وطريق، ومستودع في الصحراء.",
     list: [
       ["الاستلام", "عبّأ المصنع البضاعة. تنقلها شاحنة إلى الميناء وفق خطة واحدة قرأها الجميع مسبقًا.", "الناقل في أوروبا"],
       ["ميناء المغادرة", "تمت مراجعة المستندات وتخليص التصدير. ترفع الرافعة الحاوية إلى السفينة.", "المخلّص الجمركي وسند كارجو"],
@@ -23,28 +23,6 @@ export const journey = both(
       ["الوصول إلى السعودية", "الشاحنة التالية تعرف اليوم مسبقًا. وإذا تأخرت السفينة تغيّر موعدها أيضًا.", "الوكيل والناقل"],
       ["الجمارك", "الملف لدى المخلّص الجمركي منذ مغادرة السفينة. والفاتورة وقائمة التعبئة وشهادة سابر متطابقة.", "المخلّص الجمركي"],
       ["التسليم", "تتجه الشاحنة إلى الرياض، ويوقّع المستلم، وتصلكم فاتورة واحدة.", "الناقل في السعودية"],
-    ],
-  },
-);
-
-/** The box that opens and fills while the page scrolls. The shares at which each text starts are in src/components/Box.astro. */
-export const inside = both(
-  {
-    h: "Look inside one shipment", alt: "A yellow container with its near side open. Ten pallets with boxes stand on the wooden floor.",
-    list: [
-      ["It starts empty", "You tell us what you send, what it weighs and when it is ready. That is enough to begin."],
-      ["Your pallets find their place", "Do they fill a container, or a part of one? You pay for the way that fits what you send."],
-      ["The papers match the pallets", "The invoice and the packing list have to say exactly what is inside. We compare them before the doors close."],
-      ["Doors closed, plan open", "The carrier, the customs broker and you now read the same plan. The container can leave."],
-    ],
-  },
-  {
-    h: "نظرة داخل شحنة واحدة", alt: "حاوية صفراء جانبها القريب مفتوح، وعلى أرضيتها الخشبية عشر منصات تحمل صناديق.",
-    list: [
-      ["البداية حاوية فارغة", "أخبرونا بما ترسلونه ووزنه وموعد جاهزيته. هذا يكفي للبدء."],
-      ["لكل منصة مكانها", "هل تملأ بضاعتكم حاوية أم جزءًا منها؟ تدفعون مقابل الطريقة التي تناسب ما ترسلونه."],
-      ["المستندات تطابق المنصات", "يجب أن تذكر الفاتورة وقائمة التعبئة ما في الداخل تمامًا. نقارنها قبل إغلاق الأبواب."],
-      ["الأبواب مغلقة والخطة مفتوحة", "يقرأ الناقل والمخلّص الجمركي وأنتم الخطة نفسها الآن. الحاوية جاهزة للمغادرة."],
     ],
   },
 );

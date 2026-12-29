@@ -25,7 +25,7 @@ export const form = both(
   {
     steps: { route: "The route", goods: "The goods", you: "Your details", project: "The project", work: "Your work", company: "Your company", space: "Your space", country: "Your country", licence: "Your licence", idea: "Your idea", message: "Your message" },
     fields: asks({
-      from: { label: "From", hint: "City or factory address" }, to: { label: "To", hint: "City or address" }, mode: { label: "How should it travel?", options: { advise: "Advise me", sea: "By sea", road: "By road", air: "By air" } },
+      from: { label: "From", hint: "City or factory" }, to: { label: "To", hint: "City or address" }, mode: { label: "How should it travel?", options: { advise: "Advise me", sea: "By sea", road: "By road", air: "By air" } },
       goods: { label: "What are you sending?", hint: "The goods, and the weight or number of pallets if you know it" }, date: { label: "Ready to leave on" },
       site: { label: "Where is the site?", hint: "City or address" }, day: { label: "On which day must it be there?" }, parts: { label: "What has to come?", hint: "The goods, from which countries, and the size and weight of the largest piece" },
       does: { label: "What do you do?", options: { road: "Road transport", sea: "Sea transport", air: "Air transport", combine: "Combine loads" } }, routes: { label: "Where do you work?", hint: "Countries or routes, such as Jeddah to Riyadh" }, fleet: { label: "How large is your fleet?", hint: "Such as: 10 trucks, 4 of them cooled" },

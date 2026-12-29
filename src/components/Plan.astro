@@ -1,17 +1,15 @@
 ---
-/** The plan of six steps: the steps across, each with its flag and what the flag says, companies below, a block where a company acts. On a phone each step is a short list. */
-import { flags, STEP_FLAGS } from "../content/flags";
+/** The plan of six steps: the steps across, companies below, a block where a company acts. On a phone each step is a short list. */
 import { PARTIES, plan } from "../content/plan";
 import type { Lang } from "../lib/lang";
-import Flag from "./Flag.astro";
-const { lang } = Astro.props as { lang: Lang }, t = plan[lang], f = flags[lang];
+const { lang } = Astro.props as { lang: Lang }, t = plan[lang];
 ---
 <div class="plan">
   <ul class="plan-who" aria-hidden="true">{PARTIES.map(p => <li>{t.parties[p]}</li>)}</ul>
   <ol class="plan-steps" aria-label={t.label}>
     {t.steps.map((s, i) => (
       <li>
-        <div class="plan-head"><Flag of={STEP_FLAGS[i]} /><h3>{s.name}</h3><q>{f.list[STEP_FLAGS[i]].says}</q></div>
+        <div class="plan-head"><span class="nr" aria-hidden="true">{i + 1}</span><h3>{s.name}</h3></div>
         <ul>{PARTIES.map((p, row) => s.does[p] && <li class={p} style={`--row:${row + 1}`}><span class="who">{t.parties[p]}</span>{s.does[p]}</li>)}</ul>
       </li>
     ))}

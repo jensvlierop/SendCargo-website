@@ -2,7 +2,7 @@
     So it can go forward, back and jump, and always ends in the same picture. It draws only while something moves. */
 import { DirectionalLight, Group, LineBasicMaterial, LineSegments, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, ShadowMaterial, Vector3, type BufferGeometry, type Material, type Object3D, type PerspectiveCamera, type Scene } from "three";
 import { mergeGeometries as merge } from "three/addons/utils/BufferGeometryUtils.js";
-import { gsap } from "../gsap";
+import { gsap } from "gsap";
 import { box, dice, floorNet, open3d, texture } from "../kit3d";
 
 /** Where the camera stands: degrees round the scene and above the floor, the point it looks at, and how much of the scene has to be in view, in metres. */

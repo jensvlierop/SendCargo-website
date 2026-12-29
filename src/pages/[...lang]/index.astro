@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Box from "../../components/Box.astro"; import Button from "../../components/Button.astro"; import Choose from "../../components/Choose.astro"; import End from "../../components/End.astro"; import Explorer from "../../components/Explorer.astro"; import Hero from "../../components/Hero.astro"; import Journey from "../../components/Journey.astro"; import Photo from "../../components/Photo.astro"; import Tour from "../../components/Tour.astro"; import Choice from "../../components/Choice.astro"; import Signals from "../../components/Signals.astro";
+import Button from "../../components/Button.astro"; import Cards from "../../components/Cards.astro"; import End from "../../components/End.astro"; import Hero from "../../components/Hero.astro"; import Journey from "../../components/Journey.astro"; import Photo from "../../components/Photo.astro"; import Shot from "../../components/Shot.astro";
 import { common } from "../../content/common";
 import { home } from "../../content/home";
 import { CUSTOMERS, href, langPaths, MEMBERS, type Lang } from "../../lib/lang";
@@ -9,16 +9,12 @@ const { lang } = Astro.props as { lang: Lang }, t = home[lang], c = common[lang]
 ---
 <Base lang={lang} page="" title={t.title}>
   <Hero lang={lang} />
-  <section class="who band" id="who"><div class="wrap"><div class="duo"><h2>{t.who.h}</h2><p>{t.who.p}</p></div>
-    <fieldset class="who-pick"><legend class="vh">{t.who.h}</legend><Choice name="side" id="side" options={{ customers: c.groups.customers, members: c.groups.members }} icons={{ customers: "package", members: "truck" }} /></fieldset>
-    <div class="who-side"><Choose lang={lang} pages={CUSTOMERS} /></div><div class="who-side"><Choose lang={lang} pages={MEMBERS} /></div>
+  <section class="band" id="who"><div class="wrap"><div class="head"><h2>{t.who.h}</h2><p>{t.who.p}</p></div>
+    <h3 class="group">{c.groups.customers}</h3><Cards lang={lang} pages={CUSTOMERS} />
+    <h3 class="group">{c.groups.members}</h3><Cards lang={lang} pages={MEMBERS} />
   </div></section>
-  <Box lang={lang} />
   <Journey lang={lang} />
-  <Explorer lang={lang} />
-  <Signals lang={lang} />
-  <section class="band"><div class="wrap"><div class="duo"><h2>{t.platform.h}</h2><p>{t.platform.p} <a class="more" href={href(lang, "platform")}>{t.platform.more}</a></p></div><Tour lang={lang} /></div></section>
-  <section class="vista panel"><div class="pic" data-slow><Photo name="city" at="48%" /></div><div class="wrap vista-in"><div class="vista-card"><h2>{t.saudi.h}</h2><p>{t.saudi.p}</p><Button kind="dark" href={href(lang, "saudi-arabia")}>{t.saudi.more}</Button></div><p class="vista-sum"><strong>{t.saudi.figure}</strong><span>{t.saudi.figureText}</span></p></div></section>
-  <section class="band say"><div class="wrap"><h2>{t.about.h}</h2><p class="large" data-words>{t.about.p}</p><a class="more" href={href(lang, "about")}>{t.about.more}</a></div></section>
+  <section class="band"><div class="wrap duo wide-pic"><div class="duo-pic"><Shot lang={lang} name="shipment" alt={t.platform.alt} sizes="(max-width: 999px) 94vw, 860px" /></div><div class="duo-text"><h2>{t.platform.h}</h2><p class="lead">{t.platform.p}</p><Button kind="line" href={href(lang, "platform")}>{t.platform.more}</Button></div></div></section>
+  <section class="band"><div class="wrap duo"><div class="duo-pic"><div class="pic"><Photo name="city" at="48%" sizes="(max-width: 999px) 100vw, 42vw" /></div></div><div class="duo-text"><h2>{t.saudi.h}</h2><p class="lead">{t.saudi.p}</p><p class="figure"><strong>{t.saudi.figure}</strong><span>{t.saudi.figureText}</span></p><Button kind="line" href={href(lang, "saudi-arabia")}>{t.saudi.more}</Button></div></div></section>
   <End lang={lang} />
 </Base>

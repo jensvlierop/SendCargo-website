@@ -1,21 +1,16 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Button from "../../components/Button.astro"; import End from "../../components/End.astro"; import Intro from "../../components/Intro.astro"; import Photo from "../../components/Photo.astro"; import Drawing from "../../components/Drawing.astro";
-import { industries, SECTOR_DRAWINGS, SECTOR_PHOTOS, SECTORS } from "../../content/industries";
+import Button from "../../components/Button.astro"; import End from "../../components/End.astro"; import Intro from "../../components/Intro.astro"; import Photo from "../../components/Photo.astro";
+import { industries, SECTOR_PHOTOS, SECTORS } from "../../content/industries";
 import { href, langPaths, type Lang } from "../../lib/lang";
-import "../../styles/company.css";
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang }, t = industries[lang];
 ---
-<Base lang={lang} page="industries" title={t.title} description={t.lead} light>
-  <Intro lang={lang} drawing="pallet" h1={t.h1} lead={t.lead} img="factory" shape="above" />
-  <nav class="wrap goods-index" aria-label={t.title}><ul>{SECTORS.map(s => <li><a href={`#${s}`}><strong>{t.list[s].h}</strong>{t.list[s].care.map(([a]) => <span>{a}</span>)}<i class="sc-ic sc-ic-chevron-down" aria-hidden="true"></i></a></li>)}</ul></nav>
-  {SECTORS.map((s, i) => { const x = t.list[s]; return (
-    <section class:list={["goods", { turn: i % 2 }]} id={s}>
-      <div class="goods-pic"><div class="pic" data-slow><Photo name={SECTOR_PHOTOS[s]} sizes="(max-width: 899px) 100vw, 36vw" /></div></div>
-      <div class="goods-text"><h2>{x.h}</h2><p>{x.p}</p><ul>{x.goods.map(g => <li>{g}</li>)}</ul><h3>{t.careH}</h3><dl>{x.care.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl><Button kind="dark" href={`${href(lang, "ship")}?goods=${encodeURIComponent(x.ask)}#form`}>{t.button}</Button></div>
-      <div class="goods-box"><figure><Drawing name={SECTOR_DRAWINGS[s]} lang={lang} /><figcaption>{x.box}</figcaption></figure><h3>{t.howH}</h3><p>{x.how}</p></div>
-    </section>
+<Base lang={lang} page="industries" title={t.title} description={t.lead}>
+  <Intro lang={lang} drawing="pallet" h1={t.h1} lead={t.lead}><nav class="jump" aria-label={t.title}>{SECTORS.map(s => <a href={`#${s}`}>{t.list[s].h}</a>)}</nav></Intro>
+  {SECTORS.map(s => { const x = t.list[s]; return (
+    <section class="band" id={s}><div class="wrap duo"><div class="duo-pic"><div class="pic"><Photo name={SECTOR_PHOTOS[s]} sizes="(max-width: 999px) 100vw, 42vw" /></div></div>
+      <div class="duo-text"><h2>{x.h}</h2><p class="lead">{x.p}</p><dl class="care">{x.care.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}<div><dt>{t.howH}</dt><dd>{x.how}</dd></div></dl><Button kind="line" href={`${href(lang, "ship")}?goods=${encodeURIComponent(x.ask)}#form`}>{t.button}</Button></div></div></section>
   ); })}
   <End lang={lang} h={t.other.h} p={t.other.p} button={t.other.button} to={href(lang, "ship", "#form")} />
 </Base>

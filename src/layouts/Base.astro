@@ -5,7 +5,7 @@ import "../styles/controls.css";
 import "../styles/site.css";
 import "../styles/plan.css";
 import Button from "../components/Button.astro";
-import Photo from "../components/Photo.astro";
+import Photo from "../components/Photo.astro"; import Sign from "../components/Sign.astro";
 import { common } from "../content/common";
 import { contact as contactText } from "../content/form";
 import { topics } from "../content/topics";
@@ -60,7 +60,7 @@ const year = new Date().getFullYear();
     <main id="main"><slot /></main>
     <footer class="foot panel">
       <div class="wrap foot-in">
-        <div class="foot-first"><span class="sc-logo sc-on-dark"></span><p>{t.footLine}</p>
+        <div class="foot-first"><span class="sc-logo sc-on-dark"></span><p>{t.footLine}</p><Sign />
           {c.phone && <a href={`tel:${c.phone.replace(/[^+\d]/g, "")}`}>{contactText[lang].phone} <bdi class="sc-ltr">{c.phone}</bdi></a>}
           {c.email && <a href={`mailto:${c.email}`}><bdi class="sc-ltr">{c.email}</bdi></a>}</div>
         <nav aria-label={t.groups.customers}><h2>{t.groups.customers}</h2>{CUSTOMERS.map(x => <a href={href(lang, x)}>{topics[x].text[lang].nav}</a>)}<a href={href(lang, "industries")}>{t.industries}</a></nav>
@@ -81,8 +81,6 @@ const year = new Date().getFullYear();
       let last = scrollY; addEventListener("scroll", () => { const y = scrollY; top.classList.toggle("solid", y > 40); if (Math.abs(y - last) > 6) { top.classList.toggle("away", y > last && y > 300 && !top.contains(document.activeElement) && !drops.some(d => d.open) && !(small.matches && menu.open)); last = y; } }, { passive: true });
       // The picture in an open menu follows the line that you point at.
       for (const d of drops) { const show = (e: Event) => { const a = (e.target as Element).closest<HTMLElement>("[data-page]"); if (a) for (const p of d.querySelectorAll<HTMLElement>("[data-pic]")) p.classList.toggle("on", p.dataset.pic === a.dataset.page); }; d.addEventListener("pointerover", show); d.addEventListener("focusin", show); }
-      // What moves while you scroll comes after the page itself.
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) import("../lib/motion");
     </script>
   </body>
 </html>
