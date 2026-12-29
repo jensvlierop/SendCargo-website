@@ -64,7 +64,7 @@ img,canvas{display:block;max-width:100%}img{height:auto}[hidden]{display:none!im
 .hero-text{display:grid;gap:20px;max-width:min(760px,40vw)}.hero-text h1{font-size:clamp(38px,4.7vw,80px)}:lang(ar) .hero-text h1{font-size:clamp(33px,4.2vw,70px)}.hero-text p{max-width:29em;font:var(--lead)}
 .hero-foot{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px}
 .quick{display:grid;grid-template-columns:1fr auto;flex:0 1 860px;color:var(--ink);--sc-focus:var(--focus)}.quick .btn{min-height:0}.quick .btn-load{padding-inline:28px 24px!important}
-@media(min-width:761px) and (max-width:1239px){.quick{flex-basis:640px}}
+@media(min-width:761px) and (max-width:1239px){.quick{flex-basis:690px}}
 .hero-more{display:inline-flex;align-items:center;min-height:48px;color:#fff;font:var(--sc-strong);text-decoration-thickness:1.5px;text-decoration-color:var(--mint);text-underline-offset:.4em}
 @media(prefers-reduced-motion:no-preference){
   /* a picture opens from its start, like a sheet that is laid out */

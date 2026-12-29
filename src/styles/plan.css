@@ -3,6 +3,8 @@
 /* the opening of the home page: the network as a blueprint in 3D, or a picture of it */
 .hero-net{position:absolute;inset:0;z-index:-1;background:var(--paper)}.hero-still,.hero-net canvas{position:absolute;inset:0;width:100%;height:100%}.hero-still{object-fit:cover}.hero-net canvas{opacity:0}
 .hero-still.tall{display:none}@media(max-aspect-ratio:9/10){.hero-still.wide{display:none}.hero-still.tall{display:block}}
+/* a tablet that stands up: the whole map above the words */
+@media(max-aspect-ratio:9/10) and (min-width:600px){.hero-still.wide{display:block;object-fit:contain;object-position:50% 0}.hero-still.tall{display:none}}
 .hero.live canvas{opacity:1;animation:net-in 1.4s var(--both)}.hero.live .hero-still{display:none}@keyframes net-in{from{opacity:0}}
 .hero-tags{display:none}.hero.live .hero-tags{display:block;position:absolute;inset:0;overflow:clip}
 .hero-tags span{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;height:28px;padding-inline:0 10px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--mint);color:#fff;font:400 14px/28px var(--sc-f-text);white-space:nowrap}.hero-tags b{padding-inline:8px;font-weight:600;letter-spacing:.03em;color:var(--mint);box-shadow:inset -1px 0 0 var(--mint)}[dir=rtl] .hero-tags b{box-shadow:inset 1px 0 0 var(--mint)}
