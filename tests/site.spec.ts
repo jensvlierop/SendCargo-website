@@ -171,6 +171,15 @@ test("all text uses one type family in the eight sizes of the design system", as
   }
 });
 
+test("titles, texts and photos move in once, and everything stands there in the end", async ({ page }) => {
+  for (const path of ["/", "/ar/about/", "/saudi-arabia/"]) for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 800 }); await page.goto(path); const waiting = page.locator("#main .wait"), onScreen = () => waiting.evaluateAll(l => l.filter(e => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight * 0.9; }).length); expect(await waiting.count()).toBeGreaterThan(3); expect(await onScreen()).toBe(0);
+    for (let y = 0, end = await page.evaluate(() => document.documentElement.scrollHeight); y < end; y += 500) { await page.evaluate(y => scrollTo({ top: y, behavior: "instant" }), y); await expect.poll(onScreen).toBe(0); }
+    await expect(waiting).toHaveCount(0); await expect(page.locator("#main .come")).toHaveCount(0, { timeout: 8000 });
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/about/"); await page.waitForTimeout(300); await expect(page.locator("#main .wait")).toHaveCount(0);
+});
+
 test("a sector opens a quote with its goods filled in", async ({ page }) => {
   await page.goto("/industries/"); await page.locator(".jump a").nth(3).click(); await expect(page.locator("#food")).toBeInViewport(); await page.locator("#food .btn").click(); await expect(page.locator("#quote-goods")).toHaveValue(/Food/);
 });

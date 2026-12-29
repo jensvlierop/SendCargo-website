@@ -80,7 +80,7 @@ This look is for promotion: the website, presentations and posts. The platform k
 - Readex Pro for all text, in eight roles: display, title, heading, lead, body, strong, label and caption. Write `font: var(--sc-title)`, never a size of your own. The class `sc-promo` on the page chooses the sizes for promotion, and Arabic gets its own. The names on a small map are the one exception. A test checks it. No outlined words, no text that stands on its side.
 - Thin lines of one pixel (`--rule`, `--edge`) separate things that belong together. No shadows and no loose cards.
 - Yellow (`--accent`) is for the one button that matters most, what you have chosen, and the load or the route in a picture. On white, yellow is a surface with dark words on it, never a word or a thin line. It is not the color of a place.
-- Movement answers something that the visitor does, or shows a route or a load. The page always scrolls as usual, and 3D follows it. Everything stands still for somebody who asked their computer for less motion.
+- Movement answers something that the visitor does, brings a new part of the page in quietly, or shows a route or a load. The page always scrolls as usual, and 3D follows it. Everything stands still for somebody who asked their computer for less motion.
 - Use start and end in the styles, never left and right. Only maps keep their direction. Some photos are mirrored in Arabic.
 - Look at each change at 1440 and 390 pixels, in both languages: `node scripts/look.mjs`.
 
@@ -115,7 +115,14 @@ Use the controls that exist, so that the same thing looks and works the same on 
 
 ## Movement and 3D
 
-A photo beside steps changes when the next step comes into view. Nothing else moves by itself when a page scrolls.
+Movement is quiet, and happens once. `src/lib/motion.ts` decides what moves and `site.css` how:
+
+- The words of the large title in an opening come up one after the other.
+- In each part one thing leads: the title rises, and its text follows close behind.
+- A photo opens from below and settles. Large photos also drift a little slower than the page.
+- A photo beside steps changes when the next step comes into view.
+
+New parts take part by themselves when they use the existing classes. Don’t let forms, tools, menus or steps beside a picture move in, because people use those. Whatever is on the screen when the page opens stands there at once, and so does everything without a script, in print and for somebody who asked for less motion.
 
 All 3D loads after the page itself, and only when somebody comes near it. A computer without a graphics card gets the picture, because 3D would make the page slow. Add `#3d` to the address to see it there too.
 
@@ -234,6 +241,7 @@ Press the button with **Upload the website**. It says what `npm run check:launch
 | No signal flags, since 29 December 2026 | The strip of flags at the bottom of each page had nothing to do with the rest and felt out of place |
 | Eight sizes of text, one family, since 29 December 2026 | There were about 25 loose sizes. The design system has one set for the platform and one for promotion |
 | The route line instead of flags and roads, since 29 December 2026 | One quiet sign that says what SendCargo does: a way with stops |
+| Titles, texts and photos move in, since 29 December 2026 | The owner asked for subtle animations. One title leads in each part, so that a page doesn’t become restless |
 | One shape for every page, since 29 December 2026 | Four kinds of openings and about 25 kinds of parts made the pages long and hard to read |
 | Three.js for 3D, GSAP for the movement inside a 3D story | Both are free for this use. Small things, such as a button, move with styles |
 | Sharp corners and yellow, since December 2026 | The round corners and the orange felt soft and usual. Steel and a safety color fit freight better, and yellow stays apart from the colors of the places |
