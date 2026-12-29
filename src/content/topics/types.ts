@@ -4,6 +4,7 @@ import type { DrawingName } from "../../components/Drawing.astro"; import type {
 import type { PhotoName } from "../../lib/images";
 import type { Place } from "../common";
 import type { StepFlag } from "../flags";
+import type { Party } from "../plan";
 type Pair = [string, string];
 /** The parts of a topic page, in the order in which they stand on the page. */
 export type Block =
@@ -13,6 +14,7 @@ export type Block =
   /** A piece of the network as a plan. `done` ways are yellow and solid. */
   | { is: "net"; h: string; p: string; alt: string; stops: Place[]; ways: Way[]; shape?: number; sides?: Partial<Record<Place, "up" | "down" | "east" | "west">> }
   | { is: "papers"; h: string; p: string; list: [name: string, what: string, who: string][] }
+  | { /** The six steps with their flags, and what this kind of company does in each. */ is: "part"; who: Party; h: string; p: string }
   | { is: "sees"; h: string; p?: string; see: string; hide: string; seeList: string[]; hideList: string[] }
   | { is: "table"; h: string; p?: string; head: string[]; rows: string[][] }
   | { is: "faq"; list: Pair[] }

@@ -77,6 +77,7 @@ One rule holds for everything: **what is still a plan is an outline, and what wo
 | A piece of the network plan | Any page: the way back, suppliers that meet, trade in two directions | `NetPlan.astro`, or the block `{ is: "net" }` on a topic page. `ways` go from place to place, dotted, or yellow with `done`. `wide` makes a line thicker |
 | Code of a place | A small mark beside the name, never without it: RTM Rotterdam | `codes` in `src/content/common.ts`: the last three letters of the official UN/LOCODE. A new place gets its code from that list |
 | Signal flag | One of the six steps of a shipment | `<Flag of="Q" />`, with its meaning in words beside it, from `src/content/flags.ts`. The third value of a step on a topic page adds it |
+| Part in the plan | What one kind of company does in the six steps: a solid block where it acts, a dotted outline where it doesn’t | A block `{ is: "part", who: "carrier", … }` in the text of a page (`Part.astro`). The words come from `src/content/plan.ts`, so change them there |
 
 **The flags have a fixed meaning.** They are the flags of the International Code of Signals, in our colors. A flag that stands alone always means its own message and its own step:
 

@@ -1,7 +1,7 @@
 /** The six steps of a shipment, and who does what in each. The names of the steps and parties are the ones that the platform uses. */
 import { both } from "../lib/lang";
 export const PARTIES = ["customer", "carrier", "warehouse", "agent", "broker", "sendcargo"] as const;
-type Party = (typeof PARTIES)[number];
+export type Party = (typeof PARTIES)[number];
 type Step = { name: string; does: Partial<Record<Party, string>> };
 
 export const plan = both<{ label: string; parties: Record<Party, string>; steps: Step[] }>(
