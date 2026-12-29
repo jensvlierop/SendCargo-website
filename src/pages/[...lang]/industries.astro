@@ -1,16 +1,15 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Button from "../../components/Button.astro"; import End from "../../components/End.astro"; import Intro from "../../components/Intro.astro"; import Photo from "../../components/Photo.astro";
+import Button from "../../components/Button.astro"; import End from "../../components/End.astro"; import Opening from "../../components/Opening.astro"; import Beside from "../../components/Beside.astro";
 import { industries, SECTOR_PHOTOS, SECTORS } from "../../content/industries";
 import { href, langPaths, type Lang } from "../../lib/lang";
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang }, t = industries[lang];
 ---
 <Base lang={lang} page="industries" title={t.title} description={t.lead}>
-  <Intro lang={lang} drawing="pallet" h1={t.h1} lead={t.lead}><nav class="jump" aria-label={t.title}>{SECTORS.map(s => <a href={`#${s}`}>{t.list[s].h}</a>)}</nav></Intro>
-  {SECTORS.map(s => { const x = t.list[s]; return (
-    <section class="band" id={s}><div class="wrap duo"><div class="duo-pic"><div class="pic"><Photo name={SECTOR_PHOTOS[s]} sizes="(max-width: 999px) 100vw, 42vw" /></div></div>
-      <div class="duo-text"><h2>{x.h}</h2><p class="lead">{x.p}</p><dl class="care">{x.care.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}<div><dt>{t.howH}</dt><dd>{x.how}</dd></div></dl><Button kind="line" href={`${href(lang, "ship")}?goods=${encodeURIComponent(x.ask)}#form`}>{t.button}</Button></div></div></section>
+  <Opening img="machinery" at="55%" h1={t.h1} lead={t.lead}><nav class="jump" aria-label={t.title}>{SECTORS.map(s => <a href={`#${s}`}>{t.list[s].h}</a>)}</nav></Opening>
+  {SECTORS.map((s, i) => { const x = t.list[s]; return (
+    <Beside id={s} img={SECTOR_PHOTOS[s]} end={i % 2 === 0}><h2>{x.h}</h2><p class="lead">{x.p}</p><dl class="care">{x.care.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}<div><dt>{t.howH}</dt><dd>{x.how}</dd></div></dl><Button kind="line" href={`${href(lang, "ship")}?goods=${encodeURIComponent(x.ask)}#form`}>{t.button}</Button></Beside>
   ); })}
-  <End lang={lang} h={t.other.h} p={t.other.p} button={t.other.button} to={href(lang, "ship", "#form")} />
+  <End lang={lang} h={t.other.h} p={t.other.p} button={t.other.button} to={href(lang, "ship", "#form")} img="lifted" />
 </Base>

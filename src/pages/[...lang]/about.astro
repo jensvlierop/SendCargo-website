@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Button from "../../components/Button.astro"; import End from "../../components/End.astro"; import Intro from "../../components/Intro.astro"; import Points from "../../components/Points.astro";
+import Button from "../../components/Button.astro"; import End from "../../components/End.astro"; import Opening from "../../components/Opening.astro"; import Beside from "../../components/Beside.astro"; import Points from "../../components/Points.astro";
 import { about } from "../../content/about";
 import { common } from "../../content/common";
 import { makers } from "../../lib/images";
@@ -9,9 +9,9 @@ export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang }, t = about[lang];
 ---
 <Base lang={lang} page="about" title={t.title} description={t.lead}>
-  <Intro lang={lang} drawing="ship" h1={t.h1} lead={t.lead}><Button href={href(lang, "contact")}>{common[lang].contact}</Button></Intro>
-  <section class="band"><div class="wrap"><div class="head"><h2>{t.why.h}</h2>{t.why.p.map(x => <p>{x}</p>)}</div></div></section>
-  <Points h={t.values.h} list={t.values.list as [string, string][]} />
+  <Opening img="desert" at="60%" h1={t.h1} lead={t.lead}><Button href={href(lang, "contact")}>{common[lang].contact}</Button></Opening>
+  <Beside img="hall"><h2>{t.why.h}</h2>{t.why.p.map(x => <p class="lead">{x}</p>)}</Beside>
+  <Points h={t.values.h} list={t.values.list as [string, string][]} img="tugs" at="70%" />
   <End lang={lang} />
   <aside class="sources" id="photos"><div class="wrap"><h2>{t.photos.h}</h2><p>{t.photos.p} <bdi>{makers.join(", ")}</bdi>.</p><p dir="ltr">Contains modified Copernicus Sentinel data 2026. Map: Natural Earth.</p></div></aside>
 </Base>

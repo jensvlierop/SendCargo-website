@@ -1,16 +1,16 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Button from "../../components/Button.astro"; import Ask from "../../components/Ask.astro"; import Cards from "../../components/Cards.astro"; import Intro from "../../components/Intro.astro"; import LoadPlanner from "../../components/Load.astro"; import Services from "../../components/Services.astro";
+import Button from "../../components/Button.astro"; import Ask from "../../components/Ask.astro"; import Cards from "../../components/Cards.astro"; import Opening from "../../components/Opening.astro"; import LoadPlanner from "../../components/Load.astro";
 import { common } from "../../content/common";
 import { ship } from "../../content/ship";
-import { CUSTOMERS, langPaths, type Lang } from "../../lib/lang";
+import { CUSTOMERS, langPaths, SERVICES, type Lang } from "../../lib/lang";
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang }, t = ship[lang];
 ---
 <Base lang={lang} page="ship" title={t.title} description={t.lead}>
-  <Intro lang={lang} drawing="container" h1={t.h1} lead={t.lead}><Button href="#form">{common[lang].quote}</Button></Intro>
-  <section class="band"><div class="wrap"><div class="head"><h2>{t.servicesH}</h2><p>{t.servicesP}</p></div><Services lang={lang} /></div></section>
-  <section class="band"><div class="wrap"><div class="head"><h2>{t.who.h}</h2><p>{t.who.p}</p></div><Cards lang={lang} pages={CUSTOMERS} /></div></section>
+  <Opening img="lifted" at="60%" h1={t.h1} lead={t.lead}><Button href="#form">{common[lang].quote}</Button></Opening>
+  <section class="band to-tiles"><div class="wrap"><div class="head"><h2>{t.servicesH}</h2><p>{t.servicesP}</p></div></div><Cards lang={lang} pages={SERVICES} /></section>
+  <section class="band to-tiles"><div class="wrap"><div class="head"><h2>{t.who.h}</h2><p>{t.who.p}</p></div></div><Cards lang={lang} pages={CUSTOMERS} /></section>
   <LoadPlanner lang={lang} />
-  <Ask lang={lang} h={t.formH} p={t.formP} kind="quote" />
+  <Ask lang={lang} h={t.formH} p={t.formP} kind="quote" img="tugs" at="70%" />
 </Base>

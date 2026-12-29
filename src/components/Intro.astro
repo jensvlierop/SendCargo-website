@@ -1,8 +1,0 @@
----
-/** The opening of every page except the home page: a title, one sentence, one button, and one picture of the subject. The picture is a blueprint, or a piece of the network plan in the slot `picture`. */
-import type { Lang } from "../lib/lang";
-import Drawing, { type DrawingName } from "./Drawing.astro";
-interface Props { lang: Lang; h1: string; lead: string; drawing?: DrawingName }
-const { lang, h1, lead, drawing } = Astro.props;
----
-<section class="intro panel first"><div class="wrap intro-in"><div class="intro-text"><h1>{h1}</h1><p>{lead}</p><slot /></div><div class="intro-pic">{drawing ? <Drawing name={drawing} lang={lang} /> : <slot name="picture" />}</div></div></section>

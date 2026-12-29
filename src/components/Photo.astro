@@ -1,8 +1,8 @@
 ---
-/** A photo in the sizes that a screen needs. */
+/** A photo in the sizes that a screen needs. It fills the space that it gets. With `veil` it is dark enough for white words on it. */
 import { Image } from "astro:assets";
 import { photo, PHOTOS, type PhotoName } from "../lib/images";
-interface Props { name: PhotoName; alt?: string; sizes?: string; eager?: boolean; at?: string }
-const { name, alt = "", sizes = "100vw", eager, at = "50%" } = Astro.props, { turns } = PHOTOS[name] as { turns?: boolean };
+interface Props { name: PhotoName; alt?: string; sizes?: string; eager?: boolean; /** Which part to keep when there is less room, such as "40%". */ at?: string; veil?: boolean; class?: string }
+const { name, alt = "", sizes = "100vw", eager, at = "50%", veil, class: more } = Astro.props, one = PHOTOS[name] as { veil: number; turns?: boolean };
 ---
-<Image src={photo(name)} alt={alt} format="webp" widths={[480, 800, 1200, 2000]} sizes={sizes} loading={eager ? "eager" : "lazy"} fetchpriority={eager ? "high" : undefined} quality={76} class:list={{ turns }} style={`object-position:${at} 50%`} />
+<figure class:list={["sc-photo", { "sc-veil": veil, turns: one.turns }, more]} style={`--at:${at} 50%;--veil:${one.veil}`}><Image src={photo(name)} alt={alt} format="webp" widths={[480, 800, 1200, 1700, 2200]} sizes={sizes} loading={eager ? "eager" : "lazy"} fetchpriority={eager ? "high" : undefined} quality={74} /></figure>

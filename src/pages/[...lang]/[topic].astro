@@ -1,18 +1,14 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Button from "../../components/Button.astro"; import Ask from "../../components/Ask.astro"; import Blocks from "../../components/Blocks.astro"; import Intro from "../../components/Intro.astro"; import NetPlan from "../../components/NetPlan.astro";
-import type { DrawingName } from "../../components/Drawing.astro";
+import Button from "../../components/Button.astro"; import Ask from "../../components/Ask.astro"; import Blocks from "../../components/Blocks.astro"; import Opening from "../../components/Opening.astro";
 import { form } from "../../content/form";
-import { network as networkText } from "../../content/network";
 import { topics } from "../../content/topics";
 import { langPaths, TOPICS, type Lang, type Topic } from "../../lib/lang";
 export const getStaticPaths = () => langPaths().flatMap(l => TOPICS.map(topic => ({ params: { ...l.params, topic }, props: { ...l.props, topic } })));
-/** The blueprint in the opening of each page. The page for partners shows the network that is still a plan. */
-const DRAWINGS: Partial<Record<Topic, DrawingName>> = { exporters: "factory", importers: "hall", "saudi-exporters": "container", projects: "frame", "sea-freight": "ship", "road-freight": "truck", "air-freight": "plane", "customs-clearance": "gate", storage: "racks", "shared-containers": "container", carriers: "truck", warehouses: "racks", agents: "port", "customs-brokers": "gate" };
-const { lang, topic } = Astro.props as { lang: Lang; topic: Topic }, { text, form: kind } = topics[topic], t = text[lang];
+const { lang, topic } = Astro.props as { lang: Lang; topic: Topic }, { text, form: kind, img, at, end } = topics[topic], t = text[lang];
 ---
 <Base lang={lang} page={topic} title={t.title} description={t.lead}>
-  <Intro lang={lang} drawing={DRAWINGS[topic]} h1={t.h1} lead={t.lead}><Button href="#form">{form[lang].send[kind]}</Button>{topic === "partners" && <NetPlan slot="picture" lang={lang} alt={networkText[lang].map} shape={1.25} stops={["antwerp", "munich", "genoa", "jeddah", "riyadh", "jubail"]} ways={[{ from: "antwerp", to: "jeddah" }, { from: "jubail", to: "jeddah" }, { from: "jeddah", to: "riyadh" }, { from: "genoa", to: "jeddah" }, { from: "munich", to: "genoa" }]} />}</Intro>
+  <Opening img={img} at={at} h1={t.h1} lead={t.lead}><Button href="#form">{form[lang].send[kind]}</Button></Opening>
   <Blocks lang={lang} blocks={t.blocks} />
-  <Ask lang={lang} h={t.formH} p={t.formP} kind={kind} />
+  <Ask lang={lang} h={t.formH} p={t.formP} kind={kind} img={end} />
 </Base>

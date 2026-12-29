@@ -1,29 +1,5 @@
 /* The marks of the brand: the blueprint, the network plan with the codes of places, and the strip of signal flags. See "Look" in docs/guide.md. */
 
-/* the opening of the home page: the network as a blueprint in 3D, or a picture of it */
-.hero-net{position:absolute;inset:0;z-index:-1;background:var(--paper)}.hero-still,.hero-net canvas{position:absolute;inset:0;width:100%;height:100%}.hero-still{object-fit:cover}.hero-net canvas{opacity:0}
-.hero-still.tall{display:none}@media(max-aspect-ratio:9/10){.hero-still.wide{display:none}.hero-still.tall{display:block}}
-/* a tablet that stands up: the whole map above the words */
-@media(max-aspect-ratio:9/10) and (min-width:600px){.hero-still.wide{display:block;object-fit:contain;object-position:50% 0}.hero-still.tall{display:none}}
-.hero.live canvas{opacity:1;animation:net-in 1.4s var(--both)}.hero.live .hero-still{display:none}@keyframes net-in{from{opacity:0}}
-.hero-tags{display:none}.hero.live .hero-tags{display:block;position:absolute;inset:0;overflow:clip}
-.hero-tags span{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;height:28px;padding-inline:0 10px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--mint);color:#fff;font:400 14px/28px var(--sc-f-text);white-space:nowrap}.hero-tags b{padding-inline:8px;font-weight:600;letter-spacing:.03em;color:var(--mint);box-shadow:inset -1px 0 0 var(--mint)}[dir=rtl] .hero-tags b{box-shadow:inset 1px 0 0 var(--mint)}
-.hero-tags .on b{background:var(--accent);color:var(--on-accent);box-shadow:none}.hero-tags .on{box-shadow:inset 0 0 0 1px var(--accent)}
-@media(max-width:760px){.hero-tags span{font-size:12px;height:24px;line-height:24px}}
-/* the names stand beside their place, where no line runs */
-.hero-tags span{margin:0;transform:translate(-100%,-190%)}.hero-tags [data-at=jeddah]{transform:translate(-112%,40%)}.hero-tags [data-at=riyadh]{transform:translate(-40%,95%)}.hero-tags [data-at=milan]{transform:translate(-118%,-50%)}
-[dir=rtl] .hero-tags [data-at=rotterdam]{transform:translate(18%,-190%)}[dir=rtl] .hero-tags [data-at=jeddah]{transform:translate(-118%,-40%)}[dir=rtl] .hero-tags [data-at=riyadh]{transform:translate(-112%,30%)}[dir=rtl] .hero-tags [data-at=milan]{transform:translate(-118%,-60%)}
-.hero-net::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--paper) 30%,transparent 46%)}[dir=rtl] .hero-net::after{background:linear-gradient(270deg,var(--paper) 30%,transparent 46%)}.hero-net::after{z-index:0}.hero-tags{z-index:1}@media(max-aspect-ratio:9/10){.hero-net::after,[dir=rtl] .hero-net::after{background:linear-gradient(transparent 40%,var(--paper) 54%)}.hero-tags [data-at=milan]{display:none}.hero-tags [data-at=jeddah]{transform:translate(-125%,-70%)!important}.hero-tags [data-at=riyadh]{transform:translate(-78%,75%)!important}}
-
-/* a blueprint. What is yellow is the load */
-.drawing{display:block;width:100%;height:100%;max-height:min(64svh,620px);overflow:visible}.drawing path{fill:none;stroke:var(--mint);stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.drawing .d-line{stroke-width:1.15}.drawing .d-thin{stroke-width:.7;opacity:.62}.drawing .d-load{fill:var(--accent);stroke:none}.drawing .d-cover{fill:var(--paper);stroke:none}.drawing .d-ink{stroke:var(--on-accent);stroke-width:1}.drawing .d-ink.thin{stroke-width:.6;opacity:.7}
-.d-size path{stroke:#fff!important;stroke-width:1!important}.d-size text{fill:#fff;font:400 24px var(--sc-f-text);font-variant-numeric:tabular-nums}
-@media(prefers-reduced-motion:no-preference){
-  /* the drawing is laid down from one side. Once, at the opening of a page */
-  .intro .drawing{animation:draw 1.5s .2s var(--both) backwards}@keyframes draw{from{clip-path:inset(-8% 100% -8% -8%)}to{clip-path:inset(-8%)}}
-}
-
 /* the signal flags: one small strip in the footer of every page, only as a style element */
 .sign{display:flex;gap:1px;width:fit-content;padding:1px;margin-block:12px 18px;background:rgb(143 224 200/.45)}.sign svg{width:28px;height:28px}
 .plan-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
@@ -43,5 +19,4 @@
 .np-stop b{position:absolute;display:flex;height:28px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--mint);font:400 14px/28px var(--sc-f-text);white-space:nowrap}.np-stop b span{padding-inline:9px}.np-stop b i{padding-inline:8px;font-style:normal;font-weight:600;letter-spacing:.03em;color:var(--mint)}.np-stop.done b{box-shadow:inset 0 0 0 1px var(--accent)}.np-stop.done b i{background:var(--accent);color:var(--on-accent)}
 .np-stop.to-east b{left:22px;top:-7px}.np-stop.to-west b{right:22px;top:-7px}.np-stop.to-up b{left:50%;bottom:22px;transform:translateX(-50%)}.np-stop.to-down b{left:0;top:28px;transform:translateX(-24%)}
 @media(max-width:699px){.net-plan{padding:48px 30px}.np-stop b{height:24px;font-size:12px;line-height:24px}.np-stop{width:12px;height:12px;margin:-6px}}
-/* in an opening the plan takes the whole half of the page */
-.intro .net-plan{background:none;overflow:visible}.intro .np-net{display:none}
+.trade .net-plan{background:none;overflow:visible}.trade .np-net{display:none}

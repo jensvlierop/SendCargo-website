@@ -1,20 +1,22 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Button from "../../components/Button.astro"; import Cards from "../../components/Cards.astro"; import End from "../../components/End.astro"; import Hero from "../../components/Hero.astro"; import Journey from "../../components/Journey.astro"; import Photo from "../../components/Photo.astro"; import Shot from "../../components/Shot.astro";
+import Beside from "../../components/Beside.astro"; import Button from "../../components/Button.astro"; import Cards from "../../components/Cards.astro"; import End from "../../components/End.astro"; import Opening from "../../components/Opening.astro"; import Shot from "../../components/Shot.astro"; import Steps from "../../components/Steps.astro"; import Way from "../../components/Way.astro";
 import { common } from "../../content/common";
 import { home } from "../../content/home";
+import { journey } from "../../content/interactive";
 import { CUSTOMERS, href, langPaths, MEMBERS, type Lang } from "../../lib/lang";
 export const getStaticPaths = langPaths;
-const { lang } = Astro.props as { lang: Lang }, t = home[lang], c = common[lang];
+const { lang } = Astro.props as { lang: Lang }, t = home[lang], c = common[lang], q = t.quick, j = journey[lang];
 ---
 <Base lang={lang} page="" title={t.title}>
-  <Hero lang={lang} />
-  <section class="band" id="who"><div class="wrap"><div class="head"><h2>{t.who.h}</h2><p>{t.who.p}</p></div>
-    <h3 class="group">{c.groups.customers}</h3><Cards lang={lang} pages={CUSTOMERS} />
-    <h3 class="group">{c.groups.members}</h3><Cards lang={lang} pages={MEMBERS} />
-  </div></section>
-  <Journey lang={lang} />
+  <Opening tall img="tugs" at="74%" h1={t.h1} lead={t.lead}>
+    <div class="quick-row"><form class="quick" action={href(lang, "ship", "#form")} method="get"><Way lang={lang} id="quick" flat hints={[q.fromHint, q.toHint]} /><Button type="submit">{q.go}</Button></form><a class="quick-more" href={href(lang, "carriers")}>{q.carry}</a></div>
+  </Opening>
+  <section class="band to-tiles" id="who"><div class="wrap"><div class="head"><h2>{t.who.h}</h2><p>{t.who.p}</p></div><h3 class="group">{c.groups.customers}</h3></div><Cards lang={lang} pages={CUSTOMERS} />
+    <div class="wrap"><h3 class="group">{c.groups.members}</h3></div><Cards lang={lang} pages={MEMBERS} />
+  </section>
+  <Steps wide id="journey" scene="journey" h={j.h} p={j.p} who={j.who} list={j.list as [string, string, string][]} />
   <section class="band"><div class="wrap duo wide-pic"><div class="duo-pic"><Shot lang={lang} name="shipment" alt={t.platform.alt} sizes="(max-width: 999px) 94vw, 860px" /></div><div class="duo-text"><h2>{t.platform.h}</h2><p class="lead">{t.platform.p}</p><Button kind="line" href={href(lang, "platform")}>{t.platform.more}</Button></div></div></section>
-  <section class="band"><div class="wrap duo"><div class="duo-pic"><div class="pic"><Photo name="city" at="48%" sizes="(max-width: 999px) 100vw, 42vw" /></div></div><div class="duo-text"><h2>{t.saudi.h}</h2><p class="lead">{t.saudi.p}</p><p class="figure"><strong>{t.saudi.figure}</strong><span>{t.saudi.figureText}</span></p><Button kind="line" href={href(lang, "saudi-arabia")}>{t.saudi.more}</Button></div></div></section>
+  <Beside end img="riyadh" at="58%"><h2>{t.saudi.h}</h2><p class="lead">{t.saudi.p}</p><p class="figure"><strong>{t.saudi.figure}</strong><span>{t.saudi.figureText}</span></p><Button kind="line" href={href(lang, "saudi-arabia")}>{t.saudi.more}</Button></Beside>
   <End lang={lang} />
 </Base>

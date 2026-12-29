@@ -1,16 +1,16 @@
 ---
-/** The parts of a topic page. What each part holds is in src/content/topics/types.ts. Every part looks the same on every page. */
+/** The parts of a topic page. What each part holds is in src/content/topics/types.ts. Photos change sides from part to part, so that the page has a rhythm. */
 import { common } from "../content/common";
 import type { Block } from "../content/topics/types";
 import type { Lang } from "../lib/lang";
-import Explorer from "./Explorer.astro"; import LoadPlanner from "./Load.astro"; import Papers from "./Papers.astro"; import Photo from "./Photo.astro"; import Points from "./Points.astro"; import Scene from "./Scene.astro"; import Steps from "./Steps.astro"; import Terms from "./Terms.astro";
+import Beside from "./Beside.astro"; import Explorer from "./Explorer.astro"; import LoadPlanner from "./Load.astro"; import Papers from "./Papers.astro"; import Points from "./Points.astro"; import Scene from "./Scene.astro"; import Steps from "./Steps.astro"; import Terms from "./Terms.astro";
 interface Props { lang: Lang; blocks: Block[] }
 const { lang, blocks } = Astro.props, faq = common[lang].faq;
 ---
 {blocks.map(b => {
-  if (b.is === "points") return <Points h={b.h} p={b.p} list={b.list} />;
-  if (b.is === "steps") return <Steps h={b.h} p={b.p} list={b.list} img={b.img} scene={b.scene} />;
-  if (b.is === "split") return <section class="band split" data-story={b.scene}><div class="wrap duo"><div class="duo-pic"><div class="pic"><Photo name={b.img} alt={b.alt} sizes="(max-width: 999px) 100vw, 42vw" /></div>{b.scene && <Scene name={b.scene} lang={lang} />}</div><div class="duo-text"><h2>{b.h}</h2><p class="lead">{b.p}</p>{b.list && <ul class="ticks">{b.list.map(x => <li><i class="sc-ic sc-ic-check" aria-hidden="true"></i>{x}</li>)}</ul>}</div></div></section>;
+  if (b.is === "points") return <Points h={b.h} p={b.p} list={b.list} img={b.img} at={b.at} />;
+  if (b.is === "steps") return <Steps h={b.h} p={b.p} list={b.list} imgs={b.imgs} scene={b.scene} />;
+  if (b.is === "split") return <Beside img={b.img} alt={b.alt} story={b.scene}>{b.scene && <Scene slot="scene" lang={lang} />}<h2>{b.h}</h2><p class="lead">{b.p}</p>{b.list && <ul class="ticks">{b.list.map(x => <li><i class="sc-ic sc-ic-check" aria-hidden="true"></i>{x}</li>)}</ul>}</Beside>;
   if (b.is === "faq") return <section class="band faq"><div class="wrap"><h2>{faq}</h2><div class="ask-list">{b.list.map(([q, a]) => <details name="faq"><summary>{q}<span class="plus" aria-hidden="true"></span></summary><p>{a}</p></details>)}</div></div></section>;
   if (b.is === "papers") return <Papers lang={lang} h={b.h} p={b.p} list={b.list} />;
   if (b.is === "load") return <LoadPlanner lang={lang} first={b.first} count={b.count} />;

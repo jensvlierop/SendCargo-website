@@ -1,0 +1,12 @@
+---
+/** The opening of every page: one photo to every edge, one large title, one sentence and one button. The menu lies over it.
+    On the home page the button is a short form, in the slot. */
+import type { PhotoName } from "../lib/images";
+import Photo from "./Photo.astro";
+interface Props { h1: string; lead: string; img: PhotoName; at?: string; tall?: boolean }
+const { h1, lead, img, at, tall } = Astro.props;
+---
+<section class:list={["sc-opening opening", { tall, long: h1.length > 42 }]}>
+  <Photo name={img} at={at} eager veil class="sc-near" />
+  <div class="opening-in"><h1 class="sc-promo-hero">{h1}</h1><div class="opening-foot"><p class="sc-promo-lead">{lead}</p><slot /></div></div>
+</section>

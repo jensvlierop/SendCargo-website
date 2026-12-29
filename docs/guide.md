@@ -20,19 +20,19 @@ Each page is for one kind of visitor and ends in one way to reach SendCargo.
 
 ### One shape for every page
 
-The website had become a mix of openings, colors and effects, so that a visitor had to find out each page again. Since 29 December 2026 every page has the same shape. Keep it, also when a new idea is nice:
+Every page is told in the same way, so that a visitor learns it once. Keep it, also when a new idea is nice:
 
-1. **One opening**, dark: a title, one sentence, one button, and one picture beside it (`Intro.astro`).
-2. **Two to four white parts**, chosen from the list below. A part is a title, at most one paragraph and one thing to look at.
-3. **One tool or 3D part at most**: the load planner, the delivery terms, the papers, the route map or a 3D story.
-4. **The last step**, dark: the form of the page, or a button to it (`Ask.astro`, `End.astro`).
+1. **One opening** (`Opening.astro`): a photo to every edge, one large title, one sentence and one button. The menu lies over it. The home page has a short price form in the place of the button.
+2. **Two to five parts**, chosen from the list below. A part is a title, at most one paragraph and one thing to look at.
+3. **One tool at most** (load planner, delivery terms, papers, route map) **and one 3D part at most.** The load planner counts as both.
+4. **The last step** over a photo: the form of the page (`Ask.astro`), or a button to it (`End.astro`).
 
 | Part | Use it for |
 |---|---|
-| `Points.astro` | Three to six things to say, next to each other |
-| `Steps.astro` | Something that happens in order, beside a photo or a 3D story |
-| `split` in `Blocks.astro`, and `.duo` on a page | One text beside one picture. The picture always stands at the start |
-| `Cards.astro` | Links to other pages, with a photo |
+| `Beside.astro` | One text beside one photo that fills half of the screen. `flip` puts the photo at the end; let the sides change on a page |
+| `Points.astro` | Three to six things to say, beside a photo or under each other |
+| `Steps.astro` | Something that happens in order. The picture stays in view and changes with the steps: `imgs` for a photo each, `scene` for a 3D story. `wide` gives the story the whole screen, for the home page and the platform only |
+| `Cards.astro` | Links to other pages: photos edge to edge, with a name on each |
 | `faq` in `Blocks.astro` | Questions. A small fact that needs no part of its own goes here |
 
 The six sectors on Industries are the exception: six times the same part, with links to each at the top. A test checks the shape of every page.
@@ -40,14 +40,14 @@ The six sectors on Industries are the exception: six times the same part, with l
 The pages for customers, services, members and partners are built from these parts:
 
 - The texts are in `src/content/topics`. A page is a list of blocks, and `types.ts` says which blocks exist.
-- `src/content/topics/index.ts` gives each page its picture and its form.
+- `src/content/topics/index.ts` gives each page its photos (`img` for the opening, `end` for the last step) and its form.
 - To add a page: add its name to the right list in `src/lib/lang.ts`, write the text in both languages and add a line in `index.ts`. The menu, the bottom of the page and the tests follow by themselves.
 
 ## The parts to play with
 
 | Part | Where | What it needs |
 |---|---|---|
-| Follow one container | Home | `Journey.astro`. The visitor chooses one of six steps and the scene goes there. `src/lib/journey.ts` says where the truck, the crane and the ship are at each moment, and `STOPS` where the scene stands still. It never holds the page while somebody scrolls. Without a script it is a picture with six texts |
+| Follow one container | Home | `Steps.astro` with the story `journey`. The container goes from a plan in thin lines to real yellow steel while the visitor scrolls, and a row of links goes to each step. The page scrolls as usual. Without 3D there is a picture for each step |
 | Route map | Carriers | `Explorer.astro` with `src/content/map.json`. Each part has a button that fills in the form |
 | Load planner | Ship, sea, road, shared containers | `src/lib/load.ts` holds the sizes and the most pallets for each container. It is a first guide, and says so. The load is shown in 3D (`src/lib/box3d.ts`) and can be turned by hand. Without 3D it is a drawing |
 | Delivery terms | European exporters | Incoterms 2020, in `src/content/interactive.ts` |
@@ -72,21 +72,23 @@ The pages for customers, services, members and partners are built from these par
 This look is for promotion: the website, presentations and posts. The platform keeps its own, calmer look.
 
 - `design-system.css` and `fonts` are copies: replace them as a whole. The design system has a part Promotion with the same elements and rules as this website. Change a rule in both. Put changes for the website in `controls.css` (what somebody can press or fill in), `site.css` (the parts of a page) and `plan.css` (blueprints, maps, codes, flags and the plan). Do not add a style for one page: use a part that exists.
-- White, with near-black green (`--paper`) and its fine grid only for the opening, a tool, the last step and the bottom of the page. No other colored grounds, no haze over a photo, no gradients behind a text. A title never lies on a photo.
+- **One idea: a green world in which the load is yellow.** Photos are colored green and dark, and keep only their yellow. In 3D the plan is a thin mint line and the load is yellow steel.
+- Photos go to the edge of the screen, large and without a frame. White words on a photo are for the opening, the links to other pages and the last step. There the whole photo lies half clear over dark green (`veil`), never in a gradient, so that the words have enough contrast. A test measures it.
+- White for reading. Near-black green (`--paper`) with its fine grid for 3D, maps, tools and the bottom of the page. No other colored grounds.
 - Every corner is sharp and whole. Only a radio button and a loading ring are round.
 - Readex Pro for all text, in English and Arabic. Titles are thin (400), running text is 350, small titles 500. The sizes are in the first lines of `site.css`. No outlined words, no text that stands on its side.
 - Thin lines of one pixel (`--rule`, `--edge`) separate things that belong together. No shadows and no loose cards.
 - Yellow (`--accent`) is for the one button that matters most, what you have chosen, and the load or the route in a picture. On white, yellow is a surface with dark words on it, never a word or a thin line. It is not the color of a place.
-- Movement answers something that the visitor does, or shows a route or a load. The page always scrolls as usual. Everything stands still for somebody who asked their computer for less motion.
-- Use start and end in the styles, never left and right. Only maps and the journey keep their direction. Some photos are mirrored in Arabic.
+- Movement answers something that the visitor does, or shows a route or a load. The page always scrolls as usual, and 3D follows it. Everything stands still for somebody who asked their computer for less motion.
+- Use start and end in the styles, never left and right. Only maps keep their direction. Some photos are mirrored in Arabic.
 - Look at each change at 1440 and 390 pixels, in both languages: `node scripts/look.mjs`.
 
 ## Blueprints, maps, codes and flags
 
 | Part | Use it for | How |
 |---|---|---|
-| Blueprint | The real thing that a page is about, with one yellow load. One in the opening of a page, on dark. The overview Ship with us shows a small one for each service | `<Drawing name="ship" lang={lang} />`. The names: truck, ship, plane, container, hall, racks, gate, factory, frame, pallet, port, and machine, steel, tank, reefer, hold and empty. They are real sizes. The shapes are in `src/lib/draw`. After a change, run `node scripts/draw.mjs`, which leaves out every line that you could not see |
-| Network plan | In the place of a blueprint, on a page about the network: the home page (in 3D, `Hero.astro` and `src/lib/scenes/network.ts`), Saudi Arabia, Partners. Coast lines without borders, square stops, dotted for what can come, yellow for what is done | `NetPlan.astro`. `ways` go from place to place, dotted, or yellow with `done` |
+| Blueprint | The plan of a container that becomes a real one. It lives in the 3D stories and nowhere else on this website | `src/lib/scenes/container.ts` |
+| Network plan | Saudi Arabia. Coast lines without borders, square stops, dotted for what can come, yellow for what is done | `NetPlan.astro`. `ways` go from place to place, dotted, or yellow with `done` |
 | Code of a place | A small mark on a map, beside the name and never without it: RTM Rotterdam | `codes` in `src/content/common.ts`: the last three letters of the official UN/LOCODE |
 | Signal flags | A small strip of nine square flags, only as a style element. It stands in the bottom of every page and nowhere else | `Sign.astro`, with the shapes in `src/lib/flags.ts`. Don’t explain the flags, don’t use one as an icon, and hide them from screen readers |
 
@@ -105,9 +107,7 @@ Use the controls that exist, so that the same thing looks and works the same on 
 
 ## Movement and 3D
 
-In the opening of a page the blueprint is laid down from one side. That is a style, without a script, and happens once. Nothing else moves by itself when a page scrolls.
-
-After a change of the map on the home page, run `node scripts/hero.mjs` to renew the pictures that stand in for it.
+A photo beside steps changes when the next step comes into view. Nothing else moves by itself when a page scrolls.
 
 All 3D loads after the page itself, and only when somebody comes near it. A computer without a graphics card gets the picture, because 3D would make the page slow. Add `#3d` to the address to see it there too.
 
@@ -117,9 +117,23 @@ Rules for 3D on a page:
 
 - At most one 3D part on a page, and only when it explains something that a photo can’t. The load planner counts as one.
 - It looks real: real sizes, worn paint, wood, steel and shadows. Thin lines are the plan, and steel and wood are the real thing. No loose decoration.
-- The photo stays in the page. It shows until the 3D runs, and for somebody without 3D or with less motion. So the text must make sense without the 3D.
+- A picture stays in the page. It shows until the 3D runs, and for somebody without 3D or with less motion. So the text must make sense without the 3D.
 
-`src/lib/kit3d.ts` holds what all 3D shares: light, floor, paint, wood and pallets. A story is one file in `src/lib/scenes`, which says how everything stands at a moment `t`: 0 is the first step, 1 the second. `show.ts` plays it, and `Scene.astro` puts it in the page. To add one, write the scene, add its name in `Scene.astro` and in `types.ts`, and give a block with steps `scene: "name"`.
+| Story | Page | Shows |
+|---|---|---|
+| `journey` | Home | One container: the plan, loaded, on the crane, on the ship, on the truck, seen through at customs, open at the door |
+| `plan` | The platform | The plan that becomes a container, part by part |
+| `check` | Customs clearance | The container is checked and opened |
+| `file` | Customs brokers | The same container as a plan and as real steel, as papers and goods have to match |
+| `lift` | Agents | A plan becomes a container on a crane, and then stands open |
+| `grow` | Partners | A plan that is built part by part and goes to sea |
+| `storage` | Storage | A pallet in the warehouse |
+| `building` | Projects | A steel building that goes back to the factory |
+| `air` | Air freight | Boxes packed loosely or tightly, in `Scene.astro` |
+
+`src/lib/kit3d.ts` holds what all 3D shares: light, floor, paint, wood and pallets. The first six stories are in `src/lib/scenes/container.ts`, the others have a file of their own. A story says how everything stands at a moment `t`: 0 is the first step, 1 the second. `show.ts` plays it. To add one, write the scene, add its name to `Story` and give a block with steps `scene: "name"`.
+
+After a change of a story, renew its pictures: build, start `npm run preview`, run `node scripts/scenes.mjs journey` and build again.
 
 ## Photos
 
@@ -129,26 +143,12 @@ To add or replace one:
 
 1. Choose a real photo with one clear subject, in calm colors. No drawings, no pictures made by a computer, and nothing from Unsplash+, which has another licence.
 2. Leave out people who can be recognised, unless they gave SendCargo permission, and photos in which the name of another company is the first thing you see. Leave out religious places, the royal family and emblems.
-3. Save it as WebP, 2000 pixels wide, in `src/assets/photos`, and add a line with the maker to `src/lib/images.ts`. `turns` allows it to be mirrored behind an Arabic title. Don’t use that for a place or for words.
+3. Give it the colors of the others with `python art/grade.py`, which also saves it as WebP in `src/assets/photos`. Add a line with the maker to `src/lib/images.ts`, with the `veil` that `python art/veil.py` prints. `turns` allows it to be mirrored behind an Arabic title. Don’t use that for a place or for words.
 4. When it stands next to a text instead of behind a title, describe in `alt` what it shows, in both languages.
 
 Photos of our own work are better than any of these. Replace them as soon as there are some.
 
 `rotterdam` and `jeddah` are photos from space, made by the European satellite Sentinel-2. They are free, but the line “Contains modified Copernicus Sentinel data” on the page About has to stay.
-
-## The journey
-
-The scene of the journey is a 3D model, seen from a drone. It is made with [Blender](https://www.blender.org) by the scripts in `art`. It shows no real place or company.
-
-| Script | Makes |
-|---|---|
-| `real.py` | The materials: water, asphalt, concrete, fields, sand, glass, weathered paint |
-| `kit.py` | The building blocks: container, truck, ship, crane, pallet, palm |
-| `journey.py` | The long scene, the pieces that move over it (truck, container, ship, wake) and the cranes and roof that hang above them |
-| `scenes.py` | Large pictures of a port, a ship, a yard, a factory and a plant. The website doesn’t use them now |
-| `pictures.py` | Turns the results into the files in `src/assets/journey` |
-
-To change something: make a Python environment with `pip install bpy pillow numpy`. Run `python art/journey.py 0.3 look 225` for a quick look at one place, and `python art/journey.py 1` for the real pictures, which takes about half an hour without a graphics card. The result is in `art/out`. Then run `python art/pictures.py`. If you move something in `journey.py`, move it in `src/lib/journey.ts` too.
 
 ## The route map
 
@@ -190,9 +190,10 @@ A hidden field and a wait of two seconds stop simple robots.
 |---|---|
 | Astro and plain files | The website is mostly text. It loads fast, costs little to host, and stays apart from the platform and its data |
 | English at `/`, Arabic at `/ar/` | Each page has its own address in each language, so search engines and shared links find the right one |
-| Real photos, and one 3D scene that looks real | The first drawn pictures looked like a cartoon, which doesn’t fit a company that carries expensive goods. The journey stays a 3D model, because a photo can’t show one container from door to door |
-| Three 3D stories besides the home page, since December 2026 | Air freight, storage and projects each explain something that moves: room, a place in a rack, an order of building. Customs, the platform and the pages for members are about papers and agreements, where 3D would only be decoration |
-| One shape for every page, since 29 December 2026 | Four kinds of openings, about 25 kinds of parts and dark and light in turns made the pages long and hard to read. The home page went from 14,600 to 5,000 pixels at 1440 wide |
+| Real photos, and 3D that looks real | The first drawn pictures looked like a cartoon, which doesn’t fit a company that carries expensive goods |
+| One container in 3D through the whole website, since 29 December 2026 | It shows in one picture what SendCargo does: a plan that becomes a real load at the door. Before that each page had another drawing or map, and nothing was remembered |
+| Titles on photos, since 29 December 2026 | White pages with a small drawing looked empty. A large photo shows at once what a page is about. The measured `veil` keeps the words clear |
+| One shape for every page, since 29 December 2026 | Four kinds of openings and about 25 kinds of parts made the pages long and hard to read |
 | Three.js for 3D, GSAP for the movement inside a 3D story | Both are free for this use. Small things, such as a button, move with styles |
 | Sharp corners and yellow, since December 2026 | The round corners and the orange felt soft and usual. Steel and a safety color fit freight better, and yellow stays apart from the colors of the places |
 | Forms on the website instead of signing up in the platform | The platform can’t send emails to new companies yet. When it can, the buttons can lead there |

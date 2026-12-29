@@ -1,0 +1,8 @@
+---
+/** One photo to the edge of the screen, beside a text. `end` puts the photo at the end. */
+import type { PhotoName } from "../lib/images";
+import Photo from "./Photo.astro";
+interface Props { img: PhotoName; alt?: string; at?: string; end?: boolean; id?: string; story?: string }
+const { img, alt, at, end, id, story } = Astro.props;
+---
+<section class:list={["beside", { flip: end }]} id={id} data-story={story}><div class="beside-pic"><Photo name={img} alt={alt} at={at} sizes="(max-width: 899px) 100vw, 50vw" /><slot name="scene" /></div><div class="beside-text"><slot /></div></section>
