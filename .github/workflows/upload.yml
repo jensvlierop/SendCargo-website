@@ -29,9 +29,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Is the website ready to go live?
-        if: inputs.do == 'Upload the website'
-        run: npm run check:launch
+      - name: What is still missing before the launch
+        run: npm run check:launch || echo "::warning::Not everything is filled in for the launch. See the step above."
       - run: npm run build
       - name: Check or upload
         env:

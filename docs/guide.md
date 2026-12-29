@@ -187,7 +187,7 @@ The website goes online with a button on GitHub: **Actions**, **Upload website**
 
 ### Each upload
 
-Press the button with **Upload the website**. It first runs `npm run check:launch` and stops when something is missing.
+Press the button with **Upload the website**. It says what `npm run check:launch` still misses, but does not stop for it, so that the website can be tried on the hosting before the launch. Search engines stay away while `launched` is false in `src/site.config.ts`.
 
 - It sends only files that changed, and pages last.
 - It keeps a list of its own files on the hosting, in `.sendcargo-files.json`. It replaces and deletes only files on that list.
