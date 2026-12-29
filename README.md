@@ -25,9 +25,9 @@ You need Node.js 22.23.4 or newer.
 | `src/content` | All texts, English and Arabic next to each other. The pages for customers, services and members are in `src/content/topics` |
 | `src/pages/[...lang]` | One file for each page, used for both languages. `[topic].astro` makes all pages in `src/content/topics` |
 | `src/components` | The parts of the pages: the journey, the route explorer, the load planner, the forms and others |
-| `src/lib` | The languages and pages, the rules behind the journey and the load planner, the 3D container, the 3D stories (`scenes`) and the movement while scrolling |
+| `src/lib` | The languages and pages, the rules behind the journey and the load planner, the 3D load and the 3D stories (`scenes`) |
 | `src/assets/photos` | The photos. `src/lib/images.ts` says who made them |
-| `art` | The scripts that make the 3D scene of the journey and the route map, see the guide |
-| `src/styles/design-system.css` | An unchanged copy of the SendCargo design system. `controls.css` holds everything somebody can press, fill in or choose, `icons.css` the extra icons and `site.css` the rest |
+| `art` | The scripts that make the 3D scene of the journey see the guide |
+| `src/styles/design-system.css` | An unchanged copy of the SendCargo design system. `controls.css` holds everything somebody can press, fill in or choose, `icons.css` the extra icons, `plan.css` the blueprints, maps and flags, and `site.css` the rest |
 
 Read [docs/guide.md](docs/guide.md) before you change a text, a figure or a picture, and before the launch.

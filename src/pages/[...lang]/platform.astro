@@ -1,22 +1,17 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Points from "../../components/Points.astro";
-import End from "../../components/End.astro";
-import Drawing from "../../components/Drawing.astro"; import PlanFor from "../../components/PlanFor.astro"; import Tour from "../../components/Tour.astro";
+import Button from "../../components/Button.astro"; import End from "../../components/End.astro"; import Intro from "../../components/Intro.astro"; import PlanFor from "../../components/PlanFor.astro"; import Points from "../../components/Points.astro"; import Tour from "../../components/Tour.astro";
 import { home } from "../../content/home";
-import Shot from "../../components/Shot.astro";
 import { platform } from "../../content/platform";
 import { langPaths, type Lang } from "../../lib/lang";
-import "../../styles/company.css";
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang }, t = platform[lang];
 ---
 <Base lang={lang} page="platform" title={t.title} description={t.lead}>
-  <section class="intro app panel first"><div class="wrap app-in"><div class="intro-in"><div class="app-text"><h1>{t.h1}</h1><p>{t.lead}</p></div><div class="print"><Drawing name="container" lang={lang} /></div></div><Shot lang={lang} name="shipment" alt={home[lang].platform.alt} eager sizes="(max-width: 699px) 740px, (max-width: 1439px) 94vw, 1320px" /></div></section>
-  <section class="band"><div class="wrap"><Tour lang={lang} /></div></section>
-  <section class="band panel sheet"><div class="wrap"><div class="duo"><h2>{home[lang].plan.h}</h2><p>{home[lang].plan.p}</p></div><PlanFor lang={lang} /></div></section>
-  <section class="pair screen hand-held"><div class="pair-text"><h2>{t.phone.h}</h2><p>{t.phone.p}</p></div><div class="pair-pic"><Shot lang={lang} inside="ar" name="phone" alt={t.phone.alt} phone /></div></section>
-  <Points h={t.factsH} list={t.facts as [string, string][]} dark />
-  <Points h={t.trust.h} list={t.trust.list as [string, string][]} tiles />
+  <Intro lang={lang} drawing="container" h1={t.h1} lead={t.lead}><Button href="#look">{home[lang].platform.more}</Button></Intro>
+  <section class="band" id="look"><div class="wrap"><div class="head"><h2>{home[lang].platform.h}</h2></div><Tour lang={lang} /></div></section>
+  <section class="band"><div class="wrap"><div class="head"><h2>{home[lang].plan.h}</h2><p>{home[lang].plan.p}</p></div><PlanFor lang={lang} /></div></section>
+  <Points h={t.factsH} list={t.facts as [string, string][]} />
+  <Points h={t.trust.h} list={t.trust.list as [string, string][]} />
   <End lang={lang} />
 </Base>

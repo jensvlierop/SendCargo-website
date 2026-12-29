@@ -2,7 +2,6 @@ import { expect, test, type Page } from "@playwright/test";
 import { FLOWS, saudi } from "../src/content/saudi";
 import { reachable } from "../src/lib/form";
 import { BOXES, charged, fits, floor, PACKS } from "../src/lib/load";
-import { flags, STEP_FLAGS } from "../src/content/flags";
 import { codes } from "../src/content/common";
 import { href, LANGS, PAGES } from "../src/lib/lang";
 
@@ -25,11 +24,10 @@ for (const lang of LANGS) for (const page of PAGES) test(`${lang} ${page || "hom
   expect(problems).toEqual([]);
 });
 
-test("a visitor chooses another route on the map", async ({ page }) => {
-  await page.goto("/"); await expect(page.locator("[data-route=rotterdam-riyadh]")).toBeVisible();
+test("a carrier chooses another route on the map", async ({ page }) => {
+  await page.goto("/carriers/"); await expect(page.locator("[data-route=rotterdam-riyadh]")).toBeVisible();
   await page.getByRole("button", { name: /Riyadh Munich/ }).click();
   await expect(page.locator("[data-route=riyadh-munich]")).toBeVisible(); await expect(page.locator("[data-route=rotterdam-riyadh]")).toBeHidden(); await expect(page.locator("[data-legs=riyadh-munich]")).toBeVisible();
-  await page.locator("[data-legs=riyadh-munich] .btn").click(); await expect(page.locator("#quote-from")).toHaveValue("Riyadh"); await expect(page.locator("#quote-to")).toHaveValue("Munich");
 });
 
 test("a carrier offers to do one part of a route", async ({ page }) => {
@@ -52,15 +50,25 @@ test("the menu leads to the page of each kind of visitor", async ({ page }) => {
   await expect(page.locator(".drop[open]")).toHaveCount(1); await page.mouse.click(900, 700); await expect(page.locator(".drop[open]")).toHaveCount(0);
 });
 
-test("the container travels while the page scrolls", async ({ page }) => {
-  await page.goto("/"); const now = page.locator(".journey-list .now h3"); const to = (share: number) => page.evaluate(s => { const j = document.querySelector<HTMLElement>(".journey")!; scrollTo({ top: j.offsetTop + (j.offsetHeight - innerHeight) * s, behavior: "instant" }); }, share);
-  for (const [share, name] of [[0.05, "Collection"], [0.45, "At sea"], [0.8, "Customs"], [0.98, "Delivery"]] as const) { await to(share); await expect(now).toHaveText(name); }
-  await page.emulateMedia({ reducedMotion: "reduce" }); await page.reload(); for (const h of await page.locator(".journey-list h3").all()) await expect(h).toBeVisible();
+test("every page has the same shape: one opening, a few parts, one tool or 3D at most, and one last step", async ({ page }) => {
+  for (const lang of LANGS) for (const p of PAGES) {
+    await page.goto(href(lang, p)); const parts = page.locator("#main > section"), at = `${lang} ${p || "home"}`;
+    expect(await page.locator("#main > :is(.hero, .intro, .top-ask), #main > .band h1").count(), at).toBe(1);
+    expect(await parts.count(), at).toBeLessThanOrEqual(p === "industries" ? 8 : 6);
+    expect(await page.locator("#main :is(.load, .terms, .routes, .papers, [data-story], .journey, .tour)").count(), at).toBeLessThanOrEqual(1);
+    if (!["contact", "privacy"].includes(p)) await expect(parts.last(), at).toHaveClass(/ask|end/); expect(await page.locator("#main [data-form]").count(), at).toBeLessThanOrEqual(1);
+    await expect(page.locator(".foot .sign")).toHaveCount(1); await expect(page.locator(".sign")).toHaveAttribute("aria-hidden", "true"); await expect(page.locator("#main .sign")).toHaveCount(0);
+  }
 });
 
-test("the container opens in 3D while the page scrolls", async ({ page }) => {
-  test.setTimeout(90_000); await page.goto("/#3d"); const story = page.locator(".inside"); await story.scrollIntoViewIfNeeded(); await expect(story).toHaveClass(/live/, { timeout: 45_000 });
-  await page.evaluate(() => { const e = document.querySelector<HTMLElement>(".inside")!; scrollTo({ top: e.offsetTop + (e.offsetHeight - innerHeight) * 0.4, behavior: "instant" }); }); await expect(story.locator("li").nth(1)).toHaveClass(/now/, { timeout: 30_000 });
+test("a visitor chooses a step and the container goes there", async ({ page }) => {
+  for (const [path, width] of [["/", 1280], ["/ar/", 390]] as const) {
+    await page.setViewportSize({ width, height: 800 }); await page.goto(path); const list = page.locator("[data-chapter]"), scene = page.locator("[data-scene]"), where = () => scene.evaluate(e => new DOMMatrix(getComputedStyle(e).transform).e); await list.first().scrollIntoViewIfNeeded();
+    const start = await where(); await expect(list.first().locator("p").first()).toBeVisible(); await expect(list.nth(5).locator("p").first()).toBeHidden();
+    await list.nth(5).getByRole("button").click(); await expect(list.nth(5).locator("p").first()).toBeVisible(); await expect(list.nth(5).getByRole("button")).toHaveAttribute("aria-expanded", "true"); await expect(list.first().locator("p").first()).toBeHidden();
+    await expect.poll(where, { timeout: 15_000 }).toBeLessThan(start - 800); await page.waitForTimeout(1500); const end = await where(); await list.first().getByRole("button").click(); await expect.poll(where, { timeout: 15_000 }).toBeGreaterThan(end + 800);
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/"); await page.locator("[data-chapter]").nth(5).getByRole("button").click(); await expect(page.locator("[data-chapter]").nth(5).locator("p").first()).toBeVisible();
 });
 
 test("the load planner shows what fits and fills in the form", async ({ page }) => {
@@ -85,8 +93,8 @@ test("the delivery terms show who arranges which part", async ({ page }) => {
   await page.goto("/exporters/"); await page.getByRole("button", { name: "EXW" }).click(); await expect(page.locator(".term:visible .buyer")).toHaveCount(6); await page.getByRole("button", { name: "DDP" }).click(); await expect(page.locator(".term:visible .seller")).toHaveCount(6);
 });
 
-test("somebody who offers work finds the pages for companies in logistics on the home page", async ({ page }) => {
-  await page.goto("/"); const carriers = page.locator("#main").getByRole("link", { name: /^Carriers/ }); await expect(carriers).toBeHidden(); await page.getByRole("radio", { name: "For companies in logistics" }).check({ force: true }); await expect(carriers).toBeVisible();
+test("the home page leads to the page of every customer and every company in logistics", async ({ page }) => {
+  await page.goto("/"); for (const name of ["European exporters", "Saudi importers", "Saudi exporters", "Projects and events", "Carriers", "Warehouses", "Agents", "Customs brokers"]) await expect(page.locator("#who").getByRole("link", { name: new RegExp(`^${name}`) })).toBeVisible();
 });
 
 test("a place can be picked from the list, and from and to can change places", async ({ page }) => {
@@ -100,10 +108,9 @@ test("the plus and the minus beside a slider move it by one step", async ({ page
   await knobs.nth(1).click(); await expect(count).toHaveValue(String(before + 1)); await knobs.nth(0).click(); await expect(count).toHaveValue(String(before));
 });
 
-test("without 3D the load is drawn, and the story of the container has a picture", async ({ page }) => {
+test("without 3D the load is drawn", async ({ page }) => {
   await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; }); const problems: string[] = []; page.on("pageerror", e => problems.push(e.message));
-  await page.goto("/shared-containers/"); await page.locator(".load").scrollIntoViewIfNeeded(); await page.waitForTimeout(800); await expect(page.locator(".load-view svg").first()).toBeVisible();
-  await page.goto("/"); const img = page.locator(".inside img").first(); await img.scrollIntoViewIfNeeded(); await expect(img).toBeVisible(); expect(problems).toEqual([]);
+  await page.goto("/shared-containers/"); await page.locator(".load").scrollIntoViewIfNeeded(); await page.waitForTimeout(800); await expect(page.locator(".load-view svg").first()).toBeVisible(); expect(problems).toEqual([]);
 });
 
 test("an airline charges for the weight or the room, whichever is more", () => {
@@ -119,7 +126,7 @@ test("boxes that are packed tightly cost less to fly", async ({ page }) => {
 for (const path of ["/storage/", "/ar/projects/"]) test(`the story in 3D on ${path} stays in view beside its steps`, async ({ page }) => {
   test.setTimeout(90_000); for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 800 }); await page.goto(`${path}#3d`); await page.reload(); const story = page.locator("[data-story]"), last = story.locator("li").last(); await story.scrollIntoViewIfNeeded(); await expect(story).toHaveClass(/story/, { timeout: 45_000 });
-    await last.evaluate(e => { e.scrollIntoView({ block: "end", behavior: "instant" }); scrollBy({ top: 90, behavior: "instant" }); }); await expect(story.locator("canvas")).toBeInViewport({ ratio: 0.6 }); await expect(last).toHaveClass(/read/); await expect(last).toBeInViewport({ ratio: 1 });
+    await last.evaluate(e => { e.scrollIntoView({ block: "end", behavior: "instant" }); scrollBy({ top: 90, behavior: "instant" }); }); await expect(story.locator("canvas")).toBeInViewport({ ratio: 0.6 }); await expect(last).toHaveClass(/now/); await expect(last).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
 });
@@ -142,7 +149,7 @@ test("the lanes of the trade are as thick as their value", async ({ page }) => {
 });
 
 test("a sector opens a quote with its goods filled in", async ({ page }) => {
-  await page.goto("/industries/"); await page.locator(".goods-index a").nth(3).click(); await expect(page.locator("#food")).toBeInViewport(); await page.locator("#food .btn").click(); await expect(page.locator("#quote-goods")).toHaveValue(/Food/);
+  await page.goto("/industries/"); await page.locator(".jump a").nth(3).click(); await expect(page.locator("#food")).toBeInViewport(); await page.locator("#food .btn").click(); await expect(page.locator("#quote-goods")).toHaveValue(/Food/);
 });
 
 const step = (p: Page) => p.locator("[data-form] [data-next]").click();
@@ -185,14 +192,7 @@ test("an email address or a phone number with country code can be reached", () =
   for (const bad of ["", "a@b", "0501234567", "call me"]) expect(reachable(bad), bad).toBe(false);
 });
 
-test("each signal flag has one meaning, and it stands beside the flag on every page", async ({ page }) => {
-  expect(new Set(STEP_FLAGS).size).toBe(6); for (const lang of LANGS) expect(new Set(STEP_FLAGS.map(f => flags[lang].list[f].says)).size).toBe(6); expect(new Set(Object.values(codes)).size).toBe(Object.keys(codes).length);
-  for (const lang of LANGS) for (const p of PAGES) {
-    await page.goto(href(lang, p));
-    const alone = await page.locator("[data-flag]").evaluateAll(l => l.filter(f => !f.closest(".sign")).map(f => [f.getAttribute("data-flag")!, f.closest("li, .plan-head, .says, .step-flag")?.textContent ?? ""]));
-    for (const [flag, words] of alone) expect(words, `${lang} ${p}: ${flag}`).toContain(flags[lang].list[flag as "K"].says);
-    expect(await page.locator(".sign").count(), `${lang} ${p}`).toBeLessThanOrEqual(1);
-  }
+test("each place has a code of its own", () => { expect(new Set(Object.values(codes)).size).toBe(Object.keys(codes).length);
 });
 
 test("the map on the home page runs in 3D, and is a picture without it", async ({ page }) => {

@@ -1,10 +1,10 @@
 ---
-/** The end of a page: the next step, signed with our name in signal flags. Without a title of its own it asks for a route. */
+/** The end of a page without a form of its own: the next step. Without a title of its own it asks for a route. */
 import { common } from "../content/common";
 import { home } from "../content/home";
 import { href, type Lang } from "../lib/lang";
-import Button from "./Button.astro"; import Sign from "./Sign.astro";
+import Button from "./Button.astro";
 interface Props { lang: Lang; h?: string; p?: string; button?: string; to?: string }
 const { lang, h, p, button, to } = Astro.props, t = home[lang].end, c = common[lang];
 ---
-<section class="end panel"><div class="wrap"><div class="end-text"><h2>{h ?? t.h}</h2><p>{p ?? t.p}</p><div class="acts">{to ? <Button href={to}>{button}</Button> : <><Button href={href(lang, "ship", "#form")}>{c.quote}</Button><Button kind="line" href={href(lang, "network", "#who")}>{c.nav.network}</Button></>}</div></div><Sign lang={lang} /></div></section>
+<section class="end panel"><div class="wrap"><h2>{h ?? t.h}</h2><p>{p ?? t.p}</p><div class="acts">{to ? <Button href={to}>{button}</Button> : <><Button href={href(lang, "ship", "#form")}>{c.quote}</Button><Button kind="line" href={href(lang, "network", "#who")}>{c.nav.network}</Button></>}</div></div></section>

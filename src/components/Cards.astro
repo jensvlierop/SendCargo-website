@@ -1,0 +1,9 @@
+---
+/** Links to pages for one kind of visitor or company: a photo, a name and one line. */
+import { topics } from "../content/topics";
+import { href, type Lang, type Topic } from "../lib/lang";
+import Photo from "./Photo.astro";
+interface Props { lang: Lang; pages: readonly Topic[] }
+const { lang, pages } = Astro.props;
+---
+<ul class="cards">{pages.map(p => { const { text, img, at } = topics[p], t = text[lang]; return <li><a href={href(lang, p)}><span class="frame"><Photo name={img} at={at} sizes="(max-width: 599px) 40vw, (max-width: 999px) 46vw, 330px" /></span><span class="card-text"><strong>{t.nav}</strong><span>{t.short}</span></span></a></li>; })}</ul>

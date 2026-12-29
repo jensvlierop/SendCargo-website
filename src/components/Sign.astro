@@ -1,9 +1,5 @@
 ---
-/** Our name in signal flags, three by three: SEN, DCA, RGO. It is a signature, so use it once on a page, at the end. */
-import { flags } from "../content/flags";
-import type { Letter } from "../lib/flags";
-import type { Lang } from "../lib/lang";
-import Flag from "./Flag.astro";
-const { lang } = Astro.props as { lang: Lang };
+/** Nine square signal flags in a row, a small mark of the brand in the footer. Only a style element: no words beside it, and nothing for a screen reader. */
+import { SHAPES, type Letter } from "../lib/flags";
 ---
-<div class="sign" dir="ltr" role="img" aria-label={flags[lang].sign}>{([..."SENDCARGO"] as Letter[]).map(l => <Flag of={l} />)}</div>
+<div class="sign" dir="ltr" aria-hidden="true">{([..."SENDCARGO"] as Letter[]).map(l => <svg viewBox="0 0 48 48" shape-rendering={l === "A" || l === "O" ? undefined : "crispEdges"} set:html={SHAPES[l]} />)}</div>

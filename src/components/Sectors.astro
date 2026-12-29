@@ -1,8 +1,0 @@
----
-/** The six sectors as links to their place on the page Industries. */
-import { industries, SECTOR_PHOTOS, SECTORS } from "../content/industries";
-import { href, type Lang } from "../lib/lang";
-import Photo from "./Photo.astro";
-const { lang } = Astro.props as { lang: Lang }, t = industries[lang];
----
-<ul class="sectors">{SECTORS.map(s => <li><a href={href(lang, "industries", `#${s}`)}><span class="frame"><Photo name={SECTOR_PHOTOS[s]} sizes="(max-width: 999px) 60vw, 420px" /></span><strong>{t.list[s].h}</strong></a></li>)}</ul>

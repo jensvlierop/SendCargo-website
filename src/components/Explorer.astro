@@ -1,14 +1,12 @@
 ---
-/** The route explorer: a map of Europe and Saudi Arabia, a few example routes and the parts of each.
+/** The route explorer: a map of Europe and Saudi Arabia, a few example routes and the parts of each. A carrier offers to do a part, and the form is filled in.
     The lines come from src/content/map.json. The map itself never turns round. */
 import map from "../content/map.json";
 import coast from "../content/coast.json";
 import { codes, modes, places, type Place } from "../content/common";
 import { explorer } from "../content/interactive";
-import { href, type Lang } from "../lib/lang";
-import Button from "./Button.astro";
-interface Props { lang: Lang; /** What the button of a part does. */ goal?: "offer" | "ship" }
-const { lang, goal = "ship" } = Astro.props, t = explorer[lang], name = places[lang] as Record<string, string>, mode = modes[lang] as Record<string, string>;
+import type { Lang } from "../lib/lang";
+const { lang } = Astro.props as { lang: Lang }, t = explorer[lang], name = places[lang] as Record<string, string>, mode = modes[lang] as Record<string, string>;
 const at = map.places as unknown as Record<string, [number, number]>, [w, h] = map.box;
 const icon: Record<string, string> = { sea: "ship", road: "truck", air: "plane" };
 /** Which side of its square a name stands on, so that names never lie over the line. */
@@ -19,7 +17,7 @@ const shore = (coast as number[][]).map(r => `M${r[0]} ${r[1]}L${r.slice(2).join
 const say = (n: number) => t.part.replace("{n}", String(n)), arrow = "sc-ic sc-ic-arrow-right";
 ---
 <section class="routes panel" data-routes><div class="wrap">
-  <div class="routes-head"><h2>{t.h}</h2><p>{t.p}</p></div>
+  <div class="head"><h2>{t.h}</h2><p>{t.p}</p></div>
   <div class="picks" role="group" aria-label={t.h}>
     {map.routes.map((r, i) => <button type="button" data-pick={r.id} aria-pressed={i === 0 ? "true" : "false"}><span class="pick-codes" aria-hidden="true">{code(r.stops[0])}<i class={arrow}></i>{code(r.stops.at(-1)!)}</span><span>{name[r.stops[0]]}<i class={arrow} aria-hidden="true"></i>{name[r.stops.at(-1)!]}</span><span class="pick-modes">{r.legs.map(l => <i class={`sc-ic sc-ic-${icon[l.mode]}`} title={mode[l.mode]}></i>)}</span></button>)}
   </div>
@@ -44,11 +42,10 @@ const say = (n: number) => t.part.replace("{n}", String(n)), arrow = "sc-ic sc-i
           <li data-part={n}>
             <i class={`sc-ic sc-ic-${icon[l.mode]}`} aria-hidden="true"></i>
             <div><h3>{name[r.stops[n]]}<i class={arrow} aria-hidden="true"></i>{name[r.stops[n + 1]]}</h3><p>{mode[l.mode]}. {t.does[l.mode as "sea"]}.</p>
-            {goal === "offer" && <button type="button" class="more" data-offer={`${name[r.stops[n]]} – ${name[r.stops[n + 1]]}`}>{t.offer}<span class="vh"> {say(n + 1)}</span></button>}</div>
+            <button type="button" class="more" data-offer={`${name[r.stops[n]]} – ${name[r.stops[n + 1]]}`}>{t.offer}<span class="vh"> {say(n + 1)}</span></button></div>
           </li>
         ))}</ol>
         <p class="legs-note">{t.port}</p>
-        {goal === "ship" && <Button href={`${href(lang, "ship")}?from=${encodeURIComponent(name[r.stops[0]])}&to=${encodeURIComponent(name[r.stops.at(-1)!])}#form`}>{t.ship}</Button>}
       </div>
     ))}
   </div>

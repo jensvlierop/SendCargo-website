@@ -6,7 +6,7 @@ const { lang } = Astro.props as { lang: Lang }, t = terms[lang], first = "DAP", 
 const data = { says: t.says, who: Object.fromEntries(TERMS), seller: t.seller, buyer: t.buyer };
 ---
 <section class="terms panel" data-terms={JSON.stringify(data)}><div class="wrap">
-  <div class="duo"><h2>{t.h}</h2><p>{t.p}</p></div>
+  <div class="head"><h2>{t.h}</h2><p>{t.p}</p></div>
   <div class="term-pick" role="group" aria-label={t.label} style={`--n:${TERMS.length};--at:${TERMS.findIndex(x => x[0] === first)}`}>{TERMS.map(([k]) => <button type="button" data-term={k} aria-pressed={k === first ? "true" : "false"}>{k}</button>)}</div>
   <div class="term">
     <ol>{t.parts.map((p, i) => <li class={who[i] ? "seller" : "buyer"} style={`--i:${i}`}><i class={`sc-ic sc-ic-${icons[i]}`} aria-hidden="true"></i><strong>{p}</strong><span>{who[i] ? t.seller : t.buyer}</span></li>)}</ol>

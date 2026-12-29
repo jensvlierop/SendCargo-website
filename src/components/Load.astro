@@ -12,7 +12,7 @@ const boxes = Object.entries(t.boxes) as [Box, string][];
 const slides = [["count", t.count, 1, 66, 1, ""], ["height", t.height, 40, 240, 10, ` ${t.cm}`], ["weight", t.weight, 50, 1500, 50, ` ${t.kilos}`]] as const;
 ---
 <section class="load panel" id="load"><div class="wrap">
-  <div class="load-head"><h2>{t.h}</h2><p>{t.p}</p></div>
+  <div class="head"><h2>{t.h}</h2><p>{t.p}</p></div>
   <form class="load-in" data-load={JSON.stringify(t)}>
     <div class="load-ask">
       <fieldset><legend>{t.kind}</legend><Choice name="kind" id="load-kind" options={t.kinds} first={start.kind} /></fieldset>
@@ -47,7 +47,7 @@ const slides = [["count", t.count, 1, 66, 1, ""], ["height", t.height, 40, 240, 
     f.addEventListener("input", show); show();
     for (const b of f.querySelectorAll<HTMLElement>("[data-by]")) { b.hidden = false; b.addEventListener("click", () => { const r = f.elements.namedItem(b.dataset.of!) as HTMLInputElement; r.value = String(Number(r.value) + Number(b.dataset.by)); show(); }); }
     near(wrap, async () => {
-      const { makeStage } = await import("../lib/box3d"); await document.fonts.load('600 40px "Readex Pro"'); wrap.classList.add("live"); stage = makeStage(canvas, { name: canvas.dataset.name }); if (!stage) { wrap.classList.remove("live"); return; } last = ""; show();
+      const { makeStage } = await import("../lib/box3d"); await document.fonts.load('600 40px "Readex Pro"'); wrap.classList.add("live"); stage = makeStage(canvas, canvas.dataset.name); if (!stage) { wrap.classList.remove("live"); return; } last = ""; show();
       // Turn it with a finger or a mouse. It rolls on a little after you let go. A finger that goes up or down still scrolls the page.
       let x = 0, speed = 0, held = false; const roll = () => { if (held || Math.abs(speed) < 0.05) return; stage!.turn(speed); speed *= 0.93; requestAnimationFrame(roll); };
       canvas.addEventListener("pointerdown", e => { held = true; x = e.clientX; speed = 0; canvas.setPointerCapture(e.pointerId); wrap.classList.add("turned"); });

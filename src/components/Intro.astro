@@ -1,16 +1,8 @@
 ---
-/** The opening of a page: a title, a photo of the real thing and a blueprint of it. The three shapes keep pages of one kind alike, and other kinds apart.
-    `wide`: title and drawing on dark, with the photo below. `side`: title on white, beside a photo above a drawing. `above`: a very large title, with the photo and the drawing below it. */
-import type { PhotoName } from "../lib/images";
+/** The opening of every page except the home page: a title, one sentence, one button, and one picture of the subject. The picture is a blueprint, or a piece of the network plan in the slot `picture`. */
 import type { Lang } from "../lib/lang";
-import Drawing, { type DrawingName } from "./Drawing.astro"; import Photo from "./Photo.astro";
-interface Props { lang: Lang; h1: string; lead: string; img: PhotoName; at?: string; drawing: DrawingName; shape?: "wide" | "side" | "above" }
-const { lang, h1, lead, img, at, drawing, shape = "wide" } = Astro.props;
+import Drawing, { type DrawingName } from "./Drawing.astro";
+interface Props { lang: Lang; h1: string; lead: string; drawing?: DrawingName }
+const { lang, h1, lead, drawing } = Astro.props;
 ---
-{shape === "wide" ? (
-  <section class="intro wide panel first"><div class="intro-text"><h1>{h1}</h1><p>{lead}</p><slot /></div><div class="print"><Drawing name={drawing} lang={lang} /></div><div class="intro-pic"><div class="pic" data-slow="first"><Photo name={img} at={at} eager /></div></div></section>
-) : shape === "side" ? (
-  <section class="intro side-by"><div class="intro-text"><h1>{h1}</h1><p>{lead}</p><slot /></div><div class="intro-pic"><div class="pic" data-slow="first"><Photo name={img} at={at} sizes="(max-width: 899px) 100vw, 48vw" eager /></div></div><div class="print"><Drawing name={drawing} lang={lang} /></div></section>
-) : (
-  <section class="intro above"><div class="wrap intro-in"><h1>{h1}</h1><div class="intro-more"><p>{lead}</p><slot /></div></div><div class="above-in"><div class="intro-pic"><div class="pic" data-slow="first"><Photo name={img} at={at} sizes="(max-width: 899px) 100vw, 67vw" eager /></div></div><div class="print"><Drawing name={drawing} lang={lang} /></div></div></section>
-)}
+<section class="intro panel first"><div class="wrap intro-in"><div class="intro-text"><h1>{h1}</h1><p>{lead}</p><slot /></div><div class="intro-pic">{drawing ? <Drawing name={drawing} lang={lang} /> : <slot name="picture" />}</div></div></section>

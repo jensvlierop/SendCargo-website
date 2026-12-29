@@ -1,16 +1,14 @@
 ---
 import Base from "../../layouts/Base.astro";
 import Button from "../../components/Button.astro";
-import Flag from "../../components/Flag.astro"; import Form from "../../components/Form.astro";
-import { flags } from "../../content/flags";
+import Form from "../../components/Form.astro";
 import { contact } from "../../content/form";
 import { href, langPaths, type Lang } from "../../lib/lang";
 import { site } from "../../site.config";
-import "../../styles/company.css";
 export const getStaticPaths = langPaths;
-const { lang } = Astro.props as { lang: Lang }, t = contact[lang], c = site.contact, f = flags[lang];
+const { lang } = Astro.props as { lang: Lang }, t = contact[lang], c = site.contact;
 ---
 <Base lang={lang} page="contact" title={t.title} description={t.lead}>
-  <section class="ask top-ask panel first"><div class="wrap ask-in"><div class="ask-text"><h1>{t.h1}</h1><p>{t.lead}</p><div class="acts"><Button kind="light" href={href(lang, "ship", "#form")}>{t.quote}</Button><Button kind="line" href={href(lang, "network", "#who")}>{t.join}</Button></div><p class="says"><Flag of="K" /><span>{f.says}<q>{f.list.K.says}</q></span></p>
+  <section class="ask top-ask panel first"><div class="wrap ask-in"><div class="ask-text"><h1>{t.h1}</h1><p>{t.lead}</p><div class="acts"><Button kind="light" href={href(lang, "ship", "#form")}>{t.quote}</Button><Button kind="line" href={href(lang, "network", "#who")}>{t.join}</Button></div>
     {(c.phone || c.email || c.whatsapp) && <div class="direct"><h2>{t.direct}</h2><dl class="rows">{c.phone && <div><dt>{t.phone}</dt><dd><a class="sc-ltr" href={`tel:${c.phone.replace(/[^+\d]/g, "")}`}>{c.phone}</a></dd></div>}{c.whatsapp && <div><dt>WhatsApp</dt><dd><a class="sc-ltr" href={`https://wa.me/${c.whatsapp.replace(/\D/g, "")}`}>{c.whatsapp}</a></dd></div>}{c.email && <div><dt>{t.email}</dt><dd><a class="sc-ltr" href={`mailto:${c.email}`}>{c.email}</a></dd></div>}</dl></div>}</div><Form lang={lang} kind="contact" /></div></section>
 </Base>
