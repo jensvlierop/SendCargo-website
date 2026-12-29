@@ -71,6 +71,8 @@ const year = new Date().getFullYear();
       <p class="wrap legal">© {year} {site.company.legalName ?? t.name}. {t.rights} {t.picture} <a href={href(lang, "about", "#photos")}>{t.photos}</a>{site.company.address && ` ${site.company.address}`}{site.company.registration && ` ${site.company.registration}`}</p>
     </footer>
     <script>
+      import { moveIn } from "../lib/motion";
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) moveIn(document.querySelector("#main")!);
       // The menu is open without a script. On a small screen it starts closed and closes with Escape.
       const menu = document.querySelector<HTMLDetailsElement>(".menu")!, small = matchMedia("(max-width: 1239px)");
       const fit = () => { menu.open = !small.matches; }; fit(); small.addEventListener("change", fit);
