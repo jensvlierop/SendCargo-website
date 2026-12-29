@@ -34,11 +34,13 @@ function localFiles(dist) {
 }
 
 async function connect({ host, port = 22, user, password, fingerprint }) {
-  const sftp = new Client(); let seen;
-  sftp.on("keyboard-interactive", (_name, _text, _lang, prompts, finish) => finish(prompts.map(() => password)));
+  const sftp = new Client(); let seen, accepts = "", asked = false;
+  sftp.on("keyboard-interactive", (_name, _text, _lang, prompts, finish) => { asked = true; finish(prompts.map(() => password)); });
   try {
     await sftp.connect({
       host, port, username: user, password, tryKeyboard: true, readyTimeout: 20_000,
+      // Only to learn which ways to sign in the server accepts. The rest of these lines is not kept or shown.
+      debug: line => { const found = /USERAUTH_FAILURE \((.*)\)/.exec(line); if (found) accepts = found[1]; },
       // Runs before the password is sent, so that a stranger who poses as the hosting never gets it.
       hostVerifier: key => { seen = `SHA256:${createHash("sha256").update(key).digest("base64").replace(/=+$/, "")}`; return seen === fingerprint; },
     });
@@ -46,7 +48,8 @@ async function connect({ host, port = 22, user, password, fingerprint }) {
     await sftp.end().catch(() => {});
     if (seen && !fingerprint) throw new Stop(`The hosting answers. Its fingerprint is ${seen}\nPut it in hosting.json as "fingerprint", and run this again. The password was not sent.`);
     if (seen && seen !== fingerprint) throw new Stop(`The hosting shows another fingerprint than the one in hosting.json: ${seen}\nThe password was not sent. Ask the hosting company whether they changed their server before you change hosting.json.`);
-    if (/authentication/i.test(error.message)) throw new Stop("The hosting does not accept the username or password. Check HOSTING_USER and HOSTING_PASSWORD in the secrets on GitHub.");
+    if (/authentication/i.test(error.message)) throw new Stop(`The hosting does not accept the username or password. Check HOSTING_USER and HOSTING_PASSWORD in the secrets on GitHub.
+Ways to sign in that the server accepts: ${accepts || "unknown"}.${asked ? " It asked for the password itself." : ""}${password !== password.trim() ? " HOSTING_PASSWORD starts or ends with a space or an empty line." : ""}${/\s|@/.test(user) ? " HOSTING_USER has a space or an @ in it." : ""}`);
     throw error;
   }
   return sftp;
