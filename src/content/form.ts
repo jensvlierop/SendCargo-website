@@ -47,7 +47,7 @@ export const form = both(
   {
     steps: { route: "المسار", goods: "البضاعة", you: "بياناتكم", project: "المشروع", work: "عملكم", company: "شركتكم", space: "مساحتكم", country: "بلدكم", licence: "ترخيصكم", idea: "فكرتكم", message: "رسالتكم" },
     fields: asks({
-      from: { label: "من", hint: "مدينة أو ميناء أو مصنع" }, to: { label: "إلى", hint: "مدينة أو ميناء أو عنوان" }, mode: { label: "كيف تُنقل؟", options: { advise: "انصحوني", sea: "بحرًا", road: "برًا", air: "جوًا" } },
+      from: { label: "من", hint: "مدينة أو مصنع" }, to: { label: "إلى", hint: "مدينة أو عنوان" }, mode: { label: "كيف تُنقل؟", options: { advise: "انصحوني", sea: "بحرًا", road: "برًا", air: "جوًا" } },
       goods: { label: "ما الذي تريدون شحنه؟", hint: "البضاعة، والوزن أو عدد المنصات إن كان معروفًا" }, date: { label: "تاريخ جاهزية البضاعة" },
       site: { label: "أين الموقع؟", hint: "المدينة أو العنوان" }, day: { label: "في أي يوم يجب أن تصل؟" }, parts: { label: "ما الذي يجب أن يصل؟", hint: "البضاعة، وبلدان المنشأ، ومقاس أكبر قطعة ووزنها" },
       does: { label: "ما نشاطكم؟", options: { road: "نقل بري", sea: "نقل بحري", air: "نقل جوي", combine: "تجميع الحمولات" } }, routes: { label: "أين تعملون؟", hint: "البلدان أو المسارات، مثل جدة إلى الرياض" }, fleet: { label: "ما حجم أسطولكم؟", hint: "مثل: 10 شاحنات، 4 منها مبرّدة" },
