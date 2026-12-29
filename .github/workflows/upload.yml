@@ -1,0 +1,43 @@
+# The button "Upload website". It only runs when somebody presses it. See "The hosting" in docs/guide.md.
+name: Upload website
+on:
+  workflow_dispatch:
+    inputs:
+      do:
+        description: What to do
+        type: choice
+        options: [Only check, Upload the website]
+        default: Only check
+      move_old:
+        description: Move old files that are in the way to a folder beside the website
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency: upload-website
+jobs:
+  upload:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Is the website ready to go live?
+        if: inputs.do == 'Upload the website'
+        run: npm run check:launch
+      - run: npm run build
+      - name: Check or upload
+        env:
+          HOSTING_HOST: ${{ secrets.HOSTING_HOST }}
+          HOSTING_USER: ${{ secrets.HOSTING_USER }}
+          HOSTING_PASSWORD: ${{ secrets.HOSTING_PASSWORD }}
+          MODE: ${{ inputs.do == 'Upload the website' && 'upload' || 'check' }}
+          MOVE_OLD: ${{ inputs.move_old && '--move-old' || '' }}
+        run: node scripts/hosting.mjs "$MODE" $MOVE_OLD

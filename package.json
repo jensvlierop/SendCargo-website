@@ -24,6 +24,8 @@
     "@astrojs/check": "^0.9.12",
     "@playwright/test": "^1.66.1",
     "@types/three": "^0.188.0",
+    "ssh2": "^1.17.0",
+    "ssh2-sftp-client": "^13.0.1",
     "typescript": "^5.9.3"
   }
 }
