@@ -64,7 +64,7 @@ img,canvas{display:block;max-width:100%}img{height:auto}[hidden]{display:none!im
 .quick-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;width:100%}.quick{display:grid;grid-template-columns:1fr auto;flex:0 1 900px;color:var(--ink);--sc-focus:var(--focus)}.quick .btn{min-height:0}.quick .btn-load{padding-inline:28px 24px}
 .quick-more{display:inline-flex;align-items:center;min-height:48px;color:#fff;font:var(--sc-strong);text-decoration-thickness:1.5px;text-decoration-color:var(--mint);text-underline-offset:.4em}
 .opening h1 span{display:inline-block}
-@media(prefers-reduced-motion:no-preference){.opening h1 span{animation:m-word .75s calc(sqrt(var(--i))*95ms) var(--out) both}.opening-foot{animation:sc-rise .7s .34s var(--sc-ease) both}}
+@media(prefers-reduced-motion:no-preference){.opening h1 span{animation:m-word .9s calc(sqrt(var(--i))*70ms) var(--out) both}.opening-foot{animation:m-text 1s .4s ease-out both}}
 @media(max-width:760px){.opening{min-height:88svh}.opening.tall{min-height:100svh}.opening-foot{display:grid;justify-content:stretch}.opening-foot>.btn{justify-self:start}.quick{grid-template-columns:1fr;flex-basis:100%}.quick .btn{min-height:60px}
   .quick .way-pair.flat{grid-template-columns:1fr}.quick .way-pair.flat .turn-way,[dir=rtl] .quick .way-pair.flat .turn-way{inset-inline:auto 18px;translate:0 -50%;rotate:none}.quick .way-pair.flat>.sc-field:nth-child(2) .field>.sc-ic:first-child{margin-inline-start:20px}.quick .way-pair.flat>.sc-field:nth-child(n) .field-state{margin-inline-end:78px}}
 
@@ -203,19 +203,24 @@ img,canvas{display:block;max-width:100%}img{height:auto}[hidden]{display:none!im
 @media(min-width:900px){.goals article{grid-template-columns:1.15fr .85fr 1.15fr}}
 .sources{padding-block:28px;font:var(--sc-label)}.sources .wrap{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center}.sources h2{font:var(--sc-label)}.sources ul{display:flex;flex-wrap:wrap;gap:0 24px}.sources a{display:inline-flex;align-items:center;min-height:32px;color:var(--link)}
 
-/* Movement. A title rises out of its own line, its text follows, a photo opens and settles (src/lib/motion.ts). Large photos lie a little deeper than the page and drift behind it. */
+/* Movement: small, once, and another one for each kind of part (src/lib/motion.ts). Large photos lie a little deeper than the page. */
 .over,.beside-pic{overflow:clip}
 @media(prefers-reduced-motion:no-preference){
-  .wait{opacity:0}.wait.m-photo{opacity:1;clip-path:inset(100% 0 0 0)}
-  .come.m-lead{animation:m-lead .8s var(--out) both}.come.m-text{animation:m-text .6s var(--late) var(--out) both}
-  .come.m-photo{animation:m-open 1s var(--late) var(--sc-ease) both}.come.m-photo .sc-photo>img,.come.sc-photo>img{animation:m-settle 1.5s var(--late) var(--out) both}
+  .wait{opacity:0}.come{animation:.9s var(--late) var(--out) both}
+  .come.m-title{animation-name:m-title}.come.m-text{animation-name:m-text;animation-timing-function:ease-out}.come.m-sharp{animation-name:m-sharp}
+  .come.m-draw{animation-name:m-draw}[dir=rtl] .come.m-draw{animation-name:m-draw-rtl}
+  .come.m-photo,.come.m-tile{animation-name:m-text;animation-timing-function:ease-out}.come.m-photo .sc-photo>img{animation:m-settle 1.8s var(--out) both}
+  .come.m-side{animation-name:m-side}[dir=rtl] .come.m-side{animation-name:m-side-rtl}.come.m-shot{animation-name:m-shot}
   @supports(animation-timeline:view()){
     .opening>.sc-photo{animation:m-sink linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
-    .over:not(.opening)>.sc-photo,.beside-pic>.sc-photo{inset:-6% 0;animation:m-drift linear both;animation-timeline:view();animation-range:cover}
+    .over:not(.opening,.end)>.sc-photo,.beside-pic>.sc-photo{inset:-3% 0;animation:m-drift linear both;animation-timeline:view();animation-range:cover}
+    .end>.sc-photo>img{animation:m-near linear both;animation-timeline:view();animation-range:entry 0% contain 0%}
   }
 }
-@keyframes m-word{from{opacity:0;translate:0 .32em}}@keyframes m-lead{from{opacity:0;translate:0 .5em;clip-path:inset(-.2em 0 60% 0)}to{clip-path:inset(-.2em 0 -.3em 0)}}@keyframes m-text{from{opacity:0;translate:0 14px}}
-@keyframes m-open{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}@keyframes m-settle{from{transform:scale(1.1)}}@keyframes m-sink{to{translate:0 9%}}@keyframes m-drift{from{translate:0 -4.5%}to{translate:0 4.5%}}
+@keyframes m-word{from{opacity:0;translate:0 .08em}}@keyframes m-title{from{opacity:0;translate:0 6px}}@keyframes m-text{from{opacity:0}}@keyframes m-sharp{from{opacity:0;filter:blur(5px)}}
+@keyframes m-draw{from{opacity:0;clip-path:inset(-4px 45% -4px -4px)}to{clip-path:inset(-4px)}}@keyframes m-draw-rtl{from{opacity:0;clip-path:inset(-4px -4px -4px 45%)}to{clip-path:inset(-4px)}}
+@keyframes m-side{from{opacity:0;clip-path:inset(0 7% 0 0)}to{clip-path:inset(0)}}@keyframes m-side-rtl{from{opacity:0;clip-path:inset(0 0 0 7%)}to{clip-path:inset(0)}}@keyframes m-shot{from{opacity:0;translate:0 10px}}
+@keyframes m-settle{from{transform:scale(1.03)}}@keyframes m-near{from{transform:scale(1.05)}}@keyframes m-sink{to{translate:0 5%}}@keyframes m-drift{from{translate:0 -2%}to{translate:0 2%}}
 
 /* the trade in both directions, in containers */
 .stacks-view{position:relative;aspect-ratio:21/9;margin-inline:calc(var(--side)*-1)}.stacks-view>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.stacks canvas{opacity:0}.stacks.live canvas{opacity:1}.stacks.live img{visibility:hidden}

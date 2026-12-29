@@ -117,9 +117,10 @@ Use the controls that exist, so that the same thing looks and works the same on 
 
 Movement is quiet, and happens once. `src/lib/motion.ts` decides what moves and `site.css` how:
 
-- The words of the large title in an opening come up one after the other.
-- In each part one thing leads: the title rises, and its text follows close behind.
-- A photo opens from below and settles. Large photos also drift a little slower than the page.
+- The words of the large title in an opening appear close after each other, almost in place.
+- Each kind of part has its own small movement: a title rises a few pixels, a text only appears, a row in a list is drawn along its line, a large figure comes into focus, tiles appear one after the other, and a picture of the platform rises a little.
+- A photo appears and settles, or opens slightly from the middle of the page when it stands on the other side. Large photos drift a little slower than the page, and the photo of the last step moves slowly away.
+- Keep them small: at most 10 pixels, and about one second. If somebody notices the movement before the content, it is too much.
 - A photo beside steps changes when the next step comes into view.
 
 New parts take part by themselves when they use the existing classes. Don’t let forms, tools, menus or steps beside a picture move in, because people use those. Whatever is on the screen when the page opens stands there at once, and so does everything without a script, in print and for somebody who asked for less motion.
@@ -242,7 +243,7 @@ Press the button with **Upload the website**. It says what `npm run check:launch
 | Eight sizes of text, since 29 December 2026 | There were about 25 loose sizes. The design system has one set for the platform and one for promotion |
 | Readex Pro with IBM Plex Sans Arabic, since 29 December 2026 | One family for everything was tried for a day. The owner chose the pairing again |
 | The route line instead of flags and roads, since 29 December 2026 | One quiet sign that says what SendCargo does: a way with stops |
-| Titles, texts and photos move in, since 29 December 2026 | The owner asked for subtle animations. One title leads in each part, so that a page doesn’t become restless |
+| Small movements, another for each kind of part, since 30 December 2026 | The first ones, with rising titles and photos that opened like a curtain, were too strong and all the same |
 | One shape for every page, since 29 December 2026 | Four kinds of openings and about 25 kinds of parts made the pages long and hard to read |
 | Three.js for 3D, GSAP for the movement inside a 3D story | Both are free for this use. Small things, such as a button, move with styles |
 | Sharp corners and yellow, since December 2026 | The round corners and the orange felt soft and usual. Steel and a safety color fit freight better, and yellow stays apart from the colors of the places |
