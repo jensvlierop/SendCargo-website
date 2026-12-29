@@ -1,6 +1,9 @@
 ---
-/** A few things to say about one subject, next to each other. */
-interface Props { h: string; p?: string; list: readonly (readonly [string, string])[] }
-const { h, p, list } = Astro.props;
+/** A few things to say about one subject, beside a photo. Without a photo they stand next to each other. */
+import type { PhotoName } from "../lib/images";
+import Beside from "./Beside.astro";
+interface Props { h: string; p?: string; list: readonly (readonly [string, string])[]; img?: PhotoName; at?: string; end?: boolean }
+const { h, p, list, img, at, end = true } = Astro.props;
 ---
-<section class="band"><div class="wrap"><div class="head"><h2>{h}</h2>{p && <p>{p}</p>}</div><ul class:list={["points", `of${list.length}`]}>{list.map(([a, b]) => <li><h3>{a}</h3><p>{b}</p></li>)}</ul></div></section>
+{img ? <Beside img={img} at={at} end={end}><h2>{h}</h2>{p && <p class="lead">{p}</p>}<ul class:list={["points", { two: list.length > 4 }]}>{list.map(([a, b]) => <li><h3>{a}</h3><p>{b}</p></li>)}</ul></Beside>
+: <section class="band"><div class="wrap"><div class="head"><h2>{h}</h2>{p && <p>{p}</p>}</div><ul class={`points of${list.length}`}>{list.map(([a, b]) => <li><h3>{a}</h3><p>{b}</p></li>)}</ul></div></section>}

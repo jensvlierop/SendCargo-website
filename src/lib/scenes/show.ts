@@ -7,8 +7,8 @@ import { box, dice, floorNet, open3d, texture } from "../kit3d";
 
 /** Where the camera stands: degrees round the scene and above the floor, the point it looks at, and how much of the scene has to be in view, in metres. */
 export interface View { round: number; above: number; x: number; y: number; z: number; w: number; h: number }
-export interface Pose { at(t: number): void; view(t: number): View; /** How long each step takes to play, in seconds. */ seconds: number[]; /** Places in the scene that a text in the page follows. */ marks?: Record<string, Vector3> }
-export interface Show { to(step: number): void; jump(step: number): void; readonly now: number; onDraw?: (place: (mark: string) => { x: number; y: number }) => void }
+export interface Pose { at(t: number): void; view(t: number): View; /** How long each step takes to play, in seconds. */ seconds: number[]; /** Parts are cut off by a plane. */ clip?: boolean; /** Places in the scene that a text in the page follows. */ marks?: Record<string, Vector3> }
+export interface Show { to(step: number): void; jump(step: number): void; /** Goes along with the scrolling of the page, a little behind it so that it stays smooth. */ follow(t: number): void; readonly now: number; onDraw?: (place: (mark: string) => { x: number; y: number }) => void }
 
 export const YELLOW = "#ffe600", MINT = "#8fe0c8";
 /** The share, from 0 to 1, of the part of `t` between two moments, with a soft start and end. */
@@ -50,23 +50,25 @@ export const lines = (g: BufferGeometry, opacity: number, color = MINT) => new L
 /** One shape out of many. Some shapes of three.js have an index and others not, and they only go together without. */
 export const mergeGeometries = (all: BufferGeometry[]) => merge(all.map(g => (g.index ? g.toNonIndexed() : g)));
 
-export function play(canvas: HTMLCanvasElement, build: (scene: Scene, sun: DirectionalLight) => Pose): Show | null {
-  const three = open3d(canvas); if (!three) return null; const { gl, scene, camera, sun } = three;
+export function play(canvas: HTMLCanvasElement, build: (scene: Scene, sun: DirectionalLight, phone: boolean) => Pose, /** Moves the scene aside, as a share of the width, to leave room for words. */ aside = () => 0): Show | null {
+  const three = open3d(canvas); if (!three) return null; const { gl, scene, camera, sun, phone } = three;
   const shade = new Mesh(new PlaneGeometry(80, 80).rotateX(-Math.PI / 2), new ShadowMaterial({ opacity: 0.45, color: "#000d0a" })), net = floorNet(40); shade.receiveShadow = true; net.renderOrder = -1; scene.add(shade, net);
-  const pose = build(scene, sun), state = { t: 0 }, spot = new Vector3(); let timer = 0, moving: gsap.core.Tween | undefined;
-  const draw = () => { timer = 0; pose.at(state.t); aim(camera, pose.view(state.t)); gl.shadowMap.needsUpdate = true; gl.render(scene, camera); self.onDraw?.(name => { spot.copy(pose.marks![name]).project(camera); return { x: (spot.x + 1) * 50, y: (1 - spot.y) * 50 }; }); }, ask = () => { timer ||= requestAnimationFrame(draw); };
+  const pose = build(scene, sun, phone), state = { t: 0 }, spot = new Vector3(); let timer = 0, moving: gsap.core.Tween | undefined;
+  const draw = () => { timer = 0; pose.at(state.t); aim(camera, pose.view(state.t), 1 - Math.abs(aside()) * 1.8); gl.shadowMap.needsUpdate = true; gl.render(scene, camera); self.onDraw?.(name => { spot.copy(pose.marks![name]).project(camera); return { x: (spot.x + 1) * 50, y: (1 - spot.y) * 50 }; }); }, ask = () => { timer ||= requestAnimationFrame(draw); };
   const self: Show = {
     to(step) {
       moving?.kill(); const from = state.t; let long = 0; for (let i = 0; i < pose.seconds.length; i++) long += pose.seconds[i] * Math.max(0, Math.min(Math.max(from, step), i + 1) - Math.max(Math.min(from, step), i));
       // Somebody who scrolls fast, or back, doesn't wait for every movement.
       moving = gsap.to(state, { t: step, duration: step < from ? Math.min(1.6, long) : Math.min(long, Math.max(4.5, long / 2.4)), ease: "sine.inOut", onUpdate: ask });
     },
+    follow(t) { moving?.kill(); moving = gsap.to(state, { t, duration: 0.7, ease: "power2.out", onUpdate: ask }); },
     jump(step) { moving?.kill(); state.t = step; ask(); }, get now() { return state.t; },
   };
-  const size = () => { const { clientWidth: w, clientHeight: h } = canvas; if (!w || !h) return; gl.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); draw(); };
+  const size = () => { const { clientWidth: w, clientHeight: h } = canvas; if (!w || !h) return; gl.setSize(w, h, false); camera.aspect = w / h; if (aside()) camera.setViewOffset(w, h, -aside() * w, 0, w, h); else camera.clearViewOffset(); camera.updateProjectionMatrix(); draw(); };
+  gl.localClippingEnabled = !!pose.clip;
   new ResizeObserver(size).observe(canvas); size(); return self;
 }
-function aim(camera: PerspectiveCamera, v: View) {
-  const a = MathUtils.degToRad(v.round), b = MathUtils.degToRad(v.above), half = Math.tan(MathUtils.degToRad(camera.fov / 2)), far = Math.max(v.h / 2 / half, v.w / 2 / half / camera.aspect);
+function aim(camera: PerspectiveCamera, v: View, room: number) {
+  const a = MathUtils.degToRad(v.round), b = MathUtils.degToRad(v.above), half = Math.tan(MathUtils.degToRad(camera.fov / 2)), far = Math.max(v.h / 2 / half, v.w / 2 / half / camera.aspect / room);
   camera.position.set(v.x + Math.sin(a) * Math.cos(b) * far, v.y + Math.sin(b) * far, v.z + Math.cos(a) * Math.cos(b) * far); camera.lookAt(v.x, v.y, v.z);
 }

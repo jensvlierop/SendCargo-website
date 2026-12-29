@@ -1,8 +1,43 @@
 ---
-/** Steps in their order, beside a photo. With `scene` a small 3D story takes the place of the photo and follows the steps. */
+/** Steps in their order, beside a picture that stays in view and changes with them: a photo for each step, or a story in 3D.
+    `wide` gives the story the whole screen, with the words over the empty half. It is for the home page and the platform. */
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
 import type { PhotoName } from "../lib/images";
-import Photo from "./Photo.astro"; import Scene from "./Scene.astro";
-interface Props { h: string; p?: string; list: readonly (readonly [string, string])[]; img: PhotoName; scene?: "storage" | "building" }
-const { h, p, list, img, scene } = Astro.props;
+import type { Story } from "../lib/scenes/container";
+import Photo from "./Photo.astro";
+interface Props { h: string; p?: string; list: readonly (readonly [string, string, string?])[]; img?: PhotoName; /** A photo for each step. */ imgs?: readonly PhotoName[]; scene?: "storage" | "building" | Story; wide?: boolean; id?: string; /** Goes before the third text of a step. */ who?: string }
+const { h, p, list, img = "hall", imgs = [img], scene, wide, id = "steps", who } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>("../assets/scenes/*.webp", { eager: true }), still = (i: number) => files[`../assets/scenes/${scene}-${i}.webp`]?.default;
+const stills = scene ? [...Array(list.length + (wide ? 1 : 0)).keys()].map(still).filter(Boolean) : [], half = wide ? "100vw" : "(max-width: 899px) 100vw, 50vw";
 ---
-<section class="band walk" data-story={scene}><div class="wrap duo"><div class="duo-pic"><div class="pic"><Photo name={img} sizes="(max-width: 999px) 100vw, 42vw" /></div>{scene && <Scene name={scene} />}</div><div class="duo-text"><h2>{h}</h2>{p && <p class="lead">{p}</p>}<ol class="down">{list.map(([a, b]) => <li><h3>{a}</h3><p>{b}</p></li>)}</ol></div></div></section>
+<section class:list={["walk", { wide, dark: wide }]} data-walk data-story={scene} id={wide ? id : undefined}>
+  <div class="walk-view"><div class="walk-hold"><div class="walk-stay" aria-hidden="true">
+    {stills.length ? stills.map((s, i) => <figure class:list={["sc-photo", { on: i === 0 }]}><Image src={s} alt="" format="webp" widths={[800, 1600]} sizes={half} loading="lazy" quality={82} /></figure>) : imgs.map((n, i) => <Photo name={n} sizes={half} class={i === 0 ? "on" : undefined} />)}
+    {scene && <canvas></canvas>}
+  </div>{wide && list.length > 0 && <ol class="walk-jump">{list.map(([a], i) => <li><a href={`#${id}-${i + 1}`}>{a}</a></li>)}</ol>}</div></div>
+  <div class="walk-text"><div class="walk-head" data-step={wide ? "" : undefined}><h2>{h}</h2>{p && <p class="lead">{p}</p>}</div>{list.length > 0 && <ol class="down">{list.map(([a, b, c], i) => <li id={wide ? `${id}-${i + 1}` : undefined} data-step><h3>{a}</h3><p>{b}</p>{c && <p class="by">{who}: <strong>{c}</strong></p>}</li>)}</ol>}</div>
+</section>
+<script>
+  import { near } from "../lib/near";
+  import type { Show } from "../lib/scenes/show";
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  for (const root of document.querySelectorAll<HTMLElement>("[data-walk]")) {
+    const steps = [...root.querySelectorAll<HTMLElement>("[data-step]")], pics = [...root.querySelectorAll<HTMLElement>(".walk-stay .sc-photo")], jumps = [...root.querySelectorAll("a[href]")].filter(a => a.closest(".walk-jump")), wide = root.classList.contains("wide"), name = root.dataset.story, stay = root.querySelector<HTMLElement>(".walk-stay")!;
+    let show: Show | null = null, at = -1, was = -1;
+    const follow = () => {
+      const box = root.getBoundingClientRect(); if (box.bottom < -innerHeight || box.top > innerHeight * 2) return;
+      // The line that a step has to pass. On a phone the picture stands above the words, so the line lies lower.
+      const above = stay.getBoundingClientRect(), over = above.width > innerWidth * 0.7 && !(wide && innerWidth >= 900), line = over ? (above.bottom + innerHeight) / 2 : innerHeight * 0.55, mid = steps.map(s => { const r = s.getBoundingClientRect(); return r.top + r.height / 2; });
+      let t = 0; for (let i = 0; i < mid.length - 1; i++) if (mid[i] <= line) t = i + Math.min(1, (line - mid[i]) / (mid[i + 1] - mid[i])); if (mid.length === 1) t = Math.max(0, Math.min(1, (innerHeight * 0.25 - box.top) / (box.height - innerHeight * 0.85))); const i = mid.length === 1 ? 0 : Math.round(t);
+      if (i !== at) { at = i; steps.forEach((s, n) => { s.classList.toggle("now", n === i); s.classList.toggle("past", n < i); }); pics.forEach((p, n) => p.classList.toggle("on", n <= i)); jumps.forEach((a, n) => { if (n === i - 1) a.setAttribute("aria-current", "step"); else a.removeAttribute("aria-current"); }); if (show && (name === "storage" || name === "building")) show.to(i); }
+      if (show && name !== "storage" && name !== "building" && Math.abs(t - was) > 0.001) { was = t; show.follow(t); }
+    };
+    root.classList.add("moves"); addEventListener("scroll", follow, { passive: true }); addEventListener("resize", follow); follow();
+    if (name && !calm.matches) near(root, async () => {
+      const [{ play }, build] = await Promise.all([import("../lib/scenes/show"), name === "storage" ? import("../lib/scenes/storage").then(m => m.storage) : name === "building" ? import("../lib/scenes/building").then(m => m.building) : import("../lib/scenes/container").then(m => m.container(name as "journey"))]);
+      const rtl = document.documentElement.dir === "rtl"; show = play(root.querySelector("canvas")!, build, () => (wide && innerWidth >= 900 ? (rtl ? -0.19 : 0.19) : 0)); if (!show) return;
+      at = was = -1; follow(); show.jump(name === "storage" || name === "building" ? at : was); root.classList.add("live"); (root as { show?: Show }).show = show;
+    });
+  }
+</script>

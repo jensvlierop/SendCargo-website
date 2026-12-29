@@ -50,25 +50,33 @@ test("the menu leads to the page of each kind of visitor", async ({ page }) => {
   await expect(page.locator(".drop[open]")).toHaveCount(1); await page.mouse.click(900, 700); await expect(page.locator(".drop[open]")).toHaveCount(0);
 });
 
-test("every page has the same shape: one opening, a few parts, one tool or 3D at most, and one last step", async ({ page }) => {
+test("every page has the same shape: one opening, a few parts, one tool and one 3D part at most, and one last step", async ({ page }) => {
   for (const lang of LANGS) for (const p of PAGES) {
     await page.goto(href(lang, p)); const parts = page.locator("#main > section"), at = `${lang} ${p || "home"}`;
-    expect(await page.locator("#main > :is(.hero, .intro, .top-ask), #main > .band h1").count(), at).toBe(1);
-    expect(await parts.count(), at).toBeLessThanOrEqual(p === "industries" ? 8 : 6);
-    expect(await page.locator("#main :is(.load, .terms, .routes, .papers, [data-story], .journey, .tour)").count(), at).toBeLessThanOrEqual(1);
+    expect(await page.locator("#main > :is(.opening, .top-ask), #main > .band h1").count(), at).toBe(1);
+    expect(await parts.count(), at).toBeLessThanOrEqual(p === "industries" ? 8 : 7);
+    for (const one of [".load, .terms, .routes, .papers", ".load, [data-story]"]) expect(await page.locator(`#main :is(${one})`).count(), at).toBeLessThanOrEqual(1);
     if (!["contact", "privacy"].includes(p)) await expect(parts.last(), at).toHaveClass(/ask|end/); expect(await page.locator("#main [data-form]").count(), at).toBeLessThanOrEqual(1);
     await expect(page.locator(".foot .sign")).toHaveCount(1); await expect(page.locator(".sign")).toHaveAttribute("aria-hidden", "true"); await expect(page.locator("#main .sign")).toHaveCount(0);
   }
 });
 
-test("a visitor chooses a step and the container goes there", async ({ page }) => {
-  for (const [path, width] of [["/", 1280], ["/ar/", 390]] as const) {
-    await page.setViewportSize({ width, height: 800 }); await page.goto(path); const list = page.locator("[data-chapter]"), scene = page.locator("[data-scene]"), where = () => scene.evaluate(e => new DOMMatrix(getComputedStyle(e).transform).e); await list.first().scrollIntoViewIfNeeded();
-    const start = await where(); await expect(list.first().locator("p").first()).toBeVisible(); await expect(list.nth(5).locator("p").first()).toBeHidden();
-    await list.nth(5).getByRole("button").click(); await expect(list.nth(5).locator("p").first()).toBeVisible(); await expect(list.nth(5).getByRole("button")).toHaveAttribute("aria-expanded", "true"); await expect(list.first().locator("p").first()).toBeHidden();
-    await expect.poll(where, { timeout: 15_000 }).toBeLessThan(start - 800); await page.waitForTimeout(1500); const end = await where(); await list.first().getByRole("button").click(); await expect.poll(where, { timeout: 15_000 }).toBeGreaterThan(end + 800);
+test("the container follows the page, and each step can be chosen", async ({ page }) => {
+  test.setTimeout(120_000); for (const [path, width] of [["/", 1280], ["/ar/", 390]] as const) {
+    await page.setViewportSize({ width, height: 800 }); await page.goto(`${path}#3d`); await page.reload(); const story = page.locator("[data-walk].wide"), steps = story.locator(".down > li"); await expect(steps).toHaveCount(await story.locator(".walk-jump li").count());
+    await story.scrollIntoViewIfNeeded(); await expect(story).toHaveClass(/live/, { timeout: 60_000 }); const last = steps.last();
+    if (width > 899) { const jump = story.locator(".walk-jump a").last(); await jump.click(); await expect(jump).toHaveAttribute("aria-current", "step"); } else await last.evaluate(e => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    await expect(last).toHaveClass(/now/); await expect(last.locator("h3")).toBeInViewport({ ratio: 1 }); await expect(story.locator("canvas")).toBeInViewport({ ratio: 0.9 }); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
-  await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/"); await page.locator("[data-chapter]").nth(5).getByRole("button").click(); await expect(page.locator("[data-chapter]").nth(5).locator("p").first()).toBeVisible();
+});
+
+test("words on a photo can be read", async ({ page }) => {
+  // Each photo lies half clear over the dark green. Its bright parts keep a contrast of 4.5 with white, as `python art/veil.py` works out.
+  test.setTimeout(90_000); for (const p of PAGES) { await page.goto(href("en", p)); for (const [name, contrast] of await page.locator("#main .sc-photo.sc-veil img").evaluateAll(l => Promise.all(l.map(async e => {
+    const i = e as HTMLImageElement; i.loading = "eager"; await i.decode(); const c = document.createElement("canvas"); c.width = 48; c.height = 32; const x = c.getContext("2d")!; x.fillStyle = getComputedStyle(i.parentElement!).backgroundColor; x.fillRect(0, 0, 48, 32); x.globalAlpha = Number(getComputedStyle(i).opacity); x.imageSmoothingQuality = "high"; x.drawImage(i, 0, 0, 48, 32);
+    const d = x.getImageData(0, 0, 48, 32).data, lin = (v: number) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4), light: number[] = []; for (let n = 0; n < d.length; n += 4) light.push(0.2126 * lin(d[n]) + 0.7152 * lin(d[n + 1]) + 0.0722 * lin(d[n + 2]));
+    return [i.currentSrc, 1.05 / (light.sort((a, b) => a - b)[Math.floor(light.length * 0.95)] + 0.05)] as const;
+  })))) expect(contrast, `${p || "home"} ${name}`).toBeGreaterThan(4.3); }
 });
 
 test("the load planner shows what fits and fills in the form", async ({ page }) => {
@@ -118,22 +126,22 @@ test("an airline charges for the weight or the room, whichever is more", () => {
 });
 
 test("boxes that are packed tightly cost less to fly", async ({ page }) => {
-  test.setTimeout(90_000); await page.goto("/air-freight/#3d"); const story = page.locator("[data-story=air]"), counts = page.locator("[data-counts]"), loose = page.getByRole("radio", { name: "Loosely" }); await story.scrollIntoViewIfNeeded(); await expect(story).toHaveClass(/story/, { timeout: 45_000 });
+  test.setTimeout(90_000); await page.goto("/air-freight/#3d"); const story = page.locator("[data-story=air]"), counts = page.locator("[data-counts]"), loose = page.getByRole("radio", { name: "Loosely" }); await story.scrollIntoViewIfNeeded(); await expect(story).toHaveClass(/live/, { timeout: 45_000 });
   await page.locator(".scene-end").scrollIntoViewIfNeeded(); await page.getByRole("radio", { name: "Tightly" }).check({ force: true }); await expect(counts).toHaveText("96", { timeout: 30_000 }); await expect(page.locator("[data-mark=height]")).toHaveText("0.6 m");
   await loose.check({ force: true }); await expect(counts).toHaveText("160", { timeout: 30_000 }); await expect(page.locator("[data-mark=height]")).toHaveText("1.0 m");
 });
 
 for (const path of ["/storage/", "/ar/projects/"]) test(`the story in 3D on ${path} stays in view beside its steps`, async ({ page }) => {
   test.setTimeout(90_000); for (const width of [390, 1280]) {
-    await page.setViewportSize({ width, height: 800 }); await page.goto(`${path}#3d`); await page.reload(); const story = page.locator("[data-story]"), last = story.locator("li").last(); await story.scrollIntoViewIfNeeded(); await expect(story).toHaveClass(/story/, { timeout: 45_000 });
+    await page.setViewportSize({ width, height: 800 }); await page.goto(`${path}#3d`); await page.reload(); const story = page.locator("[data-story]"), last = story.locator("li").last(); await story.scrollIntoViewIfNeeded(); await expect(story).toHaveClass(/live/, { timeout: 45_000 });
     await last.evaluate(e => { e.scrollIntoView({ block: "end", behavior: "instant" }); scrollBy({ top: 90, behavior: "instant" }); }); await expect(story.locator("canvas")).toBeInViewport({ ratio: 0.6 }); await expect(last).toHaveClass(/now/); await expect(last).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
 });
 
 test("with less motion or without 3D the pictures stay", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" }); for (const path of ["/air-freight/#3d", "/storage/#3d", "/projects/#3d"]) { await page.goto(path); const story = page.locator("[data-story]"); await story.scrollIntoViewIfNeeded(); await page.waitForTimeout(500); await expect(story).not.toHaveClass(/story/); await expect(story.locator("img").first()).toBeVisible(); await expect(story.locator("canvas")).toBeHidden(); }
-  await page.emulateMedia({ reducedMotion: "no-preference" }); await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; }); await page.goto("/storage/"); const story = page.locator("[data-story]"); await story.scrollIntoViewIfNeeded(); await page.waitForTimeout(1500); await expect(story).not.toHaveClass(/story/); await expect(story.locator("img").first()).toBeVisible();
+  await page.emulateMedia({ reducedMotion: "reduce" }); for (const path of ["/air-freight/#3d", "/storage/#3d", "/projects/#3d", "/#3d"]) { await page.goto(path); const story = page.locator("[data-story]"); await story.scrollIntoViewIfNeeded(); await page.waitForTimeout(500); await expect(story).not.toHaveClass(/live/); await expect(story.locator("img").first()).toBeVisible(); }
+  await page.emulateMedia({ reducedMotion: "no-preference" }); await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; }); await page.goto("/storage/"); const story = page.locator("[data-story]"); await story.scrollIntoViewIfNeeded(); await page.waitForTimeout(1500); await expect(story).not.toHaveClass(/live/); await expect(story.locator("img").first()).toBeVisible();
 });
 
 test("the plan of the platform shows the work of one company", async ({ page }) => {
@@ -193,9 +201,4 @@ test("an email address or a phone number with country code can be reached", () =
 });
 
 test("each place has a code of its own", () => { expect(new Set(Object.values(codes)).size).toBe(Object.keys(codes).length);
-});
-
-test("the map on the home page runs in 3D, and is a picture without it", async ({ page }) => {
-  test.setTimeout(90_000); await page.goto("/"); await expect(page.locator(".hero-still.wide")).toBeVisible(); await expect(page.locator(".hero-tags")).toBeHidden();
-  await page.goto("/ar/#3d"); await page.reload(); await expect(page.locator(".hero")).toHaveClass(/live/, { timeout: 45_000 }); await expect(page.locator("[data-at=rotterdam]")).toHaveClass(/on/); await expect(page.locator("[data-at=riyadh]")).toBeInViewport();
 });

@@ -1,33 +1,21 @@
 ---
-/** A small 3D story in the place of a picture. `storage` and `building` follow the steps beside them, `air` has a button and figures of its own.
-    It takes the place of the picture only when it runs. Without a script, with less motion or on a computer without fast graphics, the picture stays. */
+/** The boxes on the page about air freight: packed loosely or tightly, with what an airline counts. It takes the place of the photo only when 3D runs. */
 import { packing } from "../content/interactive";
 import { charged, PACKS } from "../lib/load";
 import type { Lang } from "../lib/lang";
 import Choice from "./Choice.astro";
-interface Props { name: "air" | "storage" | "building"; lang?: Lang }
-const { name, lang = "en" } = Astro.props, t = packing[lang], { loose } = PACKS;
+const { lang } = Astro.props as { lang: Lang }, t = packing[lang], { loose } = PACKS;
 ---
-{name === "air" ? (
-  <div class="scene"><div class="scene-view" aria-hidden="true"><canvas></canvas>{(["height", "length", "width"] as const).map(m => <span class="scene-size" data-mark={m}><bdi>{{ height: loose.h, length: loose.l, width: loose.w }[m].toFixed(1)} {t.m}</bdi></span>)}</div>
-    <form class="scene-end" data-packing={t.m}><fieldset><legend>{t.ask}</legend><Choice name="pack" id="pack" options={t.ways} /></fieldset>
-      <dl role="status"><div><dt>{t.scale}</dt><dd><bdi>{loose.weight} {t.kg}</bdi></dd></div><div><dt>{t.counts}</dt><dd><bdi><span data-counts>{charged(loose.l, loose.h, loose.w, loose.weight)}</span> {t.kg}</bdi></dd></div></dl></form></div>
-) : <div class="scene" aria-hidden="true"><canvas></canvas></div>}
+<div class="scene"><div class="scene-view" aria-hidden="true"><canvas></canvas>{(["height", "length", "width"] as const).map(m => <span class="scene-size" data-mark={m}><bdi>{{ height: loose.h, length: loose.l, width: loose.w }[m].toFixed(1)} {t.m}</bdi></span>)}</div>
+  <form class="scene-end" data-packing={t.m}><fieldset><legend>{t.ask}</legend><Choice name="pack" id="pack" options={t.ways} /></fieldset>
+    <dl role="status"><div><dt>{t.scale}</dt><dd><bdi>{loose.weight} {t.kg}</bdi></dd></div><div><dt>{t.counts}</dt><dd><bdi><span data-counts>{charged(loose.l, loose.h, loose.w, loose.weight)}</span> {t.kg}</bdi></dd></div></dl></form></div>
 <script>
   import { near } from "../lib/near";
   import { charged, PACKS } from "../lib/load";
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  for (const root of document.querySelectorAll<HTMLElement>("[data-story]")) if (!calm.matches) near(root, async () => {
-    const name = root.dataset.story as "air" | "storage" | "building", canvas = root.querySelector<HTMLCanvasElement>(".scene canvas")!, load = { air: async () => (await import("../lib/scenes/air")).air, storage: async () => (await import("../lib/scenes/storage")).storage, building: async () => (await import("../lib/scenes/building")).building }[name];
-    const [build, { play }] = await Promise.all([load(), import("../lib/scenes/show")]);
-    const after = root.nextElementSibling!, was = after.getBoundingClientRect().top, show = play(canvas, build); if (!show) return; root.classList.add("story");
-    // The steps get a little more room, so that each movement can be seen. Whoever is already past them stays at the same place.
-    if (was <= innerHeight / 2) scrollBy({ top: after.getBoundingClientRect().top - was, behavior: "instant" });
-    if (name !== "air") {
-      const steps = [...root.querySelectorAll<HTMLElement>(".down li")]; let at = 0;
-      const follow = (first = false) => { const line = innerHeight * 0.74, i = Math.max(0, steps.filter(s => s.getBoundingClientRect().top < line).length - 1); steps.forEach((s, n) => s.classList.toggle("now", n === i)); if (i !== at) { at = i; if (first) show.jump(i); else show.to(i); } };
-      addEventListener("scroll", () => follow(), { passive: true }); addEventListener("resize", () => follow()); follow(true); return;
-    }
+  for (const root of document.querySelectorAll<HTMLElement>("[data-story=air]")) if (!calm.matches) near(root, async () => {
+    const [{ air }, { play }] = await Promise.all([import("../lib/scenes/air"), import("../lib/scenes/show")]), canvas = root.querySelector<HTMLCanvasElement>(".scene canvas")!;
+    const show = play(canvas, air); if (!show) return; root.classList.add("live");
     const form = root.querySelector<HTMLFormElement>("[data-packing]")!, counts = root.querySelector("[data-counts]")!, sizes = [...root.querySelectorAll<HTMLElement>("[data-mark]")], unit = form.dataset.packing!; let chosen = false;
     const tell = (way: "loose" | "tight") => { const p = PACKS[way], kilos = String(charged(p.l, p.h, p.w, p.weight)); if (counts.textContent === kilos) return; counts.textContent = kilos; sizes[0].firstElementChild!.textContent = `${p.h.toFixed(1)} ${unit}`; };
     show.onDraw = place => { for (const s of sizes) { const { x, y } = place(s.dataset.mark!); s.style.left = `${x}%`; s.style.top = `${y}%`; } tell(show.now > 0.95 ? "tight" : "loose"); };

@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Button from "../../components/Button.astro"; import End from "../../components/End.astro"; import Flows from "../../components/Flows.astro"; import Points from "../../components/Points.astro"; import NetPlan from "../../components/NetPlan.astro"; import Photo from "../../components/Photo.astro"; import Intro from "../../components/Intro.astro";
+import Button from "../../components/Button.astro"; import End from "../../components/End.astro"; import Flows from "../../components/Flows.astro"; import Points from "../../components/Points.astro"; import NetPlan from "../../components/NetPlan.astro"; import Beside from "../../components/Beside.astro"; import Opening from "../../components/Opening.astro";
 import { common } from "../../content/common";
 import { saudi, SOURCES } from "../../content/saudi";
 import { topics } from "../../content/topics";
@@ -10,12 +10,12 @@ const { lang } = Astro.props as { lang: Lang }, t = saudi[lang];
 const sources: [string, string][] = [["European Commission, 2026", SOURCES.eu], ["Arab News", SOURCES.gdp], ["Asharq Al-Awsat", SOURCES.centres], ["Vision 2030, annual report 2024", SOURCES.vision], ["AGBI", SOURCES.expo], ["Olympics.com", SOURCES.cup]];
 ---
 <Base lang={lang} page="saudi-arabia" title={t.title} description={t.lead}>
-  <Intro lang={lang} h1={t.h1} lead={t.lead}><Button href={href(lang, "partners", "#form")}>{t.partner.button}</Button>
-    <NetPlan slot="picture" lang={lang} alt={t.net} shape={1.25} stops={["rotterdam", "genoa", "jeddah", "riyadh", "dammam"]} ways={[{ from: "rotterdam", to: "jeddah", done: true }, { from: "jeddah", to: "riyadh", done: true }, { from: "genoa", to: "jeddah" }, { from: "riyadh", to: "dammam" }]} sides={{ genoa: "east", dammam: "up" }} /></Intro>
-  <section class="band"><div class="wrap"><div class="head"><h2>{t.trade.h}</h2><p><strong>{t.trade.total}</strong> {t.trade.totalText}</p></div><Flows lang={lang} /></div></section>
+  <Opening img="night" at="55%" h1={t.h1} lead={t.lead}><Button href={href(lang, "partners", "#form")}>{t.partner.button}</Button></Opening>
+  <section class="band dark trade"><div class="wrap"><div class="trade-in"><div class="head"><h2>{t.trade.h}</h2><p class="figure"><strong>{t.trade.total}</strong> <span>{t.trade.totalText}</span></p></div>
+    <NetPlan lang={lang} alt={t.net} shape={1.5} stops={["rotterdam", "genoa", "jeddah", "riyadh", "dammam"]} ways={[{ from: "rotterdam", to: "jeddah", done: true }, { from: "jeddah", to: "riyadh", done: true }, { from: "genoa", to: "jeddah" }, { from: "riyadh", to: "dammam" }]} sides={{ genoa: "east", dammam: "up" }} /></div><Flows lang={lang} /></div></section>
   <section class="band"><div class="wrap"><div class="head"><h2>{t.goals.h}</h2></div><div class="goals">{t.goals.list.map(([a, b, c]) => <article><h3><span class="lab">{t.goals.goal}</span>{a}</h3><div class="now"><span class="lab">{t.goals.now}</span><p>{b}</p></div><div class="part"><span class="lab">{t.goals.part}</span><p>{c}</p></div></article>)}</div><p class="small">{t.goals.note}</p></div></section>
-  <section class="band"><div class="wrap duo"><div class="duo-pic"><div class="pic"><Photo name="site" at="55%" sizes="(max-width: 999px) 100vw, 42vw" /></div></div><div class="duo-text"><h2>{t.dates.h}</h2><p class="lead">{t.dates.p}</p><dl class="care">{t.dates.list.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl><Button kind="line" href={href(lang, "projects")}>{topics.projects.text[lang].nav}</Button></div></div></section>
-  <Points h={t.local.h} list={t.local.list as [string, string][]} />
-  <End lang={lang} h={t.partner.h} p={t.partner.p} button={t.partner.button} to={href(lang, "partners", "#form")} />
+  <Beside img="site" at="55%"><h2>{t.dates.h}</h2><p class="lead">{t.dates.p}</p><dl class="care">{t.dates.list.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl><Button kind="line" href={href(lang, "projects")}>{topics.projects.text[lang].nav}</Button></Beside>
+  <Points h={t.local.h} list={t.local.list as [string, string][]} img="riyadh" at="60%" />
+  <End lang={lang} h={t.partner.h} p={t.partner.p} button={t.partner.button} to={href(lang, "partners", "#form")} img="desert" />
   <aside class="sources"><div class="wrap"><h2>{common[lang].sources}</h2><ul dir="ltr">{sources.map(([n, u]) => <li><a href={u} rel="noopener">{n}</a></li>)}</ul></div></aside>
 </Base>

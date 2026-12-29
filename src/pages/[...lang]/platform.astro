@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Button from "../../components/Button.astro"; import End from "../../components/End.astro"; import Intro from "../../components/Intro.astro"; import PlanFor from "../../components/PlanFor.astro"; import Points from "../../components/Points.astro"; import Tour from "../../components/Tour.astro";
+import Button from "../../components/Button.astro"; import End from "../../components/End.astro"; import Opening from "../../components/Opening.astro"; import PlanFor from "../../components/PlanFor.astro"; import Points from "../../components/Points.astro"; import Steps from "../../components/Steps.astro"; import Tour from "../../components/Tour.astro";
 import { home } from "../../content/home";
 import { platform } from "../../content/platform";
 import { langPaths, type Lang } from "../../lib/lang";
@@ -8,10 +8,11 @@ export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang }, t = platform[lang];
 ---
 <Base lang={lang} page="platform" title={t.title} description={t.lead}>
-  <Intro lang={lang} drawing="container" h1={t.h1} lead={t.lead}><Button href="#look">{home[lang].platform.more}</Button></Intro>
+  <Opening img="horizon" h1={t.h1} lead={t.lead}><Button href="#look">{home[lang].platform.more}</Button></Opening>
   <section class="band" id="look"><div class="wrap"><div class="head"><h2>{home[lang].platform.h}</h2></div><Tour lang={lang} /></div></section>
-  <section class="band"><div class="wrap"><div class="head"><h2>{home[lang].plan.h}</h2><p>{home[lang].plan.p}</p></div><PlanFor lang={lang} /></div></section>
-  <Points h={t.factsH} list={t.facts as [string, string][]} />
-  <Points h={t.trust.h} list={t.trust.list as [string, string][]} />
-  <End lang={lang} />
+  <Steps wide scene="plan" h={home[lang].plan.h} p={home[lang].plan.p} list={[]} />
+  <section class="band"><div class="wrap"><PlanFor lang={lang} /></div></section>
+  <Points h={t.factsH} list={t.facts as [string, string][]} img="aerial" at="40%" />
+  <Points h={t.trust.h} list={t.trust.list as [string, string][]} img="floor" end={false} />
+  <End lang={lang} img="lifted" />
 </Base>

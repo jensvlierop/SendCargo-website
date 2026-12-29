@@ -1,10 +1,10 @@
 /** The texts of the parts that you can play with: the journey, the load planner, the route explorer and the delivery terms. */
 import { both } from "../lib/lang";
 
-/** The journey. `at` in src/lib/journey.ts says where in the scene each chapter plays. */
+/** The journey. The moments of the 3D story are in src/lib/scenes/container.ts, in the same order. */
 export const journey = both(
   {
-    h: "Follow one container", p: "From a factory in Europe to a warehouse in Riyadh. Choose a step, and see who does what.", who: "Who acts", alt: "A long 3D view from above: a factory in Europe, a port, ships at sea, a Saudi port, a customs gate, a road and a warehouse in the desert.",
+    h: "Follow one container", p: "From a factory in Europe to a warehouse in Riyadh. See who does what on the way.", who: "Who acts",
     list: [
       ["Collection", "The factory has packed the goods. A truck brings them to the port, with one plan that everybody already read.", "Carrier in Europe"],
       ["The port of departure", "The papers are checked and customs has cleared the export. The crane lifts the container on board.", "Customs broker and SendCargo"],
@@ -15,7 +15,7 @@ export const journey = both(
     ],
   },
   {
-    h: "تابعوا رحلة حاوية واحدة", p: "من مصنع في أوروبا إلى مستودع في الرياض. اختاروا خطوة لتروا دور كل طرف.", who: "على من الخطوة", alt: "مشهد ثلاثي الأبعاد طويل من الأعلى: مصنع في أوروبا، وميناء، وسفن في البحر، وميناء سعودي، وبوابة جمارك، وطريق، ومستودع في الصحراء.",
+    h: "تابعوا رحلة حاوية واحدة", p: "من مصنع في أوروبا إلى مستودع في الرياض. وتعرّفوا على دور كل طرف في الطريق.", who: "على من الخطوة",
     list: [
       ["الاستلام", "عبّأ المصنع البضاعة. تنقلها شاحنة إلى الميناء وفق خطة واحدة قرأها الجميع مسبقًا.", "الناقل في أوروبا"],
       ["ميناء المغادرة", "تمت مراجعة المستندات وتخليص التصدير. ترفع الرافعة الحاوية إلى السفينة.", "المخلّص الجمركي وسند كارجو"],

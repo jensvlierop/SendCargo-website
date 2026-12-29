@@ -1,9 +1,10 @@
 ---
-/** The place on a page where a visitor becomes a contact: a title, one line and the form. */
+/** The place on a page where a visitor becomes a contact: a title, one line and the form, over a photo. */
 import type { FormKind } from "../content/form";
+import type { PhotoName } from "../lib/images";
 import type { Lang } from "../lib/lang";
-import Form from "./Form.astro";
-interface Props { lang: Lang; h: string; p: string; kind: FormKind }
-const { lang, h, p, kind } = Astro.props;
+import Form from "./Form.astro"; import Photo from "./Photo.astro";
+interface Props { lang: Lang; h: string; p: string; kind: FormKind; img?: PhotoName; at?: string }
+const { lang, h, p, kind, img = "horizon", at } = Astro.props;
 ---
-<section class="ask panel" id="form"><div class="wrap ask-in"><div class="ask-text"><h2>{h}</h2><p>{p}</p></div><Form lang={lang} kind={kind} /></div></section>
+<section class="ask over" id="form"><Photo name={img} at={at} veil /><div class="ask-in"><div class="ask-text"><h2>{h}</h2><p class="lead">{p}</p></div><Form lang={lang} kind={kind} /></div></section>

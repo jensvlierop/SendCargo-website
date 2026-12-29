@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Button from "../../components/Button.astro"; import Cards from "../../components/Cards.astro"; import End from "../../components/End.astro"; import Intro from "../../components/Intro.astro"; import Steps from "../../components/Steps.astro";
+import Button from "../../components/Button.astro"; import Cards from "../../components/Cards.astro"; import End from "../../components/End.astro"; import Opening from "../../components/Opening.astro"; import Steps from "../../components/Steps.astro";
 import { common } from "../../content/common";
 import { network } from "../../content/network";
 import { href, langPaths, MEMBERS, type Lang } from "../../lib/lang";
@@ -8,8 +8,8 @@ export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang }, t = network[lang];
 ---
 <Base lang={lang} page="network" title={t.title} description={t.lead}>
-  <Intro lang={lang} drawing="port" h1={t.h1} lead={t.lead}><Button href="#who">{t.who.h}</Button></Intro>
-  <section class="band" id="who"><div class="wrap"><div class="head"><h2>{t.who.h}</h2><p>{t.who.p}</p></div><Cards lang={lang} pages={MEMBERS} /></div></section>
-  <Steps h={t.check.h} p={t.check.p} list={t.check.list as [string, string][]} img="hall" />
-  <End lang={lang} h={t.end.h} p={t.end.p} button={common[lang].contact} to={href(lang, "contact")} />
+  <Opening img="harbor" at="60%" h1={t.h1} lead={t.lead}><Button href="#who">{t.who.h}</Button></Opening>
+  <section class="band to-tiles" id="who"><div class="wrap"><div class="head"><h2>{t.who.h}</h2><p>{t.who.p}</p></div></div><Cards lang={lang} pages={MEMBERS} /></section>
+  <Steps h={t.check.h} p={t.check.p} list={t.check.list as [string, string][]} imgs={["quay", "papers", "horizon", "trucks"]} />
+  <End lang={lang} h={t.end.h} p={t.end.p} button={common[lang].contact} to={href(lang, "contact")} img="wide" />
 </Base>

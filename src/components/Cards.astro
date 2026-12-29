@@ -1,9 +1,9 @@
 ---
-/** Links to pages for one kind of visitor or company: a photo, a name and one line. */
+/** Photos that lead to a page, edge to edge: a name and one line on the photo. */
 import { topics } from "../content/topics";
 import { href, type Lang, type Topic } from "../lib/lang";
 import Photo from "./Photo.astro";
 interface Props { lang: Lang; pages: readonly Topic[] }
-const { lang, pages } = Astro.props;
+const { lang, pages } = Astro.props, across = pages.length === 6 ? 3 : 4;
 ---
-<ul class="cards">{pages.map(p => { const { text, img, at } = topics[p], t = text[lang]; return <li><a href={href(lang, p)}><span class="frame"><Photo name={img} at={at} sizes="(max-width: 599px) 40vw, (max-width: 999px) 46vw, 330px" /></span><span class="card-text"><strong>{t.nav}</strong><span>{t.short}</span></span></a></li>; })}</ul>
+<ul class={`tiles of${across}`}>{pages.map(p => { const { text, img, at } = topics[p], t = text[lang]; return <li><a href={href(lang, p)}><Photo name={img} at={at} veil sizes={`(max-width: 999px) 50vw, ${Math.round(100 / across)}vw`} /><span class="tile-text"><strong>{t.nav}</strong><span>{t.short}</span></span><i class="tile-go sc-ic sc-ic-arrow-right" aria-hidden="true"></i></a></li>; })}</ul>
